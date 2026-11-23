@@ -16,7 +16,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231FA8C3%22/%3E%3Cstop offset=%221%22 stop-color=%22%230B2A47%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22url(%23g)%22/%3E%3Cpolygon points=%2232.0,8.0 34.3,26.5 42.6,21.4 37.5,29.7 56.0,32.0 37.5,34.3 42.6,42.6 34.3,37.5 32.0,56.0 29.7,37.5 21.4,42.6 26.5,34.3 8.0,32.0 26.5,29.7 21.4,21.4 29.7,26.5%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   /* Palette tirée de l'image « Entre deux mondes » : nuit bleue, turquoise, rose et violet */
@@ -40,8 +40,8 @@
   --p-rouge: #FFE0DC; --p-rouge-t: #8A2314;
   --doux: rgba(11, 42, 71, 0.68);
   --erreur: #B3321F;
-  --police-titres: 'Baloo 2', system-ui, sans-serif;
-  --police-corps: 'Nunito Sans', system-ui, sans-serif;
+  --police-titres: 'Jost', system-ui, sans-serif;   /* m2.6 : « Cartes douces » */
+  --police-corps: 'Jost', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -845,7 +845,166 @@ li .ico-btn img { width: 24px; height: 24px; }
 .compte-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(var(--hcr-6e5aaa, 110, 90, 170), .18); }
 .compte-actions .compte-supprimer { margin-left: auto; color: #9B1C1C; border-color: #E6B3B3; }
 @media (max-width: 640px) { .compte-actions .btn { flex: 1 1 100%; } .compte-actions .compte-supprimer { margin-left: 0; } }
+/* m2.6 : INSCRIPTIONS. 7 couleurs (palette 1 élargie) : dégradé sur les grandes surfaces, couleur pleine là où il y a du texte. */
+:root { --e-etudier: #636EDC; --e-attente: #A48CEB; --e-recevoir: #F0AE55; --e-verifier: #EF8577; --e-paiement: #F089AC; --e-confirmer: #5BC3DE; --e-ok: #4FBFAE; --e-non: #B3B6C6;
+  --g-etudier: linear-gradient(180deg, #8191EC, #636EDC); --g-attente: linear-gradient(180deg, #A48CEB, #C3B2F4); --g-recevoir: linear-gradient(180deg, #F0AE55, #F6C988); --g-verifier: linear-gradient(180deg, #EF8577, #F3A58E);
+  --g-paiement: linear-gradient(180deg, #F089AC, #F4A7C0); --g-confirmer: linear-gradient(180deg, #5BC3DE, #8ED7EA); --g-ok: linear-gradient(180deg, #4FBFAE, #7DD3C2); --g-non: linear-gradient(180deg, #B3B6C6, #CDD0DC); }
+.insc-titre { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.insc-bonjour { margin: 0; color: #6B6E8C; }
+#insc-recherche { min-height: 46px; min-width: 240px; padding: 0 16px; border-radius: 14px; border: 1px solid #E3E5F2; font: inherit; }
+.insc-filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 14px 0 10px; }
+.insc-filtres select { min-height: 44px; border-radius: 12px; }
+.insc-refuses { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: #FFFFFF; }
+.insc-nombre { margin-left: auto; color: #6B6E8C; }
+.insc-barre { display: flex; gap: 3px; border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+.insc-segment { flex: 1 0 auto; min-height: 40px; padding: 0 12px; border: 0; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-weight: 600; font-size: .9rem; white-space: nowrap; cursor: pointer; color: #FFFFFF; }
+.insc-segment.actif { box-shadow: inset 0 0 0 3px rgba(47, 53, 84, .55); }
+/* téléphone : la barre devient une grille de pastilles de 2 colonnes, chaque étape reste lisible et se touche pour filtrer */
+@media (max-width: 700px) {
+  .insc-barre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; border-radius: 0; overflow: visible; }
+  .insc-segment { min-height: 44px; border-radius: 12px; white-space: normal; text-align: left; }
+  .insc-filtres select, .insc-filtres input[type="search"] { flex: 1 1 100%; }
+  .insc-export { width: 100%; }
+}
+.insc-segment.etape-etudier { background: var(--e-etudier); } .insc-segment.etape-attente { background: var(--e-attente); }
+.insc-segment.etape-recevoir { background: var(--e-recevoir); color: #3A2A10; } .insc-segment.etape-verifier { background: var(--e-verifier); }
+.insc-segment.etape-paiement { background: var(--e-paiement); } .insc-segment.etape-confirmer { background: var(--e-confirmer); color: #10313B; } .insc-segment.etape-ok { background: var(--e-ok); color: #0F3A33; }
+.insc-ajouter { width: 100%; display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 0 22px; margin-bottom: 14px; border-radius: 18px; border: 2.5px dashed #A9B4F5; background: #FFFFFF; font: inherit; text-align: left; cursor: pointer; }
+.insc-ajouter span:last-child { display: flex; flex-direction: column; } .insc-ajouter strong { font-size: 1.15rem; }
+.insc-ajouter-plus { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; font-size: 1.6rem; font-weight: 700; background: var(--g-etudier); box-shadow: 0 10px 22px rgba(95, 107, 216, .35); }
+.insc-liste { display: flex; flex-direction: column; gap: 6px; }
+.insc-ligne { position: relative; display: grid; grid-template-columns: 7px minmax(0, 2.4fr) minmax(0, 1fr) repeat(4, minmax(0, 1fr)) 170px; align-items: center; column-gap: 12px; min-height: 62px; padding-right: 12px; border-radius: 14px; overflow: hidden; cursor: pointer; background: #FFFFFF; }
+.insc-entete { min-height: 0; padding-bottom: 2px; background: none; cursor: default; font-size: .85rem; font-weight: 600; color: #6B6E8C; }
+.insc-bande { align-self: stretch; }
+.insc-nom { display: flex; align-items: center; gap: 12px; min-width: 0; border: 0; background: none; padding: 8px 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.insc-nom-texte { display: flex; flex-direction: column; min-width: 0; } .insc-sous { font-size: .85rem; color: #6B6E8C; } .insc-alerte { font-size: .85rem; font-weight: 600; color: #B5452F; }
+.insc-photo { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; font-weight: 700; font-size: .85rem; background: #8A8DA3; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--anneau, #E3E5F2); }
+.insc-pole { font-size: .9rem; color: #6B6E8C; }
+.insc-piste { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 4px 10px; border-radius: 999px; border: 1.5px solid transparent; font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.insc-piste.fait { background: #E1F2E6; color: #2F6F45; } .insc-piste.manque { background: #FDE3DC; color: #B5452F; } .insc-piste.plus-tard { color: #6B6E8C; } .insc-piste.non-concerne { color: #8A8DA3; }
+.insc-piste.maintenant { background: #FFFFFF; }
+.insc-action { justify-self: end; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; color: #FFFFFF; white-space: nowrap; }
+.insc-zone-ajout:empty { display: none; }
+.insc-ligne.etape-etudier { background: linear-gradient(90deg, #EEF0FC 0%, #EEF0FC 55%, #FFFFFF 100%); --anneau: #636EDC; } .insc-ligne.etape-etudier .insc-bande { background: var(--g-etudier); } .insc-ligne.etape-etudier .insc-piste.maintenant { border-color: #636EDC; color: #4A55C4; } .insc-ligne.etape-etudier .insc-action { background: #636EDC; color: #FFFFFF; }
+.insc-ligne.etape-attente { background: linear-gradient(90deg, #F4F0FD 0%, #F4F0FD 55%, #FFFFFF 100%); --anneau: #A48CEB; } .insc-ligne.etape-attente .insc-bande { background: var(--g-attente); } .insc-ligne.etape-attente .insc-piste.maintenant { border-color: #A48CEB; color: #6B55C9; } .insc-ligne.etape-attente .insc-action { background: #A48CEB; color: #FFFFFF; }
+.insc-ligne.etape-recevoir { background: linear-gradient(90deg, #FEF5E8 0%, #FEF5E8 55%, #FFFFFF 100%); --anneau: #F0AE55; } .insc-ligne.etape-recevoir .insc-bande { background: var(--g-recevoir); } .insc-ligne.etape-recevoir .insc-piste.maintenant { border-color: #F0AE55; color: #8A5A0E; } .insc-ligne.etape-recevoir .insc-action { background: #F0AE55; color: #3A2A10; }
+.insc-ligne.etape-verifier { background: linear-gradient(90deg, #FDEFEC 0%, #FDEFEC 55%, #FFFFFF 100%); --anneau: #EF8577; } .insc-ligne.etape-verifier .insc-bande { background: var(--g-verifier); } .insc-ligne.etape-verifier .insc-piste.maintenant { border-color: #EF8577; color: #B5452F; } .insc-ligne.etape-verifier .insc-action { background: #EF8577; color: #FFFFFF; }
+.insc-ligne.etape-paiement { background: linear-gradient(90deg, #FDEEF3 0%, #FDEEF3 55%, #FFFFFF 100%); --anneau: #F089AC; } .insc-ligne.etape-paiement .insc-bande { background: var(--g-paiement); } .insc-ligne.etape-paiement .insc-piste.maintenant { border-color: #F089AC; color: #A8336A; } .insc-ligne.etape-paiement .insc-action { background: #F089AC; color: #FFFFFF; }
+.insc-ligne.etape-confirmer { background: linear-gradient(90deg, #EAF7FB 0%, #EAF7FB 55%, #FFFFFF 100%); --anneau: #5BC3DE; } .insc-ligne.etape-confirmer .insc-bande { background: var(--g-confirmer); } .insc-ligne.etape-confirmer .insc-piste.maintenant { border-color: #5BC3DE; color: #1F7590; } .insc-ligne.etape-confirmer .insc-action { background: #5BC3DE; color: #10313B; }
+.insc-ligne.etape-ok { background: linear-gradient(90deg, #E8F6F3 0%, #E8F6F3 55%, #FFFFFF 100%); --anneau: #4FBFAE; } .insc-ligne.etape-ok .insc-bande { background: var(--g-ok); } .insc-ligne.etape-ok .insc-piste.maintenant { border-color: #4FBFAE; color: #23786C; } .insc-ligne.etape-ok .insc-action { background: #4FBFAE; color: #0F3A33; }
+.insc-ligne.etape-non { background: linear-gradient(90deg, #F2F3F6 0%, #F2F3F6 55%, #FFFFFF 100%); --anneau: #B3B6C6; } .insc-ligne.etape-non .insc-bande { background: var(--g-non); } .insc-ligne.etape-non .insc-piste.maintenant { border-color: #B3B6C6; color: #6B6E8C; } .insc-ligne.etape-non .insc-action { background: #B3B6C6; color: #2F3554; }
+.insc-ligne.etape-non { opacity: .85; }
+@media (max-width: 900px) { .insc-entete { display: none; } .insc-ligne { grid-template-columns: 7px minmax(0, 1fr); row-gap: 6px; padding: 10px 12px 12px 0; } .insc-ligne > *:not(.insc-bande) { grid-column: 2; } .insc-bande { grid-row: 1 / span 8; } .insc-pole, .insc-piste { display: inline-block; } .insc-action { justify-self: start; } }
+.insc-photo.pole-artiste { background: #EF8577; }
+.insc-photo.pole-atelier { background: #636EDC; }
+.insc-photo.pole-artisan { background: #F089AC; }
+.insc-photo.pole-restauration { background: #4FBFAE; }
+.insc-photo.pole-services { background: #F0AE55; }
+.insc-photo.pole-bien-etre { background: #A48CEB; }
+.insc-photo.pole-autre { background: #5BC3DE; }
+/* m2.6 : planning des bénévoles */
+.bplan-outils { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bplan-jours { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.bplan-jour { min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--bplan-bord, #E3E5F2); background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; }
+.bplan-jour.actif { background: var(--hc-5f6bd8, #5F6BD8); border-color: transparent; color: #FFFFFF; }
+.bplan-jour.chantier { border-style: dashed; border-color: #F0AE55; background: #FEF5E8; color: #6E4A12; }
+.bplan-jour.chantier.actif { background: #F0AE55; color: #3A2A10; }
+.bplan-colonnes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; align-items: start; }
+.bplan-colonne { display: flex; flex-direction: column; gap: 10px; }
+.bplan-colonne-tete { border-radius: 12px 40px 12px 12px; padding: 14px 16px; color: #FFFFFF; background: linear-gradient(180deg, #8191EC, #636EDC); box-shadow: 0 10px 22px rgba(99, 110, 220, .28); }
+.bplan-colonne.couleur-1 .bplan-colonne-tete { background: linear-gradient(180deg, #EF8577, #F3A58E); box-shadow: 0 10px 22px rgba(239, 133, 119, .3); }
+.bplan-colonne.couleur-2 .bplan-colonne-tete { background: linear-gradient(180deg, #F089AC, #F4A7C0); box-shadow: 0 10px 22px rgba(240, 137, 172, .3); }
+.bplan-colonne.couleur-3 .bplan-colonne-tete { background: linear-gradient(180deg, #4FBFAE, #7DD3C2); box-shadow: 0 10px 22px rgba(79, 191, 174, .3); }
+.bplan-colonne.couleur-4 .bplan-colonne-tete { background: linear-gradient(180deg, #A48CEB, #C3B2F4); box-shadow: 0 10px 22px rgba(164, 140, 235, .3); }
+.bplan-colonne.couleur-5 .bplan-colonne-tete { background: linear-gradient(180deg, #F0AE55, #F6C988); color: #3A2A10; box-shadow: 0 10px 22px rgba(240, 174, 85, .3); }
+.bplan-colonne.couleur-6 .bplan-colonne-tete { background: linear-gradient(180deg, #5BC3DE, #8ED7EA); color: #10313B; box-shadow: 0 10px 22px rgba(91, 195, 222, .3); }
+.bplan-colonne-tete h2 { margin: 0; font-size: 1.25rem; color: inherit; }
+.bplan-compte { margin: 6px 0 0; font-weight: 700; font-size: 1.1rem; }
+.bplan-creneau { border-radius: 14px; padding: 10px 12px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(95, 107, 216, .08); border: 1.5px solid transparent; }
+.bplan-creneau.etat-presque { border-color: #F6C988; background: #FFFAF0; }
+.bplan-creneau.etat-vide { border: 1.5px dashed #F089AC; background: #FFF4F8; }
+.bplan-creneau-tete { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; }
+.bplan-creneau-heure { border: 0; background: none; padding: 4px 0; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; text-decoration: underline dotted; }
+.bplan-etat { font-size: .9rem; font-weight: 600; }
+.etat-ok .bplan-etat { color: #23786C; } .etat-presque .bplan-etat { color: #8A5A0E; } .etat-vide .bplan-etat { color: #A8336A; }
+.bplan-lieu { margin: 2px 0 6px; font-size: .9rem; color: #5A5C7A; }
+.bplan-gens { display: flex; flex-wrap: wrap; gap: 6px; }
+.bplan-chip { display: inline-flex; align-items: center; gap: 2px; min-height: 34px; padding: 0 4px 0 12px; border-radius: 999px; background: #F1F2FA; font-weight: 600; }
+.bplan-chip-x { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.bplan-ajouter { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1.5px dashed #636EDC; background: #F6F7FC; color: #4A55C4; font: inherit; font-weight: 700; cursor: pointer; }
+.bplan-ajout, .bplan-editeur { margin: 10px 0 16px; }
+.bplan-grille-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.bplan-ajout-liste { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.bplan-ajout-titre { margin: 8px 0 2px; font-weight: 700; } .bplan-ajout-titre.dispo { color: #23786C; } .bplan-ajout-titre.pas-dispo { color: #8A5A0E; }
+.bplan-personne { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; min-height: 48px; padding: 6px 14px; border-radius: 14px; border: 1.5px solid #CDEFE0; background: #F4FBF7; font: inherit; text-align: left; cursor: pointer; }
+.bplan-personne.pas-dispo { border-color: #F6C988; background: #FFF8EE; }
+.bplan-personne-nom { font-weight: 700; } .bplan-personne-info { font-size: .9rem; color: #5A5C7A; }
+.bplan-copie { width: 100%; margin-top: 6px; }
+.bplan-sans { margin-top: 18px; } .bplan-sans-ligne { margin: 4px 0; }
 .flash-champ { box-shadow: 0 0 0 4px var(--turquoise-vif, var(--hc-1fa8c3, #1fa8c3)) !important; }
+
+/* v3.72 : visionneuse dans l'application (photos et documents) */
+.visionneuse { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 20, 30, .88); display: flex; flex-direction: column; }
+.visionneuse-barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: rgba(255, 255, 255, .95); }
+.visionneuse-nom { flex: 1 1 200px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visionneuse-corps { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; }
+.visionneuse-corps img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.visionneuse-corps iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.visionneuse-corps .meta { color: #fff; }
+
+/* v3.72 : lightbox des photos */
+.lightbox { position: fixed; inset: 0; z-index: 1100; background: rgba(10, 10, 16, .92); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox img { max-width: 94vw; max-height: 92vh; object-fit: contain; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+.lightbox-x, .lightbox-fleche { position: absolute; background: rgba(255, 255, 255, .15); color: #fff; border: 0; border-radius: 50%; width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.lightbox-x { top: 14px; right: 14px; }
+.lightbox-fleche { top: 50%; transform: translateY(-50%); }
+.lightbox-prec { left: 14px; } .lightbox-suiv { right: 14px; }
+.lightbox-x:hover, .lightbox-fleche:hover, .lightbox-x:focus-visible, .lightbox-fleche:focus-visible { background: rgba(255, 255, 255, .35); }
+
+/* =====================================================================
+   THÈME « CARTES DOUCES » (m2.6) : fond clair, police Jost, cartes blanches arrondies,
+   palette de 7 couleurs. Dégradés seulement sur les grandes surfaces ; couleurs pleines là où il y a du texte à lire.
+   ===================================================================== */
+:root { --cd-encre: #2F3554; --cd-gris: #6B6E8C; --cd-fond: #F6F7FC; --cd-bleu: var(--hc-636edc, #636EDC); --cd-bleu-clair: var(--hc-eceefb, #ECEEFB); --cd-ombre: 0 8px 24px rgba(95, 107, 216, .10); }
+body { background: radial-gradient(circle at 98% 0%, rgba(240, 137, 172, .14) 0, transparent 28%), radial-gradient(circle at 55% -8%, rgba(129, 145, 236, .14) 0, transparent 30%), radial-gradient(circle at 104% 70%, rgba(91, 195, 222, .12) 0, transparent 28%), radial-gradient(circle at 40% 106%, rgba(240, 174, 85, .12) 0, transparent 30%), var(--cd-fond) fixed; color: var(--cd-encre); }
+h1, h2, h3, .titre-page h1 { font-family: var(--police-titres); font-weight: 600; color: var(--cd-encre); }
+/* boutons : plus carrés, couleur pleine, faciles à lire */
+.btn { border-radius: 12px; border: 0; background: var(--cd-bleu); color: #FFFFFF; font-weight: 600; padding: 12px 20px; box-shadow: 0 8px 18px rgba(99, 110, 220, .25); }
+.btn:hover { filter: brightness(1.05); box-shadow: 0 10px 22px rgba(99, 110, 220, .32); }
+.btn-doux, .btn-doux-clair { background: #FFFFFF; color: var(--cd-encre); border: 1.5px solid #E3E5F2; box-shadow: none; }
+.btn-doux:hover, .btn-doux-clair:hover { background: var(--cd-bleu-clair); filter: none; }
+.btn-danger-doux { box-shadow: none; }
+/* cartes */
+.bloc, .carte { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-radius: 12px 32px 12px 12px; box-shadow: var(--cd-ombre); }
+.titre-page .rond { background: linear-gradient(180deg, #8191EC, #636EDC); color: #FFFFFF; }
+.titre-page p, .compte, .meta { color: var(--cd-gris); }
+/* menu : clair, chaque entrée avec sa petite tuile de couleur */
+.menu { background: radial-gradient(circle at 0% 0%, #DCE6FF 0, transparent 45%), radial-gradient(circle at 100% 30%, #F6E2F5 0, transparent 40%), radial-gradient(circle at 10% 100%, #FFE9DB 0, transparent 45%), #F8F6FD; color: var(--cd-encre); border-right: 1px solid #ECEAF7; }
+.menu nav button, .menu nav a { color: #4A4E6E; font-weight: 500; border-radius: 14px; min-height: 44px; }
+.menu nav button:hover, .menu nav a:hover { background: rgba(255, 255, 255, .7); }
+.menu nav button[aria-current="page"] { background: #FFFFFF; color: var(--cd-encre); font-weight: 600; box-shadow: 0 6px 18px rgba(95, 107, 216, .14); }
+.menu .ico-nav { width: 32px; height: 32px; border-radius: 11px; display: inline-grid; place-items: center; flex: none; background: #E8EBFC; }
+.menu nav > button:nth-of-type(7n+2) .ico-nav { background: #FDE7E3; } .menu nav > button:nth-of-type(7n+3) .ico-nav { background: #FCE6EE; }
+.menu nav > button:nth-of-type(7n+4) .ico-nav { background: #E3F4F8; } .menu nav > button:nth-of-type(7n+5) .ico-nav { background: #EFEAFC; }
+.menu nav > button:nth-of-type(7n+6) .ico-nav { background: #E5F5F1; } .menu nav > button:nth-of-type(7n+7) .ico-nav { background: #FEF1DD; }
+.menu nav .sous-menu button { color: #4A4E6E; }
+.menu-badge { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #EF8577; color: #FFFFFF; display: inline-grid; place-items: center; font-size: .75rem; font-weight: 700; }
+.marque .nom { color: var(--cd-encre); } .marque .edition { color: var(--cd-gris); }
+.marque img { max-height: 104px; padding: 4px; border-radius: 50%; background: linear-gradient(135deg, #8191EC, #F089AC, #F0AE55, #4FBFAE); }
+.carte-decompte { margin: 4px 4px 14px; padding: 12px 14px; border-radius: 12px 28px 12px 12px; color: #FFFFFF; background: linear-gradient(135deg, #8191EC, #A48CEB); box-shadow: 0 10px 22px rgba(129, 145, 236, .35); display: flex; flex-direction: column; gap: 2px; }
+.carte-decompte strong { font-size: 1.5rem; line-height: 1.1; } .decompte-petit { font-size: .82rem; opacity: .95; }
+.menu .bas .btn-doux { color: var(--cd-encre); background: rgba(255, 255, 255, .85); border-color: transparent; }
+.menu .bas .btn-doux:hover { background: #FFFFFF; }
+.version { color: #8A8DA3; } .compte-qui { color: var(--cd-encre); }
+.propulse { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: .78rem; color: #8A8DA3; }
+.propulse img { width: 18px; height: auto; }
+/* connexion : le logo de l'événement au-dessus */
+.connexion { background: #FFFFFF; border-radius: 12px 40px 12px 12px; padding: 28px 26px 22px; box-shadow: var(--cd-ombre); text-align: center; }
+.connexion label, .connexion input, .connexion .btn { text-align: left; }
+.connexion h1 { color: var(--cd-encre); }
+.logo-evenement-anneau { width: 150px; height: 150px; margin: 0 auto 14px; padding: 4px; border-radius: 50%; background: linear-gradient(135deg, #8191EC, #F089AC, #F0AE55, #4FBFAE); }
+.logo-evenement { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: #FFFFFF; }
+.connexion input { border: 1.5px solid #E3E5F2; background: #FFFFFF; }
 </style>
 <script src="habillage.js"></script>
 <script>try { Habillage.depuisMemoire('portail'); } catch (e) { /* habillage facultatif */ }</script>
@@ -856,8 +1015,8 @@ li .ico-btn img { width: 24px; height: 24px; }
 <div id="splash" hidden aria-hidden="true"><img src="assets/LOTUS%20PORTAL%20LOGO.png" alt=""><p>Portail Festival</p><p class="splash-sous" data-habillage="nom_app"></p></div>
 <section id="ecran-connexion">
   <form class="connexion" id="form-connexion" action="#" method="post">
-    <img class="lotus-connexion" src="assets/LOTUS%20PORTAL%20LOGO.png" alt="" onerror="this.remove()">
-    <h1>Portail Festival</h1>
+    <div class="logo-evenement-anneau" id="logo-connexion-anneau" hidden><img class="logo-evenement" id="logo-connexion" data-habillage="logo" alt="Logo du festival" hidden></div>
+    <h1 data-habillage="nom_edition">Portail Festival</h1>
     <p><span data-habillage="nom_edition"></span> Entre ton code pour voir les candidatures.</p>
     <p class="aide-connexion">Besoin d’aide ? <a href="manual.html" target="_blank" rel="noopener">Ouvrir le manuel</a></p>
     <!-- Pour que Chrome (et les autres) proposent d'enregistrer puis de remplir le mot de passe : un identifiant est nécessaire, même caché.
@@ -869,6 +1028,7 @@ li .ico-btn img { width: 24px; height: 24px; }
     <div class="message-erreur" id="erreur-connexion" role="alert"></div>
     <a class="lien-formulaire-connexion" id="lien-formulaire-connexion" href="./" target="_blank" rel="noopener">Aller au formulaire public</a>
     <div class="signature" id="signature-connexion"></div>
+    <p class="propulse"><img src="assets/LOTUS%20PORTAL%20LOGO.png" alt="" onerror="this.remove()">Propulsé par Portail Festival</p>
   </form>
   <div class="installer" id="installer" hidden>
     <button class="btn btn-doux-clair btn-install" type="button" id="btn-installer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="ico-btn"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Installer l’application</button>
@@ -899,8 +1059,8 @@ li .ico-btn img { width: 24px; height: 24px; }
     </button>
   </div>
   <aside class="menu" id="menu-principal">
-    <img class="lotus" src="assets/LOTUS%20PORTAL%20LOGO.png" alt="" onerror="this.remove()">
     <div class="marque" id="marque"></div>
+    <div class="carte-decompte" id="carte-decompte" hidden></div>
     <div class="message-important" id="bandeau-pause" role="status" hidden>Ce Portail est en pause (licence) : tu peux tout lire, mais plus rien ne peut être modifié. Contacte Holly.</div>
     <div class="edition-choix" id="edition-choix" hidden>
       <label for="choix-edition">Édition</label>
@@ -910,15 +1070,19 @@ li .ico-btn img { width: 24px; height: 24px; }
     <nav aria-label="Menu du Portail Festival">
       <button type="button" data-vue="accueil"><span class="ico-nav" data-ico="HOME.png"></span>Accueil
       </button>
-      <button type="button" data-vue="candidatures"><span class="ico-nav" data-ico="DOC.png"></span>Candidatures
+      <button type="button" data-vue="inscriptions" id="menu-inscriptions"><span class="ico-nav" data-ico="DOC.png"></span>Inscriptions<span class="menu-badge" id="badge-inscriptions" hidden></span>
       </button>
-      <div class="sous-menu" id="sous-menu" aria-label="Candidatures par catégorie"></div>
-      <button type="button" data-vue="participants"><span class="ico-nav" data-ico="PARTICIPANTS.png"></span>Participants
+      <button type="button" data-vue="candidatures" class="menu-ancien" hidden><span class="ico-nav" data-ico="DOC.png"></span>Candidatures
       </button>
-      <div class="sous-menu" id="sous-menu-participants" aria-label="Participants par catégorie"></div>
+      <div class="sous-menu" id="sous-menu" aria-label="Candidatures par catégorie" hidden></div>
+      <button type="button" data-vue="participants" class="menu-ancien" hidden><span class="ico-nav" data-ico="PARTICIPANTS.png"></span>Participants
+      </button>
+      <div class="sous-menu" id="sous-menu-participants" aria-label="Participants par catégorie" hidden></div>
       <button type="button" data-vue="benevoles"><span class="ico-nav" data-ico="BENEVOLES.png"></span>Bénévoles
       </button>
       <div class="sous-menu" id="sous-menu-benevoles" aria-label="Bénévoles par équipe"></div>
+      <button type="button" data-vue="bplanning" id="menu-bplanning" hidden><span class="ico-nav" data-ico="CALENDAR.png"></span>Planning bénévoles
+      </button>
       <button type="button" data-vue="inviter" id="menu-inviter" hidden><span class="ico-nav" data-ico="PARTICIPANTS.png"></span>Inviter à nouveau
       </button>
       <button type="button" data-vue="planning" id="menu-planning" hidden><span class="ico-nav" data-ico="CALENDAR.png"></span>Planning
@@ -944,6 +1108,7 @@ li .ico-btn img { width: 24px; height: 24px; }
       <button class="btn btn-doux" type="button" id="btn-actualiser">Actualiser</button>
       <button class="btn btn-doux" type="button" id="btn-deconnexion">Se déconnecter</button>
       <div class="signature" id="signature-menu"></div>
+      <p class="propulse"><img src="assets/LOTUS%20PORTAL%20LOGO.png" alt="" onerror="this.remove()">Propulsé par Portail Festival</p>
     </div>
   </aside>
 
@@ -964,7 +1129,7 @@ li .ico-btn img { width: 24px; height: 24px; }
         <div id="ajout-personne" class="carte-ajout" hidden></div>
       </div>
       <div class="bloc">
-        <div class="entete"><h2>Dernières candidatures</h2><button class="lien-bouton" type="button" id="voir-toutes">Voir toutes les candidatures</button></div>
+        <div class="entete"><h2>Dernières candidatures</h2><button class="lien-bouton" type="button" id="voir-toutes">Voir toutes les inscriptions</button></div>
         <div id="recentes"></div>
       </div>
     </section>
@@ -1050,6 +1215,8 @@ li .ico-btn img { width: 24px; height: 24px; }
     </section>
 
     <section id="vue-inviter" hidden></section>
+    <section id="vue-inscriptions" hidden></section>
+    <section id="vue-bplanning" hidden></section>
     <section id="vue-planning" hidden></section>
     <section id="vue-lieux" hidden></section>
     <section id="vue-stats" hidden>
@@ -1070,7 +1237,7 @@ li .ico-btn img { width: 24px; height: 24px; }
 </div>
 
 <script>
-const VERSION_PAGE = 'm2.5';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
+const VERSION_PAGE = 'm2.6';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec';
 const STATUTS = ['À étudier', 'Accepté', "Liste d'attente", 'Refusé'];
 const STATUTS_BENEVOLES = STATUTS.concat(['Confirmé', 'Désistement']);   // un bénévole peut aussi être confirmé, ou se désister
@@ -1198,6 +1365,7 @@ function oublierJeton() {
 function montrerConnexion(message) {
   $('app').hidden = true;
   $('ecran-connexion').hidden = false;
+  logoConnexion();
   $('erreur-connexion').textContent = message || '';
   $('mot-de-passe').focus();
 }
@@ -1229,12 +1397,7 @@ $('form-connexion').addEventListener('submit', async (e) => {
     if (r.ok && r.token) {
       jeton = r.token;
       try { sessionStorage.setItem('equipe_jeton', jeton); } catch (err) { /* stockage indisponible */ }
-      // Proposer d'enregistrer le mot de passe (Chrome, Edge) AVANT de vider le champ : vidé trop tôt, le navigateur ne propose rien.
-      const mdp = $('mot-de-passe').value;
-      if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
-        try { await navigator.credentials.store(new window.PasswordCredential({ id: $('identifiant-connexion').value, password: mdp, name: $('identifiant-connexion').value })); } catch (err) { /* refusé ou non pris en charge : sans gravité */ }
-      }
-      $('mot-de-passe').value = '';
+      setTimeout(() => { $('mot-de-passe').value = ''; }, 2000);   // pas tout de suite : le navigateur propose d'abord d'enregistrer le mot de passe
       if (r.compte) compte = r.compte;
       if (compte.doit_changer) montrerChangementCode(); else await charger();
     } else {
@@ -1342,8 +1505,426 @@ function dessinerListeInviter(zone) {
 // ====== Planning, Lieux et infos : réservés aux organisatrices principales (le serveur refuse aux référentes) ======
 function majMenuProgramme() {
   const ref = !!(compte && compte.role === 'referente');
-  ['menu-planning', 'menu-lieux'].forEach((id) => { const b = $(id); if (b) b.hidden = ref; });
+  const sansProgramme = !!(config && config.options && config.options.programme === false);   // m2.6 : module coupé dans l'administration
+  ['menu-planning', 'menu-lieux'].forEach((id) => { const b = $(id); if (b) b.hidden = ref || sansProgramme; });
 }
+// ====== m2.6 : INSCRIPTIONS (candidatures et participants dans une seule liste) ======
+// Une ligne par personne, colorée selon son étape. Les 4 pistes restent celles du Suivi (Sélection, Dossier final, Paiement, Confirmation).
+// Toute la ligne ouvre la fiche ; seul le bouton de l'étape suivante fait autre chose.
+let inscriptions = null, inscFiltre = { etape: '', pole: '', refuses: false, q: '' }, ficheDepuisInscriptions = false;
+const INSC_ETAPES = [
+  ['etudier', 'À étudier'], ['attente', 'Liste d’attente'], ['recevoir', 'Dossier attendu'], ['verifier', 'Dossier à vérifier'],
+  ['paiement', 'Paiement à vérifier'], ['confirmer', 'À confirmer'], ['ok', 'Confirmés'], ['non', 'Refusés, désistements']
+];
+function retourVersDe(genre) { return ficheDepuisInscriptions && genre !== 'benevole' ? 'inscriptions' : ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' }[genre] || 'candidatures'); }
+// L'étape où en est la personne, d'après ses 4 pistes.
+function inscEtape(i) {
+  const s = i.selection || 'À étudier';
+  if (s === 'Refusé' || s === 'Désistement') return 'non';
+  if (s === 'Liste d’attente' || s === "Liste d'attente") return 'attente';
+  if (s !== 'Accepté' && s !== 'Confirmé') return 'etudier';
+  const d = i.dossier_final || 'Non reçu';
+  if (d === 'Non reçu') return 'recevoir';
+  if (d === 'Reçu' || d === 'À compléter') return 'verifier';
+  if (i.paiement === 'À vérifier') return 'paiement';
+  if (i.confirmation !== 'Confirmé') return 'confirmer';
+  return 'ok';
+}
+const INSC_ACTION = { etudier: 'Décider', attente: 'Voir la fiche', recevoir: 'Relancer', verifier: 'Vérifier le dossier', paiement: 'Vérifier le paiement', confirmer: 'Confirmer', ok: '', non: '' };
+// Une piste : ✔ fait, ● à faire maintenant (couleur de l'étape), ! il manque quelque chose, ○ plus tard, · non concerné.
+function inscPiste(nom, valeur, etape, piste) {
+  let genre = 'plus-tard', sym = '○';
+  const v = valeur || '';
+  if (!v || v === 'Non concerné') { genre = 'non-concerne'; sym = '·'; }
+  if (['Accepté', 'Confirmé', 'Validé', 'Vérifié'].indexOf(v) >= 0) { genre = 'fait'; sym = '✔'; }
+  if (v === 'À compléter') { genre = 'manque'; sym = '!'; }
+  const maintenant = { Sélection: ['etudier', 'attente'], 'Dossier final': ['recevoir', 'verifier'], Paiement: ['paiement'], Confirmation: ['confirmer'] }[piste] || [];
+  if (maintenant.indexOf(etape) >= 0 && genre !== 'manque' && genre !== 'fait') { genre = 'maintenant'; sym = '●'; }
+  if (etape === 'non' && piste === 'Sélection') { genre = 'plus-tard'; sym = '○'; }
+  const p = el('span', 'insc-piste ' + genre, sym + ' ' + (v || (piste === 'Paiement' ? 'Non concerné' : '—')));
+  p.title = nom + ' : ' + (v || 'vide');
+  return p;
+}
+async function chargerInscriptions(force) {
+  if (inscriptions && !force) return { ok: true };
+  const r = await appel({ op: 'list_inscriptions', token: jeton });
+  if (sessionExpiree(r)) return null;
+  if (r && r.ok) inscriptions = r.items || [];
+  return r;
+}
+function ouvrirInscription(i) {
+  ficheDepuisInscriptions = true;
+  if (i.participant) return ouvrirFiche('participant', i.participant.id, i.participant.tab);
+  return ouvrirFiche('candidature', i.id);
+}
+function dessinerInscriptions() {
+  const zone = $('vue-inscriptions'); zone.textContent = '';
+  const page = el('div', 'page insc-page'); zone.appendChild(page);
+  const tp = el('div', 'titre-page insc-titre');
+  const tt = el('div', '');
+  tt.appendChild(el('p', 'insc-bonjour', (compte && compte.nom ? 'Bonjour ' + compte.nom + ' · ' : '') + 'de la candidature à la participation confirmée'));
+  tt.appendChild(el('h1', '', 'Inscriptions'));
+  tp.appendChild(tt);
+  const cherche = document.createElement('input'); cherche.type = 'search'; cherche.id = 'insc-recherche'; cherche.placeholder = 'Chercher un nom'; cherche.value = inscFiltre.q; cherche.setAttribute('aria-label', 'Chercher un nom');
+  cherche.addEventListener('input', () => { inscFiltre.q = cherche.value; dessinerInscriptionsListe(); });
+  tp.appendChild(cherche);
+  page.appendChild(tp);
+  if (!inscriptions) {
+    page.appendChild(el('p', 'compte', 'Chargement…'));
+    chargerInscriptions().then((r) => { if (vue === 'inscriptions') { if (r && !r.ok) page.appendChild(el('p', 'message ko', r.error || 'Impossible de charger les inscriptions.')); else dessinerInscriptions(); } });
+    return;
+  }
+  // filtres : étape, pôle (si plusieurs), refusés
+  const filtres = el('div', 'insc-filtres');
+  const selE = document.createElement('select'); selE.id = 'insc-etape'; selE.setAttribute('aria-label', 'Étape');
+  [['', 'Toutes les étapes']].concat(INSC_ETAPES.filter((x) => x[0] !== 'non')).forEach((x) => { const o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; selE.appendChild(o); });
+  selE.value = inscFiltre.etape; selE.addEventListener('change', () => { inscFiltre.etape = selE.value; dessinerInscriptions(); });
+  filtres.appendChild(planChamp('Étape', selE));
+  const poles = inscriptions.map((i) => i.pole).filter((x, k, t) => x && t.indexOf(x) === k);
+  if (poles.length > 1) {
+    const selP = document.createElement('select'); selP.id = 'insc-pole'; selP.setAttribute('aria-label', 'Pôle');
+    [['', 'Tous les pôles']].concat(poles.map((p) => [p, nomPole(p)])).forEach((x) => { const o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; selP.appendChild(o); });
+    selP.value = inscFiltre.pole; selP.addEventListener('change', () => { inscFiltre.pole = selP.value; dessinerInscriptions(); });
+    filtres.appendChild(planChamp('Pôle', selP));
+  }
+  const lr = document.createElement('label'); lr.className = 'insc-refuses';
+  const cr = document.createElement('input'); cr.type = 'checkbox'; cr.id = 'insc-voir-refuses'; cr.checked = inscFiltre.refuses;
+  cr.addEventListener('change', () => { inscFiltre.refuses = cr.checked; dessinerInscriptions(); });
+  lr.appendChild(cr); lr.appendChild(document.createTextNode(' Voir les refusés et désistements')); filtres.appendChild(lr);
+  const nb = el('span', 'insc-nombre', ''); nb.id = 'insc-nombre'; filtres.appendChild(nb);
+  // m2.6 : export des lignes affichées (mêmes filtres), sans coordonnées bancaires.
+  const exp = el('button', 'btn btn-doux-clair insc-export', 'Exporter la liste (CSV)'); exp.type = 'button'; exp.id = 'insc-export';
+  exp.addEventListener('click', () => {
+    const jour = new Date().toISOString().slice(0, 10);
+    exporterCsv('inscriptions-' + jour + '.csv', ['Pôle', 'Projet', 'Prénom', 'Nom', 'Email', 'Téléphone', 'Sélection', 'Dossier final', 'Paiement', 'Confirmation', 'Étape'],
+      (inscVues || []).map((i) => [nomPole(i.pole || ''), i.projet || '', i.prenom || '', i.nom || '', i.email || '', i.telephone || '', i.selection || '', i.dossier_final || '', i.paiement || '', i.confirmation || '', (INSC_ETAPES.find((x) => x[0] === i._e) || [, ''])[1]]));
+  });
+  filtres.appendChild(exp);
+  page.appendChild(filtres);
+  // la barre de couleurs : une couleur par étape, avec son nom et son nombre ; un clic filtre
+  const base = inscriptions.filter((i) => !inscFiltre.pole || i.pole === inscFiltre.pole);
+  const barre = el('div', 'insc-barre'); barre.setAttribute('role', 'group'); barre.setAttribute('aria-label', 'Filtrer par étape');
+  INSC_ETAPES.filter((x) => x[0] !== 'non').forEach((x) => {
+    const n = base.filter((i) => inscEtape(i) === x[0]).length;
+    if (!n) return;
+    const b = el('button', 'insc-segment etape-' + x[0] + (inscFiltre.etape === x[0] ? ' actif' : ''), '');
+    b.type = 'button'; b.style.flexGrow = String(n); b.setAttribute('aria-pressed', inscFiltre.etape === x[0] ? 'true' : 'false');
+    b.appendChild(el('span', '', x[1])); b.appendChild(el('strong', '', String(n)));
+    b.addEventListener('click', () => { inscFiltre.etape = inscFiltre.etape === x[0] ? '' : x[0]; dessinerInscriptions(); });
+    barre.appendChild(b);
+  });
+  page.appendChild(barre);
+  // la grande bande « Ajouter quelqu'un »
+  const ajout = el('button', 'insc-ajouter', ''); ajout.type = 'button'; ajout.id = 'insc-ajouter';
+  ajout.appendChild(el('span', 'insc-ajouter-plus', '+'));
+  const at = el('span', ''); at.appendChild(el('strong', '', 'Ajouter quelqu’un')); at.appendChild(el('span', '', 'Artiste, atelier, stand, invité… même sans candidature'));
+  ajout.appendChild(at);
+  const zoneAjout = el('div', 'insc-zone-ajout'); zoneAjout.id = 'insc-zone-ajout';
+  ajout.addEventListener('click', () => { zoneAjout.appendChild($('ajout-personne')); ouvrirAjoutPersonne(); });
+  page.appendChild(ajout); page.appendChild(zoneAjout);
+  const liste = el('div', 'insc-liste'); liste.id = 'insc-liste'; page.appendChild(liste);
+  dessinerInscriptionsListe();
+}
+let inscVues = [];
+function dessinerInscriptionsListe() {
+  const liste = $('insc-liste'); if (!liste || !inscriptions) return;
+  liste.textContent = '';
+  const q = (inscFiltre.q || '').trim().toLowerCase();
+  const ordre = INSC_ETAPES.map((x) => x[0]);
+  const vues = inscriptions.map((i) => Object.assign({ _e: inscEtape(i) }, i))
+    .filter((i) => (!inscFiltre.pole || i.pole === inscFiltre.pole) && (!inscFiltre.etape || i._e === inscFiltre.etape) && (inscFiltre.refuses || inscFiltre.etape === 'non' || i._e !== 'non'))
+    .filter((i) => !q || [i.projet, i.prenom, i.nom, i.email].join(' ').toLowerCase().indexOf(q) >= 0)
+    .sort((a, b) => ordre.indexOf(a._e) - ordre.indexOf(b._e) || String(a.projet || a.nom).localeCompare(String(b.projet || b.nom)));
+  inscVues = vues;
+  const nb = $('insc-nombre'); if (nb) nb.textContent = vues.length + ' personne' + (vues.length > 1 ? 's' : '');
+  if (!vues.length) { liste.appendChild(el('p', 'compte', q ? 'Personne ne correspond à cette recherche.' : 'Personne à cette étape.')); return; }
+  const tete = el('div', 'insc-ligne insc-entete'); tete.setAttribute('aria-hidden', 'true');
+  ['', 'Nom', 'Pôle', 'Sélection', 'Dossier final', 'Paiement', 'Confirmation', 'Prochaine étape'].forEach((t) => tete.appendChild(el('span', '', t)));
+  liste.appendChild(tete);
+  vues.forEach((i) => {
+    const ligne = el('div', 'insc-ligne etape-' + i._e); ligne.dataset.id = i.id;
+    ligne.appendChild(el('span', 'insc-bande', ''));
+    const nomTxt = i.projet || ((i.prenom || '') + ' ' + (i.nom || '')).trim() || '(sans nom)';
+    const lien = el('button', 'insc-nom', ''); lien.type = 'button';
+    const initiales = nomTxt.replace(/^(les|la|le|l’|l')\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
+    const photo = el('span', 'insc-photo pole-' + slug(String(i.pole || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')), initiales); photo.setAttribute('aria-hidden', 'true');
+    lien.appendChild(photo);
+    const nt = el('span', 'insc-nom-texte'); nt.appendChild(el('strong', '', nomTxt));
+    if (i.projet && (i.prenom || i.nom)) nt.appendChild(el('span', 'insc-sous', ((i.prenom || '') + ' ' + (i.nom || '')).trim()));
+    if (i.alerte) nt.appendChild(el('span', 'insc-alerte', '! ' + i.alerte));
+    lien.appendChild(nt);
+    lien.setAttribute('aria-label', 'Ouvrir la fiche de ' + nomTxt);
+    lien.addEventListener('click', () => ouvrirInscription(i));
+    ligne.appendChild(lien);
+    ligne.appendChild(el('span', 'insc-pole', nomPole(i.pole || '')));
+    ligne.appendChild(inscPiste('Sélection', i.selection || 'À étudier', i._e, 'Sélection'));
+    ligne.appendChild(inscPiste('Dossier final', i.dossier_final || ((i.selection === 'Accepté' || i.selection === 'Confirmé') ? 'Non reçu' : ''), i._e, 'Dossier final'));
+    ligne.appendChild(inscPiste('Paiement', i.paiement, i._e, 'Paiement'));
+    ligne.appendChild(inscPiste('Confirmation', i.confirmation || ((i.selection === 'Accepté' || i.selection === 'Confirmé') ? 'En attente' : ''), i._e, 'Confirmation'));
+    const act = INSC_ACTION[i._e];
+    if (act) {
+      const b = el('button', 'insc-action', act); b.type = 'button';
+      if (i._e === 'confirmer') {
+        let arme = false;
+        b.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          if (!arme) { arme = true; b.textContent = 'Confirmer ' + (i.prenom || nomTxt) + ' ?'; return; }
+          b.disabled = true;
+          const r = await appelReglages({ op: 'status', id: i.id, piste: 'Confirmation', valeur: 'Confirmé' });
+          if (r && r.ok) { i.confirmation = 'Confirmé'; dessinerInscriptions(); } else { b.disabled = false; b.textContent = (r && r.error) || 'Impossible'; }
+        });
+      } else b.addEventListener('click', (ev) => { ev.stopPropagation(); ouvrirInscription(i); });
+      ligne.appendChild(b);
+    } else ligne.appendChild(el('span', '', ''));
+    ligne.addEventListener('click', (ev) => { if (ev.target.closest('button')) return; ouvrirInscription(i); });
+    liste.appendChild(ligne);
+  });
+}
+// ====== m2.6 : PLANNING DES BÉNÉVOLES ======
+// Créneaux par équipe et par jour (journées chantier comprises), affectation avec avertissement, copie pour le groupe WhatsApp,
+// un email par bénévole avec son agenda. Réservé aux organisatrices principales et à la référente des bénévoles (le serveur vérifie).
+let bplanDonnees = null, bplanJourChoisi = '', bplanEditeur = null, bplanAjout = null;
+function majMenuBenevolesPlanning() {
+  const b = $('menu-bplanning'); if (!b) return;
+  const coupe = !!(config && config.options && config.options.planning_benevoles === false);
+  const peut = !compte || compte.role !== 'referente' || (compte.poles || []).indexOf('Bénévoles') >= 0;
+  b.hidden = coupe || !peut;
+}
+async function chargerBPlanning() {
+  const r = await appelReglages({ op: 'bplan_lire' });
+  if (r && r.ok) { bplanDonnees = r; const tous = r.chantier.concat(r.jours); if (!bplanJourChoisi || tous.indexOf(bplanJourChoisi) < 0) bplanJourChoisi = r.jours[0] || r.chantier[0] || ''; }
+  return r;
+}
+function bplanJourCourt(j) { try { return new Date(j + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }); } catch (err) { return j; } }
+function bplanJourLong(j) { try { return new Date(j + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (err) { return j; } }
+function bplanH(h) { return String(h || '').replace(/^0(\d)/, '$1').replace(':00', 'h').replace(':', 'h'); }
+function bplanPrenom(id) { const b = (bplanDonnees.benevoles || []).find((x) => x.id === id); return b ? b.prenom : '?'; }
+function bplanManque(jour) { return (bplanDonnees.creneaux || []).filter((c) => c.jour === jour).reduce((s, c) => s + Math.max(0, c.places - c.benevoles.length), 0); }
+function bplanEtat(c) { const n = c.benevoles.length; return n >= c.places ? 'ok' : (n === 0 ? 'vide' : 'presque'); }
+// Le texte pour le groupe WhatsApp d'une équipe, pour un jour : prénoms seulement, ✔️ complet, 🔲 places libres.
+function bplanTexteWhatsApp(equipe, jour) {
+  const cr = bplanDonnees.creneaux.filter((c) => c.jour === jour && c.equipe === equipe);
+  const lignes = ['📅 Planning ' + equipe + ' : ' + bplanJourLong(jour)];
+  cr.forEach((c) => {
+    const noms = c.benevoles.map(bplanPrenom).join(', '), libres = c.places - c.benevoles.length;
+    const horaire = bplanH(c.debut) + ' à ' + bplanH(c.fin);
+    if (libres <= 0) lignes.push('✔️ ' + horaire + ' : ' + noms);
+    else lignes.push('🔲 ' + horaire + ' : ' + (noms ? noms + ' · ' : '') + libres + ' place' + (libres > 1 ? 's libres' : ' libre'));
+  });
+  const lieux = cr.map((c) => c.lieu).filter((x, i, t) => x && t.indexOf(x) === i);
+  if (lieux.length) lignes.push('📍 Rendez-vous : ' + lieux.join(', ') + ', 15 min avant.');
+  if (bplanDonnees.contact) lignes.push('Un souci ? Écris à ' + bplanDonnees.contact + '.');
+  lignes.push('👤 Ton planning perso : ton lien reçu par email');
+  return lignes.join('\n');
+}
+async function bplanCopier(texte, st) {
+  try { await navigator.clipboard.writeText(texte); st.className = 'message ok'; st.textContent = '✓ Copié : colle-le dans le groupe WhatsApp.'; }
+  catch (err) { const t = document.createElement('textarea'); t.value = texte; t.rows = 8; t.className = 'bplan-copie'; st.textContent = 'Sélectionne le texte et copie-le :'; st.className = 'compte'; st.appendChild(t); t.select(); }
+}
+function bplanFormulaire(c) {
+  const d = c || { jour: bplanJourChoisi, debut: '10:00', fin: '14:00', equipe: (bplanDonnees.equipes || [])[0] || '', lieu: '', places: 3, notes: '' };
+  const pan = el('div', 'carte bplan-editeur'); pan.id = 'bplan-editeur';
+  pan.appendChild(el('h3', '', c ? 'Modifier le créneau' : 'Nouveau créneau'));
+  const g = el('div', 'bplan-grille-form');
+  const jour = document.createElement('select'); jour.id = 'bplan-f-jour';
+  bplanDonnees.chantier.concat(bplanDonnees.jours).forEach((j) => { const o = document.createElement('option'); o.value = j; o.textContent = (bplanDonnees.chantier.indexOf(j) >= 0 ? 'Chantier · ' : '') + bplanJourLong(j); jour.appendChild(o); });
+  if (d.jour && jour.querySelector('option[value="' + d.jour + '"]')) jour.value = d.jour;
+  const deb = document.createElement('input'); deb.type = 'time'; deb.id = 'bplan-f-debut'; deb.value = d.debut;
+  const fin = document.createElement('input'); fin.type = 'time'; fin.id = 'bplan-f-fin'; fin.value = d.fin;
+  const eq = document.createElement('select'); eq.id = 'bplan-f-equipe';
+  (bplanDonnees.equipes || []).forEach((x) => { const o = document.createElement('option'); o.value = x; o.textContent = x; eq.appendChild(o); });
+  if (d.equipe && !(bplanDonnees.equipes || []).includes(d.equipe)) { const o = document.createElement('option'); o.value = d.equipe; o.textContent = d.equipe; eq.appendChild(o); }
+  eq.value = d.equipe;
+  const lieu = document.createElement('input'); lieu.type = 'text'; lieu.id = 'bplan-f-lieu'; lieu.value = d.lieu; lieu.placeholder = 'ex. au bar, grand chapiteau'; lieu.maxLength = 120;
+  const places = document.createElement('input'); places.type = 'number'; places.min = 1; places.max = 200; places.id = 'bplan-f-places'; places.value = d.places;
+  const notes = document.createElement('input'); notes.type = 'text'; notes.id = 'bplan-f-notes'; notes.value = d.notes || ''; notes.placeholder = 'facultatif'; notes.maxLength = 400;
+  [['Jour', jour], ['Début', deb], ['Fin', fin], ['Équipe', eq], ['Rendez-vous', lieu], ['Places', places], ['Note pour les bénévoles', notes]].forEach((x) => g.appendChild(planChamp(x[0], x[1])));
+  pan.appendChild(g);
+  const st = el('div', '', ''); st.setAttribute('role', 'status');
+  const act = el('div', 'actions-ligne');
+  const ok = el('button', 'btn', c ? 'Enregistrer' : 'Créer le créneau'); ok.type = 'button';
+  ok.addEventListener('click', async () => {
+    const r = await enregistrer(st, ok, () => appelReglages({ op: 'bplan_creneau_ecrire', id: c ? c.id : '', jour: jour.value, debut: deb.value, fin: fin.value, equipe: eq.value, lieu: lieu.value, places: places.value, notes: notes.value }), 'Enregistré');
+    if (r && r.ok) { bplanDonnees = r; bplanJourChoisi = jour.value; bplanEditeur = null; dessinerBPlanning(); }
+  });
+  const an = el('button', 'btn btn-doux-clair', 'Fermer'); an.type = 'button'; an.addEventListener('click', () => { bplanEditeur = null; dessinerBPlanning(); });
+  act.appendChild(ok); act.appendChild(an);
+  if (c) {
+    const sup = el('button', 'btn btn-danger-doux', 'Supprimer le créneau'); sup.type = 'button';
+    let arme = false;
+    sup.addEventListener('click', async () => {
+      if (!arme) { arme = true; sup.textContent = 'Appuie encore pour supprimer' + (c.benevoles.length ? ' (' + c.benevoles.length + ' bénévole' + (c.benevoles.length > 1 ? 's' : '') + ' retiré' + (c.benevoles.length > 1 ? 's' : '') + ')' : ''); return; }
+      const r = await enregistrer(st, sup, () => appelReglages({ op: 'bplan_creneau_supprimer', id: c.id }), 'Supprimé');
+      if (r && r.ok) { bplanDonnees = r; bplanEditeur = null; dessinerBPlanning(); }
+    });
+    act.appendChild(sup);
+  }
+  pan.appendChild(act); pan.appendChild(st);
+  return pan;
+}
+// Le panneau « Ajouter quelqu'un » : disponibles ce jour-là d'abord (avec le nombre de créneaux qu'ils ont déjà), puis les autres, signalés.
+function bplanPanneauAjout(c) {
+  const pan = el('div', 'carte bplan-ajout'); pan.id = 'bplan-ajout';
+  pan.appendChild(el('h3', '', 'Ajouter au créneau ' + c.equipe + ', ' + bplanH(c.debut) + ' à ' + bplanH(c.fin)));
+  const cherche = document.createElement('input'); cherche.type = 'search'; cherche.placeholder = 'Chercher un prénom ou un nom'; cherche.setAttribute('aria-label', 'Chercher un bénévole');
+  pan.appendChild(cherche);
+  const st = el('div', '', ''); st.setAttribute('role', 'status');
+  const liste = el('div', 'bplan-ajout-liste');
+  const jj = c.jour.slice(8, 10) + '/' + c.jour.slice(5, 7);
+  const dessiner = () => {
+    liste.textContent = '';
+    const q = cherche.value.trim().toLowerCase();
+    const cands = bplanDonnees.benevoles.filter((b) => c.benevoles.indexOf(b.id) < 0 && (!q || (b.prenom + ' ' + b.nom).toLowerCase().indexOf(q) >= 0));
+    const dispo = cands.filter((b) => !b.jours.length || b.jours.indexOf(jj) >= 0), autres = cands.filter((b) => b.jours.length && b.jours.indexOf(jj) < 0);
+    const bloc = (titre, gens, classe) => {
+      if (!gens.length) return;
+      liste.appendChild(el('p', 'bplan-ajout-titre ' + classe, titre));
+      gens.sort((a, b) => (a.equipes.indexOf(c.equipe) < 0) - (b.equipes.indexOf(c.equipe) < 0) || a.nb - b.nb).forEach((b) => {
+        const bt = el('button', 'bplan-personne ' + classe, ''); bt.type = 'button';
+        bt.appendChild(el('span', 'bplan-personne-nom', b.prenom + ' ' + b.nom));
+        bt.appendChild(el('span', 'bplan-personne-info', (b.equipes.indexOf(c.equipe) >= 0 ? c.equipe + ' · ' : '') + b.nb + ' créneau' + (b.nb > 1 ? 'x' : '') + (classe === 'pas-dispo' ? ' · a dit : ' + (b.jours.join(', ') || '?') : '')));
+        bt.addEventListener('click', async () => {
+          let r = await appelReglages({ op: 'bplan_affecter', creneau: c.id, benevole: b.id });
+          if (r && r.a_confirmer) {
+            st.className = 'message ko'; st.textContent = r.error + ' ';
+            const oui = el('button', 'btn btn-doux', 'Ajouter quand même'); oui.type = 'button';
+            oui.addEventListener('click', async () => { const r2 = await appelReglages({ op: 'bplan_affecter', creneau: c.id, benevole: b.id, confirmer: true }); if (r2 && r2.ok) { bplanDonnees = r2; bplanAjout = null; dessinerBPlanning(); } else if (r2) { st.textContent = r2.error || 'Impossible.'; } });
+            st.appendChild(oui); return;
+          }
+          if (r && r.ok) { bplanDonnees = r; bplanAjout = null; dessinerBPlanning(); } else if (r) { st.className = 'message ko'; st.textContent = r.error || 'Impossible.'; }
+        });
+        liste.appendChild(bt);
+      });
+    };
+    bloc('Disponibles ce jour-là', dispo, 'dispo');
+    bloc('Pas disponibles ce jour-là (on peut quand même les ajouter)', autres, 'pas-dispo');
+    if (!cands.length) liste.appendChild(el('p', 'compte', q ? 'Personne ne correspond.' : 'Tous les bénévoles acceptés sont déjà sur ce créneau.'));
+  };
+  cherche.addEventListener('input', dessiner); dessiner();
+  pan.appendChild(liste); pan.appendChild(st);
+  const f = el('button', 'btn btn-doux-clair', 'Fermer'); f.type = 'button'; f.addEventListener('click', () => { bplanAjout = null; dessinerBPlanning(); });
+  pan.appendChild(f);
+  return pan;
+}
+function bplanCarte(c) {
+  const etat = bplanEtat(c), libres = c.places - c.benevoles.length;
+  const art = el('article', 'bplan-creneau etat-' + etat);
+  const tete = el('div', 'bplan-creneau-tete');
+  const titre = el('button', 'bplan-creneau-heure', bplanH(c.debut) + ' à ' + bplanH(c.fin)); titre.type = 'button'; titre.title = 'Modifier ce créneau';
+  titre.addEventListener('click', () => { bplanEditeur = c.id; bplanAjout = null; dessinerBPlanning(); });
+  tete.appendChild(titre);
+  tete.appendChild(el('span', 'bplan-etat', etat === 'ok' ? '✔ Complet · ' + c.benevoles.length + ' / ' + c.places : (etat === 'vide' ? 'On cherche ' + c.places + ' personne' + (c.places > 1 ? 's' : '') : 'Encore ' + libres + ' · ' + c.benevoles.length + ' / ' + c.places)));
+  art.appendChild(tete);
+  if (c.lieu || c.notes) art.appendChild(el('p', 'bplan-lieu', [c.lieu ? 'Rendez-vous : ' + c.lieu : '', c.notes].filter(Boolean).join(' · ')));
+  const gens = el('div', 'bplan-gens');
+  c.benevoles.forEach((id) => {
+    const p = el('span', 'bplan-chip', bplanPrenom(id));
+    const x = el('button', 'bplan-chip-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Retirer ' + bplanPrenom(id) + ' du créneau');
+    x.addEventListener('click', async () => { const r = await appelReglages({ op: 'bplan_affecter', creneau: c.id, benevole: id, retirer: true }); if (r && r.ok) { bplanDonnees = r; dessinerBPlanning(); } });
+    p.appendChild(x); gens.appendChild(p);
+  });
+  if (libres > 0) { const a = el('button', 'bplan-ajouter', '+ Ajouter quelqu’un'); a.type = 'button'; a.addEventListener('click', () => { bplanAjout = c.id; bplanEditeur = null; dessinerBPlanning(); }); gens.appendChild(a); }
+  art.appendChild(gens);
+  return art;
+}
+function dessinerBPlanning() {
+  const zone = $('vue-bplanning'); zone.textContent = '';
+  const page = el('div', 'page'); zone.appendChild(page);
+  const tp = el('div', 'titre-page');
+  const rd = el('div', 'rond'); rd.setAttribute('aria-hidden', 'true'); rd.dataset.ico = 'CALENDAR.png'; tp.appendChild(rd);
+  const tt = el('div', ''); tt.appendChild(el('h1', '', 'Planning des bénévoles')); tt.appendChild(el('p', '', 'Les créneaux de chaque équipe, jour par jour'));
+  tp.appendChild(tt); page.appendChild(tp);
+  if (!bplanDonnees) { page.appendChild(el('p', 'compte', 'Chargement…')); chargerBPlanning().then((r) => { if (vue === 'bplanning') { if (r && !r.ok) { page.appendChild(el('p', 'message ko', r.error || 'Impossible de charger le planning.')); } else dessinerBPlanning(); } }); return; }
+  const D = bplanDonnees;
+  // la barre du haut : envoyer, nouveau créneau
+  const barre = el('div', 'outils bplan-outils');
+  const st = el('div', '', ''); st.setAttribute('role', 'status');
+  const env = el('button', 'btn', D.a_envoyer ? 'Envoyer les plannings (' + D.a_envoyer + ')' : 'Plannings envoyés ✓'); env.type = 'button'; env.id = 'bplan-envoyer'; env.disabled = !D.a_envoyer;
+  let armeEnv = false;
+  env.addEventListener('click', async () => {
+    if (!armeEnv) { armeEnv = true; env.textContent = 'Confirmer : ' + D.a_envoyer + ' email' + (D.a_envoyer > 1 ? 's' : '') + ' avec leur agenda'; return; }
+    const r = await enregistrer(st, env, () => appelReglages({ op: 'bplan_envoyer' }), '');
+    if (r && r.ok) { bplanDonnees = r; dessinerBPlanning(); const s2 = $('bplan-statut'); if (s2) { s2.className = r.erreurs ? 'message ko' : 'message ok'; s2.textContent = (r.mode === 'TEST' ? 'Mode TEST : ' : '') + r.envoyes + ' planning' + (r.envoyes > 1 ? 's envoyés' : ' envoyé') + (r.erreurs ? ', ' + r.erreurs + ' en erreur : ' + r.details.join(' ') : '') + (r.restants ? '. ' + r.restants + ' restent pour demain (limite Google).' : '.'); } }
+  });
+  const tous = el('button', 'btn btn-doux-clair', 'Tout renvoyer'); tous.type = 'button'; tous.title = 'Renvoie à tous ceux qui ont des créneaux, même sans changement';
+  let armeTous = false;
+  tous.addEventListener('click', async () => {
+    if (!armeTous) { armeTous = true; tous.textContent = 'Confirmer : renvoyer à tout le monde'; return; }
+    const r = await enregistrer(st, tous, () => appelReglages({ op: 'bplan_envoyer', tous: true }), '');
+    if (r && r.ok) { bplanDonnees = r; dessinerBPlanning(); const s2 = $('bplan-statut'); if (s2) { s2.className = 'message ok'; s2.textContent = r.envoyes + ' planning(s) renvoyé(s).'; } }
+  });
+  const nv = el('button', 'btn btn-doux', '+ Nouveau créneau'); nv.type = 'button'; nv.id = 'bplan-nouveau';
+  nv.addEventListener('click', () => { bplanEditeur = 'nouveau'; bplanAjout = null; dessinerBPlanning(); });
+  barre.appendChild(env); barre.appendChild(tous); barre.appendChild(nv); page.appendChild(barre);
+  st.id = 'bplan-statut'; page.appendChild(st);
+  page.appendChild(el('p', 'aide-statut', 'Un seul email par bénévole, avec la liste de ses créneaux, son lien personnel et un fichier qui ajoute tout à son agenda (rappel une heure avant). Un planning qui change est marqué « à envoyer ».'));
+  if (!D.jours.length && !D.chantier.length) { page.appendChild(el('p', 'message ko', 'Indique d’abord le premier et le dernier jour du festival (Réglages, démarrage) : les jours du planning en viennent.')); return; }
+  // les jours
+  const jours = el('div', 'bplan-jours'); jours.setAttribute('role', 'tablist'); jours.setAttribute('aria-label', 'Jour');
+  D.chantier.concat(D.jours).forEach((j) => {
+    const manque = bplanManque(j), aCreneaux = D.creneaux.some((c) => c.jour === j);
+    const b = el('button', 'bplan-jour' + (D.chantier.indexOf(j) >= 0 ? ' chantier' : '') + (j === bplanJourChoisi ? ' actif' : ''), (D.chantier.indexOf(j) >= 0 ? 'Chantier · ' : '') + bplanJourCourt(j) + (aCreneaux ? (manque ? ' · il manque ' + manque : ' · ✔') : ''));
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', j === bplanJourChoisi ? 'true' : 'false');
+    b.addEventListener('click', () => { bplanJourChoisi = j; bplanAjout = null; bplanEditeur = null; dessinerBPlanning(); });
+    jours.appendChild(b);
+  });
+  page.appendChild(jours);
+  if (bplanEditeur) page.appendChild(bplanFormulaire(bplanEditeur === 'nouveau' ? null : D.creneaux.find((c) => c.id === bplanEditeur)));
+  const ajout = bplanAjout ? D.creneaux.find((c) => c.id === bplanAjout) : null;
+  if (ajout) page.appendChild(bplanPanneauAjout(ajout));
+  // les équipes du jour, en colonnes
+  const duJour = D.creneaux.filter((c) => c.jour === bplanJourChoisi);
+  const equipes = D.equipes.concat(duJour.map((c) => c.equipe)).filter((x, i, t) => t.indexOf(x) === i && duJour.some((c) => c.equipe === x));
+  if (!duJour.length) page.appendChild(el('p', 'compte', 'Pas encore de créneau ce jour-là. Presse « + Nouveau créneau ».'));
+  const grille = el('div', 'bplan-colonnes');
+  equipes.forEach((eq, k) => {
+    const col = el('section', 'bplan-colonne couleur-' + (k % 7)); col.setAttribute('aria-label', eq);
+    const cr = duJour.filter((c) => c.equipe === eq), pl = cr.reduce((s, c) => s + c.places, 0), pris = cr.reduce((s, c) => s + c.benevoles.length, 0);
+    const tete = el('div', 'bplan-colonne-tete'); tete.appendChild(el('h2', '', eq)); tete.appendChild(el('p', 'bplan-compte', pris + ' / ' + pl + ' places'));
+    col.appendChild(tete);
+    cr.forEach((c) => col.appendChild(bplanCarte(c)));
+    const sw = el('div', '', ''); sw.setAttribute('role', 'status');
+    const cp = el('button', 'btn btn-doux-clair bplan-copier', 'Copier pour WhatsApp'); cp.type = 'button';
+    cp.addEventListener('click', () => bplanCopier(bplanTexteWhatsApp(eq, bplanJourChoisi), sw));
+    col.appendChild(cp); col.appendChild(sw);
+    grille.appendChild(col);
+  });
+  page.appendChild(grille);
+  // ceux qui n'ont encore aucun créneau
+  const sans = D.benevoles.filter((b) => !b.nb);
+  const det = document.createElement('details'); det.className = 'bplan-sans';
+  const sm = document.createElement('summary'); sm.textContent = 'Bénévoles sans créneau (' + sans.length + ')'; det.appendChild(sm);
+  if (!sans.length) det.appendChild(el('p', 'compte', 'Tout le monde a au moins un créneau.'));
+  sans.forEach((b) => det.appendChild(el('p', 'bplan-sans-ligne', b.prenom + ' ' + b.nom + (b.equipes.length ? ' · ' + b.equipes.join(', ') : '') + (b.jours.length ? ' · ' + b.jours.join(', ') : ''))));
+  page.appendChild(det);
+}
+// m2.6 : la petite carte du menu : « Le festival commence dans … jours » et ce qui attend une action.
+function majDecompte() {
+  const c = $('carte-decompte'); if (!c) return;
+  const d = config && config.premier_jour;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) { c.hidden = true; return; }
+  const jours = Math.round((new Date(d + 'T12:00:00') - new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00')) / 86400000);
+  c.textContent = '';
+  if (jours > 0) { c.appendChild(el('span', 'decompte-petit', 'Le festival commence dans')); c.appendChild(el('strong', '', jours + ' jour' + (jours > 1 ? 's' : ''))); }
+  else if (jours > -10) { c.appendChild(el('strong', '', jours === 0 ? 'C’est aujourd’hui ✨' : 'Le festival est là ✨')); }
+  else { c.hidden = true; return; }
+  const aFaire = (items || []).filter((i) => { const e = inscEtape(i); return e === 'etudier' || e === 'verifier' || e === 'paiement' || e === 'confirmer'; }).length;
+  if (aFaire) c.appendChild(el('span', 'decompte-petit', aFaire + ' inscription' + (aFaire > 1 ? 's attendent' : ' attend') + ' une action'));
+  const badge = $('badge-inscriptions'); if (badge) { badge.hidden = !aFaire; badge.textContent = String(aFaire); }
+  c.hidden = false;
+}
+// Le logo de l'événement sur l'écran de connexion : connu de la dernière visite, sinon demandé au script (configuration publique).
+function logoConnexion() {
+  const img = $('logo-connexion'), anneau = $('logo-connexion-anneau'); if (!img || !anneau) return;
+  const montrer = () => { anneau.hidden = !(img.getAttribute('src') && !img.hidden); };
+  img.addEventListener('load', montrer); img.addEventListener('error', () => { anneau.hidden = true; });
+  montrer();
+  if (!img.getAttribute('src') && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(SCRIPT_URL)) {
+    fetch(SCRIPT_URL + '?action=config').then((r) => r.json()).then((c) => { if (c && c.ok && c.habillage && window.Habillage) { Habillage.recu(c.habillage, 'portail'); montrer(); } }).catch(() => {});
+  }
+}
+// m2.6 : les menus des modules suivent les interrupteurs de l'administration
+function majMenusModules() { majMenuProgramme(); if (typeof majMenuBenevolesPlanning === 'function') majMenuBenevolesPlanning(); }
 function planChamp(libelle, controle) { const l = document.createElement('label'); l.className = 'plan-champ'; l.appendChild(el('span', '', libelle)); l.appendChild(controle); return l; }
 function planCase(libelle, id, coche) {
   const l = document.createElement('label'); l.className = 'plan-case';
@@ -1601,7 +2182,7 @@ async function charger() {
     if (!r.ok) throw new Error(r.error || 'Erreur');
     if (r.compte) compte = r.compte;
     derniereMajVue = Date.now();
-    items = r.items || [];
+    items = r.items || []; inscriptions = null;
     config = r.config || {};
     versionServeur = r.version || '';
     $('ecran-connexion').hidden = true;
@@ -1610,7 +2191,7 @@ async function charger() {
     appliquerRole();
     naviguer(vue === 'detail' ? 'candidatures' : vue);
     chargerEditions();
-    majExport(); majBandeauPause(); majMenuInviter(); majMenuProgramme();
+    majExport(); majBandeauPause(); majMenuInviter(); majMenuProgramme(); majMenuBenevolesPlanning();
     chargerEnArrierePlan();
   } catch (err) {
     montrerConnexion('Impossible de charger les données. Réessaie dans un instant.');
@@ -1681,6 +2262,7 @@ function habiller() {
   v.textContent = !versionServeur ? "Serveur pas à jour : Deploy > Manage deployments > New version"
     : (memeVersion ? 'Serveur ' + versionServeur : 'Page ' + VERSION_PAGE + ' / serveur ' + versionServeur + ' : recharge la page avec Ctrl+Shift+R, ou redéploie le serveur');
   $('hero-titre').textContent = config.edition || 'Portail Festival';
+  majDecompte();
   const hero = $('hero');
   hero.style.backgroundImage = '';
   // Grande image de l'en-tête : le panorama pastel d'abord, puis l'image des Réglages, sinon le dégradé reste en place.
@@ -1735,7 +2317,7 @@ document.querySelectorAll('[data-vue]').forEach((b) => b.addEventListener('click
   if (b.dataset.vue === 'benevoles') { bEquipe = 'Toutes'; bStatut = 'Tous'; bContratManquant = false; bChoix = 'tous'; bExp = ''; bDate = ''; $('recherche-b').value = ''; }
   naviguer(b.dataset.vue);
 }));
-$('voir-toutes').addEventListener('click', () => { filtreCategorie = 'Toutes'; filtreStatut = 'Tous'; $('recherche').value = ''; naviguer('candidatures'); });
+$('voir-toutes').addEventListener('click', () => { inscFiltre = { etape: '', pole: '', refuses: false, q: '' }; naviguer('inscriptions'); });
 
 // Texte avec adresses cliquables (jamais de HTML injecté : des nœuds de texte et des liens construits un par un).
 function elLiens(tag, classe, texte) {
@@ -1750,12 +2332,73 @@ function elLiens(tag, classe, texte) {
   n.appendChild(document.createTextNode(t.slice(dernier)));
   return n;
 }
+// Visionneuse dans l'application : photos et documents s'ouvrent ici, sans quitter le Portail (dans l'appli installée, un nouvel onglet partait dans le navigateur).
+function fermerVisionneuse() {
+  const v = document.getElementById('visionneuse'); if (!v) return;
+  const u = v.dataset.blob; if (u) { try { URL.revokeObjectURL(u); } catch (e) { /* déjà libéré */ } }
+  v.remove(); document.removeEventListener('keydown', toucheVisionneuse);
+}
+function toucheVisionneuse(e) { if (e.key === 'Escape') fermerVisionneuse(); }
+function ouvrirVisionneuse(adresse, mime, nom, lienDrive, blobUrl) {
+  fermerVisionneuse();
+  const v = el('div', 'visionneuse'); v.id = 'visionneuse'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', nom || 'Aperçu');
+  if (blobUrl) v.dataset.blob = adresse;
+  const barre = el('div', 'visionneuse-barre');
+  barre.appendChild(el('span', 'visionneuse-nom', nom || ''));
+  const dl = el('a', 'btn btn-doux-clair', 'Télécharger'); dl.href = adresse; dl.download = nom || 'fichier'; barre.appendChild(dl);
+  if (lienDrive && /^https:\/\/(drive|docs)\.google\.com\//.test(lienDrive)) {
+    const d = el('a', 'btn btn-doux-clair', 'Ouvrir dans le Drive'); d.href = lienDrive; d.target = '_blank'; d.rel = 'noopener noreferrer'; barre.appendChild(d);
+  }
+  const x = el('button', 'btn', 'Fermer'); x.type = 'button'; x.id = 'visionneuse-fermer'; x.addEventListener('click', fermerVisionneuse); barre.appendChild(x);
+  const corps = el('div', 'visionneuse-corps');
+  if (/^image\//.test(mime || '')) { const i = document.createElement('img'); i.src = adresse; i.alt = nom || ''; corps.appendChild(i); }
+  else if (mime === 'application/pdf') { const f = document.createElement('iframe'); f.src = adresse; f.title = nom || 'Document'; corps.appendChild(f); }
+  else { corps.appendChild(el('p', 'meta', "Ce type de fichier ne s'affiche pas ici. Utilise « Télécharger ».")); }
+  v.appendChild(barre); v.appendChild(corps);
+  v.addEventListener('click', (e) => { if (e.target === v) fermerVisionneuse(); });
+  document.addEventListener('keydown', toucheVisionneuse);
+  document.body.appendChild(v);
+  x.focus();
+}
+// Photos : simple lightbox (image seule, fond sombre). Clic n'importe où, croix ou Échap pour fermer ; flèches pour passer à la photo suivante de la même fiche.
+let lightboxListe = [], lightboxIndex = 0;
+function fermerLightbox() { const v = document.getElementById('lightbox'); if (v) v.remove(); document.removeEventListener('keydown', toucheLightbox); }
+function toucheLightbox(e) {
+  if (e.key === 'Escape') fermerLightbox();
+  else if (e.key === 'ArrowRight') lightboxAller(1);
+  else if (e.key === 'ArrowLeft') lightboxAller(-1);
+}
+function lightboxAller(sens) {
+  if (lightboxListe.length < 2) return;
+  lightboxIndex = (lightboxIndex + sens + lightboxListe.length) % lightboxListe.length;
+  const img = document.querySelector('#lightbox img'); if (!img) return;
+  const it = lightboxListe[lightboxIndex]; img.src = it.src(); img.alt = it.texte || '';
+}
+function ouvrirLightbox(liste, index) {
+  fermerLightbox();
+  lightboxListe = liste; lightboxIndex = index;
+  const v = el('div', 'lightbox'); v.id = 'lightbox'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Photo en grand');
+  const img = document.createElement('img'); img.src = liste[index].src(); img.alt = liste[index].texte || '';
+  v.appendChild(img);
+  const x = el('button', 'lightbox-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); x.id = 'lightbox-fermer'; v.appendChild(x);
+  if (liste.length > 1) {
+    [['‹', -1, 'Photo précédente', 'lightbox-prec'], ['›', 1, 'Photo suivante', 'lightbox-suiv']].forEach((f) => {
+      const b = el('button', 'lightbox-fleche ' + f[3], f[0]); b.type = 'button'; b.setAttribute('aria-label', f[2]);
+      b.addEventListener('click', (e) => { e.stopPropagation(); lightboxAller(f[1]); }); v.appendChild(b);
+    });
+  }
+  v.addEventListener('click', fermerLightbox);
+  document.addEventListener('keydown', toucheLightbox);
+  document.body.appendChild(v);
+  x.focus();
+}
+function ouvrirPhotoGrand(src, texte, lienDrive) { ouvrirLightbox([{ src: () => src, texte: texte }], 0); }
 // Ouvrir un document privé SANS compte Google : le Portail va le chercher (seuls les fichiers de la fiche sont possibles) et l'affiche dans un nouvel onglet.
 function boutonDocument(libelle, url, ctx) {
   const b = el('button', 'btn btn-doux-clair', libelle); b.type = 'button'; b.dataset.ouvrirDoc = url;
   const etat = el('span', 'meta', ''); etat.setAttribute('role', 'status');
   b.addEventListener('click', async () => {
-    const fenetre = window.open('', '_blank');   // ouverte tout de suite, pendant le clic : sinon le navigateur la bloque
+    const fenetre = null;   // v3.72 : le document s'ouvre dans la visionneuse de l'application, plus dans une nouvelle fenêtre
     b.disabled = true; const avant = b.textContent; b.textContent = 'Ouverture...';
     try {
       const r = await appel({ op: 'fichier_ouvrir', token: jeton, id: ctx.id, tab: ctx.tab || '', url: url });
@@ -1770,7 +2413,7 @@ function boutonDocument(libelle, url, ctx) {
       }
       const octets = Uint8Array.from(atob(r.contenu), (c) => c.charCodeAt(0));
       const adresse = URL.createObjectURL(new Blob([octets], { type: r.mime }));
-      if (fenetre) fenetre.location.href = adresse; else window.location.href = adresse;
+      ouvrirVisionneuse(adresse, r.mime, r.nom || libelle, url, true);
       etat.textContent = '';
     } catch (err) { if (fenetre) fenetre.close(); etat.className = 'message ko'; etat.textContent = " Le document n'a pas pu s'ouvrir."; }
     finally { b.disabled = false; b.textContent = avant; }
@@ -1808,8 +2451,8 @@ function manquantsPole(p) {
 function majBarreRetour() {
   const b = $('barre-retour'); if (!b) return;
   b.hidden = vue === 'accueil';
-  const noms = { candidatures: 'Candidatures', participants: 'Participants', benevoles: 'Bénévoles' };
-  const cible = vue === 'detail' ? ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' }[detailGenre] || 'candidatures') : 'accueil';
+  const noms = { candidatures: 'Candidatures', participants: 'Participants', benevoles: 'Bénévoles', inscriptions: 'Inscriptions' };
+  const cible = vue === 'detail' ? retourVersDe(detailGenre) : 'accueil';
   b.dataset.cible = cible; $('btn-retour').textContent = '← ' + (cible === 'accueil' ? 'Accueil' : noms[cible]);
 }
 $('btn-retour').addEventListener('click', () => { naviguer($('barre-retour').dataset.cible || 'accueil'); });
@@ -1838,7 +2481,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function naviguer(nom) {
-  vue = ['candidatures', 'participants', 'benevoles', 'stats', 'reglages', 'detail', 'inviter', 'planning', 'lieux'].indexOf(nom) >= 0 ? nom : 'accueil';
+  vue = ['candidatures', 'participants', 'benevoles', 'stats', 'reglages', 'detail', 'inviter', 'planning', 'lieux', 'bplanning', 'inscriptions'].indexOf(nom) >= 0 ? nom : 'accueil';
+  $('vue-bplanning').hidden = vue !== 'bplanning';
+  $('vue-inscriptions').hidden = vue !== 'inscriptions';
+  if (vue !== 'detail') ficheDepuisInscriptions = vue === 'inscriptions';
   $('vue-accueil').hidden = vue !== 'accueil';
   $('vue-candidatures').hidden = vue !== 'candidatures';
   $('vue-participants').hidden = vue !== 'participants';
@@ -1850,7 +2496,7 @@ function naviguer(nom) {
   $('vue-reglages').hidden = vue !== 'reglages';
   $('vue-detail').hidden = vue !== 'detail';
   majBarreRetour();
-  const actif = vue === 'detail' ? ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' })[detailGenre] : vue;
+  const actif = vue === 'detail' ? (ficheDepuisInscriptions && detailGenre !== 'benevole' ? 'inscriptions' : ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' })[detailGenre]) : vue;
   document.querySelectorAll('[data-vue]').forEach((b) => {
     if (b.dataset.vue === actif) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1860,6 +2506,8 @@ function naviguer(nom) {
   else if (vue === 'inviter') dessinerInviter();
   else if (vue === 'planning') dessinerPlanning();
   else if (vue === 'lieux') dessinerLieux();
+  else if (vue === 'bplanning') dessinerBPlanning();
+  else if (vue === 'inscriptions') { const premier = !inscriptions; dessinerInscriptions(); if (!premier) chargerInscriptions(true).then((r) => { if (vue === 'inscriptions' && r && r.ok) dessinerInscriptionsListe(); }); }
   else if (vue === 'reglages') chargerReglages();
   else if (vue === 'participants') { dessinerParticipants(); if (!participants) chargerParticipants(); }
   else if (vue === 'benevoles') { dessinerBenevoles(); if (!benevoles) chargerBenevoles(); }
@@ -2337,10 +2985,11 @@ function construireGeneral(z, r) {
   // Dates et liens
   const dl = blocReglages('Dates et liens', 'Ces dates et ces liens se remplissent tout seuls dans les emails.');
   const bDL = champsEnregistrables(dl, [['date_reponses', 'Date des réponses', r.dates.date_reponses, 'ex. 15 janvier 2027'], ['date_limite_dossier', 'Date limite du dossier final', r.dates.date_limite_dossier, 'ex. 31 janvier 2027'],
-    ['modification_invite_limite', 'Dernier jour pour changer son invité (général)', r.dates.modification_invite_limite, 'jj/mm/aaaa, ex. 15/06/2027'], ['modification_invite_limite_artiste', 'Idem, artistes seulement (facultatif)', r.dates.modification_invite_limite_artiste, 'jj/mm/aaaa, vide = date générale'], ['modification_invite_limite_atelier', 'Idem, workshops seulement (facultatif)', r.dates.modification_invite_limite_atelier, 'jj/mm/aaaa, vide = date générale'],
+    ['invite_jours_avant', 'Ajout ou changement d’invité possible jusqu’à combien de jours avant le premier jour du festival ? (10 par défaut ; chaque pôle peut avoir le sien)', r.dates.invite_jours_avant, 'ex. 10'],
     ['lien_faq', 'Lien de la FAQ', r.liens.lien_faq, 'https://'], ['lien_infos_pratiques', 'Lien des infos pratiques', r.liens.lien_infos_pratiques, 'https://'],
     ['lien_whatsapp', 'Lien du groupe WhatsApp (général, si un pôle n’a pas le sien)', r.liens.lien_whatsapp, 'https://'], ['lien_whatsapp_benevoles', 'Lien du groupe WhatsApp des bénévoles', r.liens.lien_whatsapp_benevoles, 'https://'], ['lien_formulaire_final', 'Lien du formulaire du dossier final', r.liens.lien_formulaire_final, 'https://'],
-    ['lien_dossier_images', "Dossier Drive des visuels (bouton « Dossier images » dans le menu)", r.liens.lien_dossier_images, 'https://']]);
+    ['lien_dossier_images', "Dossier Drive des visuels (bouton « Dossier images » dans le menu)", r.liens.lien_dossier_images, 'https://']]
+    .concat(config && config.options && config.options.chantier === false ? [] : [['jours_chantier', 'Journées chantier, avant ou après le festival (montage, déco, toilettes, rangement) : les dates, séparées par des virgules. Elles sont proposées aux bénévoles.', (r.festival || {}).jours_chantier || '', 'ex. 2027-07-31, 2027-08-01']]));   // m2.6
   bDL.id = 'reg-enregistrer-dates';
   z.appendChild(dl);
   // Listes du formulaire : postes bénévoles, types d'artistes, musiciens volants. Une ligne = un élément.
@@ -2568,6 +3217,17 @@ function construirePole(z, p, r) {
   selA.value = p.affiche === 'NON' ? 'NON' : 'OUI';
   const bA = el('div', 'champ-reglage'); const lA = el('label', '', 'Pôle affiché sur le formulaire'); lA.htmlFor = selA.id; bA.appendChild(lA); bA.appendChild(selA);
   det.appendChild(bA);
+  // m2.5 : invités de ce pôle (oui / non) et jusqu'à combien de jours avant le festival on peut ajouter ou changer son invité
+  if (p.nom !== 'Bénévoles') {
+    const selI = document.createElement('select'); selI.dataset.champ = 'invite'; selI.id = 'pole-' + slug(p.nom) + '-invite';
+    [['', 'Comme le modèle (' + (p.invite_defaut === 'OUI' ? 'oui' : 'non') + ')'], ['OUI', 'Oui, un invité possible'], ['NON', 'Non, pas d’invité']].forEach((o) => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; selI.appendChild(op); });
+    selI.value = p.invite === 'OUI' || p.invite === 'NON' ? p.invite : '';
+    const bI = el('div', 'champ-reglage'); const lI = el('label', '', 'Invité pour ce pôle'); lI.htmlFor = selI.id; bI.appendChild(lI); bI.appendChild(selI); det.appendChild(bI);
+    const xJ = champReglage('Ajout ou changement d’invité possible jusqu’à combien de jours avant le festival (vide : le réglage général, 10 par défaut)', p.invite_jours, { nom: 'pole-' + slug(p.nom) + '-invite_jours', type: 'number', placeholder: 'ex. 10' });
+    xJ.saisie.dataset.champ = 'invite_jours'; cs.invite_jours = xJ.saisie; det.appendChild(xJ.boite);
+    det.appendChild(el('p', 'aide-statut', p.invite_limite ? 'Avec les réglages actuels, le dernier jour est le ' + p.invite_limite + '.' : 'Le dernier jour se calcule à partir du premier jour du festival (Réglages, Mise en route).'));
+    cs.invite = selI;
+  }
   const sP = el('div', '', ''); sP.setAttribute('role', 'status'); const bP = el('button', 'btn', 'Enregistrer'); bP.type = 'button'; bP.dataset.enregistrerPole = p.nom;
   bP.addEventListener('click', async () => { const r = await enregistrer(sP, bP, async () => { const ch = { payant: sel.value, afficher_contact: selC.value, affiche: selA.value }; Object.keys(cs).forEach((k) => { ch[k] = cs[k].value; }); return gardeReglages(await appelReglages({ op: 'pole_ecrire', nom: p.nom, champs: ch })); }); if (r && r.ok && r.avertissement) { sP.className = 'message ko'; sP.textContent = '✓ Enregistré. ⚠ ' + r.avertissement; } });
     det.appendChild(bP); det.appendChild(sP); inf.appendChild(det);
@@ -2747,7 +3407,8 @@ function blocDemoAdmin() {
 
 function blocOptionsAdmin() {
   const bloc = el('div', 'admin-options'); bloc.id = 'admin-options';
-  bloc.appendChild(el('h3', '', 'Options premium de ce client'));
+  bloc.appendChild(el('h3', '', 'Modules et options de ce client'));
+  bloc.appendChild(el('p', 'aide', 'Un module coupé disparaît du formulaire, du Portail et des emails. Ses données restent dans le Sheet : en le rallumant, tout revient.'));
   bloc.appendChild(el('p', 'compte', 'Coupe ce qui n’est pas vendu à ce client. Tant qu’une option n’a pas été réglée, elle est active. Le serveur vérifie ces interrupteurs : ils ne sont pas dans le Sheet.'));
   if (!adminOptions) { bloc.appendChild(el('p', 'compte', 'Chargement…')); chargerOptionsLicence(); return bloc; }
   adminOptions.forEach((o) => {
@@ -2757,7 +3418,7 @@ function blocOptionsAdmin() {
     const st = el('span', '', ''); st.setAttribute('role', 'status');
     c.addEventListener('change', async () => {
       const rep = await enregistrer(st, c, () => appelAdmin({ op: 'options_ecrire', cle: o.cle, actif: c.checked }), c.checked ? 'Activée' : 'Coupée');
-      if (rep && rep.ok) { adminOptions = rep.options; if (config && config.options) config.options[o.cle] = c.checked; majExport(); majMenuInviter(); } else c.checked = !c.checked;
+      if (rep && rep.ok) { adminOptions = rep.options; if (config && config.options) config.options[o.cle] = c.checked; majExport(); majMenuInviter(); if (typeof majMenusModules === 'function') majMenusModules(); } else c.checked = !c.checked;
     });
     ligne.appendChild(c); ligne.appendChild(txt); ligne.appendChild(st); bloc.appendChild(ligne);
   });
@@ -3630,7 +4291,7 @@ function ouvrirAjoutPersonne() {
   });
   f.prenom.focus();
 }
-$('btn-ajouter-personne').addEventListener('click', ouvrirAjoutPersonne);
+$('btn-ajouter-personne').addEventListener('click', () => { $('carte-ajouter').appendChild($('ajout-personne')); ouvrirAjoutPersonne(); });
 /* ---------- Export de la liste en CSV (celle qui est affichée, filtres compris) ---------- */
 function celluleCsv(v) {
   let s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
@@ -4069,7 +4730,7 @@ async function ouvrirFiche(genre, id, tab) {
   zone.innerHTML = '';
   { const sk = el('div', 'fiche-chargement'); const p = el('p', 'compte'); p.appendChild(roue('Chargement de la fiche...')); sk.appendChild(p); ['sk-ligne titre', 'sk-ligne', 'sk-ligne court', 'sk-ligne'].forEach((c) => sk.appendChild(el('div', c))); zone.appendChild(sk); }
   naviguer('detail');
-  const retourVers = ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' })[genre];
+  const retourVers = retourVersDe(genre);
   try {
     const r = await demanderDetail(genre, id, tab);
     if (sessionExpiree(r)) return;
@@ -4262,7 +4923,14 @@ const PHOTO_OK = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
 function ajouterPhoto(grille, src, url, texte) {
   if (!PHOTO_OK.test(src)) return;
   const a = document.createElement('a');
-  if (/^https:\/\/drive\.google\.com\//.test(url || '')) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Ouvrir en grand dans Drive'; }
+  a.href = '#'; a.title = 'Voir en grand'; a.setAttribute('role', 'button');
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const g = a.parentNode || grille;   // la photo est d'abord créée dans un conteneur temporaire puis déplacée dans la grille : on cherche les autres photos là où elle est MAINTENANT
+    const liens = Array.prototype.slice.call(g.querySelectorAll('a[title="Voir en grand"]'));
+    if (!liens.length) liens.push(a);
+    ouvrirLightbox(liens.map((l) => ({ src: () => l.querySelector('img').src, texte: l.querySelector('img').alt })), Math.max(0, liens.indexOf(a)));
+  });
   const img = document.createElement('img'); img.src = src; img.alt = texte; a.appendChild(img);
   grille.appendChild(a);
 }
@@ -4275,7 +4943,8 @@ function afficherHero(id, src, url) {
   let a = zoneImage.querySelector('a'), img = zoneImage.querySelector('img');
   if (!img) {
     a = document.createElement('a'); img = document.createElement('img'); img.alt = 'Photo principale';
-    if (/^https:\/\/drive\.google\.com\//.test(url || '')) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Ouvrir en grand dans Drive'; }
+    a.href = '#'; a.title = 'Voir en grand'; a.setAttribute('role', 'button');
+    a.addEventListener('click', (e) => { e.preventDefault(); ouvrirPhotoGrand(img.src, 'Photo principale', url); });
     a.appendChild(img); zoneImage.appendChild(a);
     const initiale = zoneImage.querySelector('.initiale'); if (initiale) initiale.remove();
   }
@@ -4475,7 +5144,7 @@ function dessinerDetail(d, listes, mode) {
   const zone = $('detail');
   zone.innerHTML = '';
   const retourTexte = ({ candidature: 'Retour aux candidatures', participant: 'Retour aux participants', benevole: 'Retour aux bénévoles' })[genre];
-  const retourVers = ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' })[genre];
+  const retourVers = retourVersDe(genre);
   const retour = el('button', 'retour', retourTexte); retour.type = 'button';
   retour.addEventListener('click', () => naviguer(retourVers));
   zone.appendChild(retour);
