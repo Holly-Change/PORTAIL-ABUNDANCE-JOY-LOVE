@@ -609,6 +609,10 @@ h1, h2, h3 { font-family: var(--police-titres); font-weight: 600; letter-spacing
 .recu-carte { background: #FFFFFF; border: 0; border-radius: 12px 32px 12px 12px; box-shadow: 0 8px 22px rgba(95, 107, 216, .10); }
 .recu-invite { background: linear-gradient(135deg, #EEF0FC 0%, #E8F6F3 100%); border-left: 0; }
 .recu-carte-titre, .recu-groupe h3 { color: #2F3554; }
+
+/* m2.7 : bandeau quand l'équipe remplit le dossier à la place de la personne */
+.bandeau-equipe { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #ECEDF5; color: #2F3554; font-weight: 600; border-left: 5px solid #3E4470; }
+.bandeau-equipe[hidden] { display: none; }
 </style>
 <script src="habillage.js"></script>
 <script>try { Habillage.depuisMemoire('formulaire'); } catch (e) { /* habillage facultatif */ }</script>
@@ -645,6 +649,7 @@ h1, h2, h3 { font-family: var(--police-titres); font-weight: 600; letter-spacing
       <h1 class="titre-inscription">Je complète mon inscription</h1>
       <div class="categorie-choisie" id="fil-categorie" hidden></div>
       <div class="onglets-inscription" id="onglets-inscription" role="tablist" aria-label="Les étapes de ton inscription"></div>
+      <p class="bandeau-equipe" id="bandeau-equipe" role="status" hidden></p>
       <div class="brouillon-barre" id="brouillon-barre" style="display:none;margin:10px 0 0">
         <button type="button" id="btn-brouillon" style="background:#fff;border:2px solid #8E3DA6;color:#2B1A5E;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px">Enregistrer et continuer plus tard</button>
         <p id="envois-etat" role="status" style="margin:8px 0 0;font-size:.92rem;color:#1B5E20;font-weight:700"></p>
@@ -1222,7 +1227,7 @@ h1, h2, h3 { font-family: var(--police-titres); font-weight: 600; letter-spacing
    ne jamais les renommer sans changer le script Apps Script aussi.
    ================================================================ */
 const CONFIG = {
-  version:   'm2.6',   // affiche en bas de page, doit correspondre au script
+  version:   'm2.7',   // affiche en bas de page, doit correspondre au script
   festival:  '',             // nom affiché : vient de l'habillage (réglages du client)
   scriptUrl: 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec',
   categories: ['Artiste', 'Atelier', 'Bien-être', 'Artisan', "Services", 'Restauration', 'Autre'],
@@ -1304,7 +1309,7 @@ async function ouvrirDossierPersonnel(jeton) {
   aller('ouverture');   // un écran clair tout de suite : jamais l'accueil, jamais la saisie du code
   let rep = null;
   try {
-    const r = await fetch(CONFIG.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: jsonEd({ kind: 'dossier_lookup', token: jeton }) });
+    const r = await fetch(CONFIG.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: jsonEd(Object.assign({ kind: 'dossier_lookup', token: jeton }, etat.par ? { par: etat.par } : {})) });   // m2.7 : « par » seulement quand l'équipe remplit
     rep = await r.json();
   } catch (e) { rep = null; }
   if (rep && rep.ok && rep.ouvert === false) { $('ferme-message').textContent = rep.message_ferme || 'Le dossier final est fermé pour le moment.'; aller('ferme'); return; }
@@ -1315,6 +1320,10 @@ async function ouvrirDossierPersonnel(jeton) {
   }
   // La configuration (contrat obligatoire, etc.) est déjà en train de se charger depuis l'ouverture de la page (candPrefetch) : les deux requêtes partent en même temps.
   etat.jeton = jeton;
+  if (rep.par_equipe) {   // m2.7 : l'équipe remplit le dossier à la place de la personne
+    const be = $('bandeau-equipe'); be.hidden = false;
+    be.textContent = '✏️ ' + rep.par_equipe + ', tu remplis le dossier de ' + ((rep.prenom || '') + ' ' + (rep.nom || '')).trim() + ' à sa place. La personne ne reçoit rien : l’email « dossier reçu » t’attendra dans le Portail.';
+  } else etat.par = '';
   if (rep.contacts) { CONFIG.contacts.fab = String(rep.contacts.fab || ''); }
   // v3.70 : dossier déjà reçu : on montre ce qui a été envoyé (jamais un formulaire vide) ; « ?refaire=1 » rouvre le formulaire complet.
   if (rep.invite) etat.invite = rep.invite;   // m2.5 : invité possible ? date limite ?
@@ -2496,6 +2505,7 @@ async function envoyer() {
     submission_id: submissionIds.participant,
     access_code: etat.jeton ? '' : valeur('access_code').toUpperCase(),
     dossier_token: etat.jeton || '',
+    par: etat.par || '',   // m2.7 : rempli par l'équipe (ticket de 6 heures)
     honeypot: $('honeypot').value,
     category: etat.category,
     artist_type: etat.artist_type,
@@ -3759,6 +3769,7 @@ $('btn-contrat-benevole').addEventListener('click', envoyerContratBenevole);
   const inv = /[?&]i=([a-f0-9]{40})(?:&|#|$)/.exec(location.search);
   if (inv) { ouvrirInvitation(inv[1]); return; }
   const m = /[?&]d=([a-f0-9]{40})(?:&|#|$)/.exec(location.search);
+  const par = /[?&]par=([a-f0-9]{32})(?:&|#|$)/.exec(location.search); etat.par = par ? par[1] : '';   // m2.7
   if (m) { ouvrirDossierPersonnel(m[1]); return; }
   const q = /[?&]pole=([A-Za-z-]+)(?:&|#|$)/.exec(location.search);
   if (q) ouvrirPoleDirect(q[1]);

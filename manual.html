@@ -288,6 +288,7 @@ footer strong { color: var(--navy); }
     <a class="tuile" href="#r-inscriptions"><img src="assets/PARTICIPANTS.png" alt="" loading="lazy" onerror="this.remove()">Suivre les inscriptions</a>
     <a class="tuile" href="#r-bplanning"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Faire et envoyer le planning des bénévoles</a>
     <a class="tuile" href="#r-chantier"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Ajouter des journées chantier</a>
+    <a class="tuile" href="#r-remplir"><img src="assets/FILE.png" alt="" loading="lazy" onerror="this.remove()">Remplir le dossier à la place de quelqu’un</a>
     <a class="tuile" href="#r-document"><img src="assets/FILE.png" alt="" loading="lazy" onerror="this.remove()">Ouvrir un document</a>
     <a class="tuile" href="#r-mise-en-route"><img src="assets/HOME.png" alt="" loading="lazy" onerror="this.remove()">Préparer le Portail (Mise en route)</a>
     <a class="tuile" href="#r-habillage"><img src="assets/PHOTOS.png" alt="" loading="lazy" onerror="this.remove()">Couleurs, logo et nom du festival</a>
@@ -457,7 +458,7 @@ footer strong { color: var(--navy); }
     <ol class="etapes">
       <li>Dans le menu, presse <b class="ui">Inscriptions</b>, étape <b class="ui">À confirmer</b>. Presse <b class="ui">Confirmer</b> sur sa ligne (deux appuis), ou ouvre sa fiche.</li>
       <li>Lis ses documents : contrat signé, assurance (ou son explication), et « Accueil et invité » pour les artistes et les ateliers.</li>
-      <li>À la ligne Dossier final, touche <span class="puce ok">Validé</span>, ou <span class="puce alerte">À compléter</span> s’il manque quelque chose.</li>
+      <li>À la ligne Dossier final, choisis <span class="puce ok">Validé</span>, ou <span class="puce alerte">À compléter</span> s’il manque quelque chose. Un avertissement rouge dit où agir : <b class="ui">Aller au champ</b> t’y emmène.</li>
       <li>Pour un pôle payant, vérifie le paiement (voir <a href="#r-paiement">Vérifier un paiement</a>).</li>
       <li>À la ligne Confirmation, touche <span class="puce ok">Confirmé</span>.</li>
     </ol>
@@ -589,6 +590,20 @@ footer strong { color: var(--navy); }
     </ol>
     <div class="resultat"><strong>Tu dois voir</strong><p>Dans le formulaire bénévole, une case à part « Journées chantier », facultative. Dans le Planning bénévoles, ces jours apparaissent en premier, avec la marque chantier.</p></div>
     <div class="sipas"><strong>À savoir</strong><p>Le module se coupe dans Administration, <b class="ui">Modules et options de ce client</b>, « Journées chantier ». Les jours du festival sont ignorés dans ce champ (20 dates au maximum).</p></div>
+  </article>
+
+  <article class="recette" id="r-remplir" data-bloc>
+    <header><img src="assets/FILE.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Remplir le dossier final à la place de quelqu’un</h3></div></header>
+    <p class="qui"><span class="puce violet">Référente, dans ses pôles</span> <span class="puce">Organisatrice principale : tous les pôles</span></p>
+    <ol class="etapes">
+      <li>Ouvre la fiche de la personne (sa candidature doit être « Accepté »).</li>
+      <li>Dans <b class="ui">Suivi du dossier</b>, presse <b class="ui">Remplir le dossier à sa place</b>.</li>
+      <li>Le dossier s’ouvre dans un nouvel onglet, à son nom, avec un bandeau qui dit que c’est toi qui remplis.</li>
+      <li>Remplis avec ce qu’elle t’a donné (email, téléphone, papier), puis envoie le dossier.</li>
+      <li>Reviens sur sa fiche : relis, puis <b class="ui">Envoyer l’email</b> « dossier reçu », ou <b class="ui">Ne pas l’envoyer</b>.</li>
+    </ol>
+    <div class="resultat"><strong>Tu dois voir</strong><p>Le dossier « Reçu » dans sa fiche, et dans les Notes : « Dossier final rempli par … (à la place de la personne) ». L’onglet « Modifications dossier » garde aussi la trace.</p></div>
+    <div class="sipas"><strong>À savoir</strong><p>Le lien sert 6 heures. Il marche même si le dossier final est fermé au public. Une fois le dossier reçu, le bouton devient <b class="ui">Ouvrir son dossier (accueil et invité)</b>. La personne ne reçoit rien tant que tu n’envoies pas l’email.</p></div>
   </article>
 
   <article class="recette" id="r-document" data-bloc>
@@ -1028,14 +1043,14 @@ footer strong { color: var(--navy); }
     <div class="etape"><div class="rond">1</div><div class="corps"><h4>Candidature</h4><p>La personne remplit le formulaire public, ou tu l’ajoutes toi-même. Un accusé de réception part tout seul.</p></div></div>
     <div class="etape"><div class="rond">2</div><div class="corps"><h4>Sélection</h4><p><span class="puce">À étudier</span> <span class="puce ok">Accepté</span> <span class="puce alerte">Liste d’attente</span> <span class="puce danger">Refusé</span></p><p>Un choix prépare l’email qui correspond. Il ne part pas tout seul.</p></div></div>
     <div class="etape"><div class="rond">3</div><div class="corps"><h4>Email d’acceptation</h4><p>Il contient le lien personnel vers le dossier final, le contrat quand il y en a un, et le lien de paiement pour les pôles payants.</p></div></div>
-    <div class="etape"><div class="rond">4</div><div class="corps"><h4>Dossier final</h4><p>La personne remplit ses informations définitives et dépose son contrat signé. <span class="puce">Non reçu</span> <span class="puce violet">Reçu</span> <span class="puce alerte">À compléter</span> <span class="puce ok">Validé</span></p></div></div>
+    <div class="etape"><div class="rond">4</div><div class="corps"><h4>Dossier final</h4><p>La personne remplit ses informations définitives et dépose son contrat signé (ou la référente le fait à sa place). L’email « dossier reçu » attend que tu le relises. <span class="puce">Non reçu</span> <span class="puce violet">Reçu</span> <span class="puce alerte">À compléter</span> <span class="puce ok">Validé</span></p></div></div>
     <div class="etape"><div class="rond">5</div><div class="corps"><h4>Paiement</h4><p><span class="puce">Non concerné</span> <span class="puce alerte">À vérifier</span> <span class="puce ok">Vérifié</span></p></div></div>
     <div class="etape"><div class="rond">6</div><div class="corps"><h4>Confirmation</h4><p>Elle n’est possible que si la personne est acceptée, son dossier final validé et, pour un pôle payant, son paiement vérifié.</p></div></div>
   </div>
   <div class="grille" style="margin-top:20px">
     <div class="carte" data-bloc data-titre="Ce qui part tout seul">
       <h3>Ce qui part tout seul</h3>
-      <p>Seul l’accusé de réception est automatique. Tous les autres emails sont préparés par le Portail, puis envoyés quand quelqu’un presse <b class="ui">Envoyer l’email</b>. Ainsi, rien ne part sans qu’une personne l’ait relu.</p>
+      <p>Seuls les accusés de réception d’une candidature et d’un bénévole sont automatiques. Tous les autres emails, dont « Dossier final bien reçu », sont préparés par le Portail, puis envoyés quand quelqu’un presse <b class="ui">Envoyer l’email</b> (deux appuis), ou laissés de côté avec <b class="ui">Ne pas l’envoyer</b>. Ainsi, rien ne part sans qu’une personne l’ait relu. Dans <b class="ui">Inscriptions</b>, l’étape <b class="ui">Email à envoyer</b> passe en premier.</p>
     </div>
     <div class="carte" data-bloc data-titre="Trois niveaux d’accès">
       <h3>Trois niveaux d’accès</h3>

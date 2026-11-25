@@ -196,6 +196,8 @@ main { padding: 0 0 40px; min-width: 0; }
   background: var(--carte); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 4px 16px rgba(var(--hcr-5a4696, 90, 70, 150), 0.07); border-radius: 14px; padding: 14px 16px;
   display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.6fr) auto; gap: 8px 16px; align-items: center;
 }
+.liste .ligne { cursor: pointer; }   /* m2.7 : toute la ligne ouvre la fiche */
+.liste .ligne:hover { box-shadow: 0 10px 26px rgba(95, 107, 216, .16); }
 .ligne .projet { font-family: var(--police-titres); font-weight: 600; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
 .meta { color: var(--doux); font-size: .92rem; overflow-wrap: anywhere; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -846,7 +848,8 @@ li .ico-btn img { width: 24px; height: 24px; }
 .compte-actions .compte-supprimer { margin-left: auto; color: #9B1C1C; border-color: #E6B3B3; }
 @media (max-width: 640px) { .compte-actions .btn { flex: 1 1 100%; } .compte-actions .compte-supprimer { margin-left: 0; } }
 /* m2.6 : INSCRIPTIONS. 7 couleurs (palette 1 élargie) : dégradé sur les grandes surfaces, couleur pleine là où il y a du texte. */
-:root { --e-etudier: #636EDC; --e-attente: #A48CEB; --e-recevoir: #F0AE55; --e-verifier: #EF8577; --e-paiement: #F089AC; --e-confirmer: #5BC3DE; --e-ok: #4FBFAE; --e-non: #B3B6C6;
+:root { --e-email: #3E4470; --g-email: linear-gradient(180deg, #5A6194, #3E4470);   /* m2.7 : « Email à envoyer », bleu nuit : à part de la palette des étapes */
+  --e-etudier: #636EDC; --e-attente: #A48CEB; --e-recevoir: #F0AE55; --e-verifier: #EF8577; --e-paiement: #F089AC; --e-confirmer: #5BC3DE; --e-ok: #4FBFAE; --e-non: #B3B6C6;
   --g-etudier: linear-gradient(180deg, #8191EC, #636EDC); --g-attente: linear-gradient(180deg, #A48CEB, #C3B2F4); --g-recevoir: linear-gradient(180deg, #F0AE55, #F6C988); --g-verifier: linear-gradient(180deg, #EF8577, #F3A58E);
   --g-paiement: linear-gradient(180deg, #F089AC, #F4A7C0); --g-confirmer: linear-gradient(180deg, #5BC3DE, #8ED7EA); --g-ok: linear-gradient(180deg, #4FBFAE, #7DD3C2); --g-non: linear-gradient(180deg, #B3B6C6, #CDD0DC); }
 .insc-titre { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
@@ -866,6 +869,7 @@ li .ico-btn img { width: 24px; height: 24px; }
   .insc-filtres select, .insc-filtres input[type="search"] { flex: 1 1 100%; }
   .insc-export { width: 100%; }
 }
+.insc-segment.etape-email { background: var(--e-email); }   /* m2.7 */
 .insc-segment.etape-etudier { background: var(--e-etudier); } .insc-segment.etape-attente { background: var(--e-attente); }
 .insc-segment.etape-recevoir { background: var(--e-recevoir); color: #3A2A10; } .insc-segment.etape-verifier { background: var(--e-verifier); }
 .insc-segment.etape-paiement { background: var(--e-paiement); } .insc-segment.etape-confirmer { background: var(--e-confirmer); color: #10313B; } .insc-segment.etape-ok { background: var(--e-ok); color: #0F3A33; }
@@ -885,6 +889,7 @@ li .ico-btn img { width: 24px; height: 24px; }
 .insc-piste.maintenant { background: #FFFFFF; }
 .insc-action { justify-self: end; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; color: #FFFFFF; white-space: nowrap; }
 .insc-zone-ajout:empty { display: none; }
+.insc-ligne.etape-email { background: linear-gradient(90deg, #ECEDF5 0%, #ECEDF5 55%, #FFFFFF 100%); --anneau: #3E4470; } .insc-ligne.etape-email .insc-bande { background: var(--g-email); } .insc-ligne.etape-email .insc-action { background: #3E4470; color: #FFFFFF; }
 .insc-ligne.etape-etudier { background: linear-gradient(90deg, #EEF0FC 0%, #EEF0FC 55%, #FFFFFF 100%); --anneau: #636EDC; } .insc-ligne.etape-etudier .insc-bande { background: var(--g-etudier); } .insc-ligne.etape-etudier .insc-piste.maintenant { border-color: #636EDC; color: #4A55C4; } .insc-ligne.etape-etudier .insc-action { background: #636EDC; color: #FFFFFF; }
 .insc-ligne.etape-attente { background: linear-gradient(90deg, #F4F0FD 0%, #F4F0FD 55%, #FFFFFF 100%); --anneau: #A48CEB; } .insc-ligne.etape-attente .insc-bande { background: var(--g-attente); } .insc-ligne.etape-attente .insc-piste.maintenant { border-color: #A48CEB; color: #6B55C9; } .insc-ligne.etape-attente .insc-action { background: #A48CEB; color: #FFFFFF; }
 .insc-ligne.etape-recevoir { background: linear-gradient(90deg, #FEF5E8 0%, #FEF5E8 55%, #FFFFFF 100%); --anneau: #F0AE55; } .insc-ligne.etape-recevoir .insc-bande { background: var(--g-recevoir); } .insc-ligne.etape-recevoir .insc-piste.maintenant { border-color: #F0AE55; color: #8A5A0E; } .insc-ligne.etape-recevoir .insc-action { background: #F0AE55; color: #3A2A10; }
@@ -1005,6 +1010,32 @@ h1, h2, h3, .titre-page h1 { font-family: var(--police-titres); font-weight: 600
 .logo-evenement-anneau { width: 150px; height: 150px; margin: 0 auto 14px; padding: 4px; border-radius: 50%; background: linear-gradient(135deg, #8191EC, #F089AC, #F0AE55, #4FBFAE); }
 .logo-evenement { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: #FFFFFF; }
 .connexion input { border: 1.5px solid #E3E5F2; background: #FFFFFF; }
+
+/* =====================================================================
+   m2.7 : LISTES DÉROULANTES qui ressemblent à des listes déroulantes : bordure nette, flèche claire à droite,
+   petite étiquette au-dessus. Pour tout le Portail (Suivi du dossier, Réglages, filtres…). La couleur d'état reste (bordure).
+   ===================================================================== */
+:root { --fleche-liste: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%23636EDC' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select { -webkit-appearance: none; -moz-appearance: none; appearance: none; min-height: 44px; padding: 9px 42px 9px 12px; border: 1.5px solid #C9CDE3; border-radius: 12px; background-color: #FFFFFF; color: #2F3554; font: inherit; cursor: pointer;
+  background-image: var(--fleche-liste);
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 9px; }
+select:hover { border-color: #8191EC; }
+select:focus-visible { outline: 3px solid rgba(99, 110, 220, .35); outline-offset: 1px; border-color: #636EDC; }
+select:not([multiple]) { background-image: var(--fleche-liste) !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 14px 9px !important; padding-right: 42px !important; }   /* la flèche reste, même sur les listes qui ont leur propre fond */
+.autres-statuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.autres-statuts label { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B6E8C; margin-bottom: 6px; }
+.autres-statuts select, .autres-statuts select.etat-neutre, .autres-statuts select.etat-ok, .autres-statuts select.etat-attention { background-image: var(--fleche-liste); background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 9px; padding-right: 42px; }
+.autres-statuts select, .autres-statuts select.etat-neutre { background-color: #FFFFFF; border: 1.5px solid #C9CDE3; }
+.autres-statuts select.etat-ok { background-color: #F1FBF8; border: 2px solid #4FBFAE; color: #0F3A33; }
+.autres-statuts select.etat-attention { background-color: #FFF7EC; border: 2px solid #F0AE55; color: #6B4A08; }
+/* m2.7 : avertissement qui dit où agir */
+p.alerte { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+p.alerte:not(:empty) { background: #FFF1EF; border-radius: 12px; padding: 10px 14px; }
+.alerte-ou { flex-basis: 100%; font-weight: 500; color: #8A2314; }
+/* m2.7 : « Remplir le dossier à sa place » */
+.remplir-sa-place { margin-top: 16px; padding-top: 14px; border-top: 1px solid #ECEEF6; }
+.remplir-sa-place[hidden] { display: none; }
+#mail-ignorer { margin-left: 8px; }
 </style>
 <script src="habillage.js"></script>
 <script>try { Habillage.depuisMemoire('portail'); } catch (e) { /* habillage facultatif */ }</script>
@@ -1237,7 +1268,7 @@ h1, h2, h3, .titre-page h1 { font-family: var(--police-titres); font-weight: 600
 </div>
 
 <script>
-const VERSION_PAGE = 'm2.6';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
+const VERSION_PAGE = 'm2.7';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec';
 const STATUTS = ['À étudier', 'Accepté', "Liste d'attente", 'Refusé'];
 const STATUTS_BENEVOLES = STATUTS.concat(['Confirmé', 'Désistement']);   // un bénévole peut aussi être confirmé, ou se désister
@@ -1513,12 +1544,13 @@ function majMenuProgramme() {
 // Toute la ligne ouvre la fiche ; seul le bouton de l'étape suivante fait autre chose.
 let inscriptions = null, inscFiltre = { etape: '', pole: '', refuses: false, q: '' }, ficheDepuisInscriptions = false;
 const INSC_ETAPES = [
-  ['etudier', 'À étudier'], ['attente', 'Liste d’attente'], ['recevoir', 'Dossier attendu'], ['verifier', 'Dossier à vérifier'],
+  ['email', 'Email à envoyer'], ['etudier', 'À étudier'], ['attente', 'Liste d’attente'], ['recevoir', 'Dossier attendu'], ['verifier', 'Dossier à vérifier'],
   ['paiement', 'Paiement à vérifier'], ['confirmer', 'À confirmer'], ['ok', 'Confirmés'], ['non', 'Refusés, désistements']
 ];
 function retourVersDe(genre) { return ficheDepuisInscriptions && genre !== 'benevole' ? 'inscriptions' : ({ candidature: 'candidatures', participant: 'participants', benevole: 'benevoles' }[genre] || 'candidatures'); }
 // L'étape où en est la personne, d'après ses 4 pistes.
 function inscEtape(i) {
+  if (i.email_a_envoyer) return 'email';   // m2.7 : un email prêt attend la référente (ex. « dossier final reçu ») : c'est la première chose à faire
   const s = i.selection || 'À étudier';
   if (s === 'Refusé' || s === 'Désistement') return 'non';
   if (s === 'Liste d’attente' || s === "Liste d'attente") return 'attente';
@@ -1530,7 +1562,7 @@ function inscEtape(i) {
   if (i.confirmation !== 'Confirmé') return 'confirmer';
   return 'ok';
 }
-const INSC_ACTION = { etudier: 'Décider', attente: 'Voir la fiche', recevoir: 'Relancer', verifier: 'Vérifier le dossier', paiement: 'Vérifier le paiement', confirmer: 'Confirmer', ok: '', non: '' };
+const INSC_ACTION = { email: 'Envoyer l’email', etudier: 'Décider', attente: 'Voir la fiche', recevoir: 'Relancer', verifier: 'Vérifier le dossier', paiement: 'Vérifier le paiement', confirmer: 'Confirmer', ok: '', non: '' };
 // Une piste : ✔ fait, ● à faire maintenant (couleur de l'étape), ! il manque quelque chose, ○ plus tard, · non concerné.
 function inscPiste(nom, valeur, etape, piste) {
   let genre = 'plus-tard', sym = '○';
@@ -1552,6 +1584,34 @@ async function chargerInscriptions(force) {
   if (r && r.ok) inscriptions = r.items || [];
   return r;
 }
+// m2.7 : chaque avertissement dit OÙ agir. Retourne { ou, sel } (texte lisible, élément de la fiche) ou null.
+function cibleAlerte(txt) {
+  const t = String(txt || '');
+  if (!t) return null;
+  if (/dossier final doit/i.test(t)) return { ou: '« Dossier final », dans le Suivi du dossier', sel: '#st-Dossier-final' };
+  if (/paiement doit/i.test(t)) return { ou: '« Paiement », dans le Suivi du dossier', sel: '#st-Paiement' };
+  if (/sélection doit/i.test(t)) return { ou: 'la Sélection, en haut du Suivi', sel: '.statuts-boutons' };
+  if (/Contrat à ajouter/i.test(t)) return { ou: 'la carte « Contrat à envoyer (le nôtre) »', sel: '.carte-contrat' };
+  if (/contrat sign/i.test(t)) return { ou: 'la ligne « Contrat signé », sous le Suivi', sel: '.doc-contrat' };
+  if (/preuve de paiement/i.test(t)) return { ou: '« Paiement », dans le Suivi du dossier', sel: '#st-Paiement' };
+  if (/assurance/i.test(t)) return { ou: 'la ligne « Assurance », sous le Suivi', sel: '.doc-assurance' };
+  if (/hygi[eè]ne/i.test(t)) return { ou: 'la ligne « Hygiène », sous le Suivi', sel: '.doc-hygiene' };
+  if (/Confirmation/i.test(t)) return { ou: '« Participation confirmée ? », dans le Suivi du dossier', sel: '#st-Confirmation' };
+  if (/^Email/i.test(t)) return { ou: 'la carte « Email », plus bas', sel: '.email-pret' };
+  if (/manque/i.test(t)) return { ou: 'les documents, sous le Suivi du dossier', sel: '.preuve' };
+  return null;
+}
+// Va au champ (ouvre l'onglet Suivi si besoin), le centre, le sélectionne et le fait briller 3 secondes.
+function allerAuChamp(sel) {
+  const c = document.querySelector(sel); if (!c) return false;
+  if (c.closest && c.closest('.onglet-contenu[hidden]') && $('onglet-suivi')) $('onglet-suivi').click();   // fiche à onglets : on revient sur « Suivi du dossier »
+  if (c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const f = c.matches('select, input, button') ? c : c.querySelector('select, button, input');
+  if (f && f.focus) f.focus();
+  c.classList.add('flash-champ'); setTimeout(() => c.classList.remove('flash-champ'), 3000);
+  return true;
+}
+let champApresOuverture = '';   // m2.7 : le « ! » d'une ligne d'Inscriptions ouvre la fiche puis va au champ
 function ouvrirInscription(i) {
   ficheDepuisInscriptions = true;
   if (i.participant) return ouvrirFiche('participant', i.participant.id, i.participant.tab);
@@ -1651,10 +1711,14 @@ function dessinerInscriptionsListe() {
     lien.appendChild(photo);
     const nt = el('span', 'insc-nom-texte'); nt.appendChild(el('strong', '', nomTxt));
     if (i.projet && (i.prenom || i.nom)) nt.appendChild(el('span', 'insc-sous', ((i.prenom || '') + ' ' + (i.nom || '')).trim()));
-    if (i.alerte) nt.appendChild(el('span', 'insc-alerte', '! ' + i.alerte));
+    if (i.alerte) {
+      const al = el('span', 'insc-alerte', '! ' + i.alerte);
+      const cb = cibleAlerte(i.alerte); if (cb) { al.title = 'À changer dans ' + cb.ou; al.dataset.cible = cb.sel; }
+      nt.appendChild(al);
+    }
     lien.appendChild(nt);
     lien.setAttribute('aria-label', 'Ouvrir la fiche de ' + nomTxt);
-    lien.addEventListener('click', () => ouvrirInscription(i));
+    lien.addEventListener('click', (ev) => { const al = ev.target.closest && ev.target.closest('.insc-alerte'); champApresOuverture = al && al.dataset.cible ? al.dataset.cible : ''; ouvrirInscription(i); });
     ligne.appendChild(lien);
     ligne.appendChild(el('span', 'insc-pole', nomPole(i.pole || '')));
     ligne.appendChild(inscPiste('Sélection', i.selection || 'À étudier', i._e, 'Sélection'));
@@ -1673,7 +1737,7 @@ function dessinerInscriptionsListe() {
           const r = await appelReglages({ op: 'status', id: i.id, piste: 'Confirmation', valeur: 'Confirmé' });
           if (r && r.ok) { i.confirmation = 'Confirmé'; dessinerInscriptions(); } else { b.disabled = false; b.textContent = (r && r.error) || 'Impossible'; }
         });
-      } else b.addEventListener('click', (ev) => { ev.stopPropagation(); ouvrirInscription(i); });
+      } else b.addEventListener('click', (ev) => { ev.stopPropagation(); if (i._e === 'email') champApresOuverture = '.email-pret'; ouvrirInscription(i); });
       ligne.appendChild(b);
     } else ligne.appendChild(el('span', '', ''));
     ligne.addEventListener('click', (ev) => { if (ev.target.closest('button')) return; ouvrirInscription(i); });
@@ -4548,6 +4612,15 @@ function dessinerBenevoles() {
   });
 }
 $('recherche-b').addEventListener('input', dessinerBenevoles);
+// m2.7 : toute la ligne ouvre la fiche (pas seulement « Ouvrir »). Les cases, liens et boutons de la ligne gardent leur rôle.
+['liste', 'liste-p', 'liste-b'].forEach((idListe) => {
+  const zoneListe = $(idListe); if (!zoneListe) return;
+  zoneListe.addEventListener('click', (ev) => {
+    if (ev.target.closest('a, button, input, select, label, textarea')) return;
+    const ligne = ev.target.closest('.ligne'); if (!ligne) return;
+    const ouvrir = ligne.querySelector('.btn-ouvrir'); if (ouvrir) ouvrir.click();
+  });
+});
 $('filtre-b-date').addEventListener('change', () => { bDate = $('filtre-b-date').value; dessinerBenevoles(); });
 function majBoutonsGroupeB() {
   const n = (benevoles || []).filter((i) => bSel.has(i.id)).length;
@@ -5309,11 +5382,18 @@ function dessinerDetail(d, listes, mode) {
       message.textContent = r.ok ? '✓ Statut enregistré : ' + (piste === 'Sélection' ? valeur : nomPiste(piste) + ' : ' + valeur) : (r.message || r.error || 'Changement refusé.');
     } catch (err) {
       message.className = 'message ko'; message.textContent = 'Le serveur ne répond pas. Réessaie.';
-    } finally { redessinerStatuts(); verrouiller(false); redessinerAlerte(); }
+    } finally { redessinerStatuts(); verrouiller(false); redessinerAlerte(); redessinerRemplir(); }
   }
   const alerte = el('p', 'alerte');
   function redessinerAlerte() {
     alerte.textContent = statuts.alerte || '';
+    const cible = cibleAlerte(statuts.alerte);   // m2.7 : l'avertissement dit où agir, et y emmène
+    if (cible) {
+      alerte.appendChild(el('span', 'alerte-ou', 'À changer dans ' + cible.ou + '.'));
+      const go = el('button', 'btn btn-doux-clair alerte-aller', 'Aller au champ'); go.type = 'button'; go.id = 'alerte-aller';
+      go.addEventListener('click', () => allerAuChamp(cible.sel));
+      alerte.appendChild(go);
+    }
     if (/Email « [a-z_]+ » impossible/.test(statuts.alerte || '')) {
       const b = el('button', 'btn btn-doux-clair', 'Réessayer'); b.type = 'button'; b.id = 'alerte-reessayer';
       b.addEventListener('click', async () => {
@@ -5325,6 +5405,31 @@ function dessinerDetail(d, listes, mode) {
     }
   }
   cs.appendChild(boutons); cs.appendChild(autres); cs.appendChild(message); cs.appendChild(alerte);
+  // m2.7 : « Remplir le dossier à sa place » : tous les pôles (pas les bénévoles), la référente dans son pôle, l'administrateur partout (le serveur vérifie).
+  const remplir = el('div', 'remplir-sa-place'); remplir.id = 'remplir-sa-place';
+  function redessinerRemplir() {
+    remplir.textContent = '';
+    if (genre === 'benevole' || !sid) { remplir.hidden = true; return; }
+    remplir.hidden = false;
+    const recu = ['Reçu', 'Validé'].indexOf(String(statuts['Dossier final'] || '')) >= 0;
+    const accepte = statuts['Sélection'] === 'Accepté';
+    const b = el('button', 'btn btn-doux-clair', recu ? 'Ouvrir son dossier (accueil et invité)' : 'Remplir le dossier à sa place'); b.type = 'button'; b.id = 'btn-remplir';
+    b.disabled = !accepte;
+    const note = el('p', 'aide-statut', !accepte ? 'Possible quand la candidature est « Accepté ».'
+      : (recu ? 'Son dossier est reçu : tu vois ce qu’elle a envoyé et tu peux changer son accueil et son invité.' : 'Pour quelqu’un qui t’a tout donné par email ou au téléphone. Le dossier s’ouvre dans un nouvel onglet, à son nom. La personne ne reçoit rien : l’email « dossier reçu » t’attendra ici.'));
+    const etat = el('p', 'meta'); etat.setAttribute('role', 'status');
+    b.addEventListener('click', async () => {
+      const fen = window.open('', '_blank');   // ouvert tout de suite (sinon le navigateur bloque la fenêtre), rempli quand le lien arrive
+      b.disabled = true; etat.textContent = 'Ouverture du dossier…';
+      let r; try { r = await appel({ op: 'remplir_lien', token: jeton, id: sid }); } catch (err) { r = { ok: false, error: 'Le serveur ne répond pas. Réessaie.' }; }
+      if (sessionExpiree(r)) { if (fen) fen.close(); return; }
+      b.disabled = false;
+      if (r && r.ok && r.url) { if (fen) fen.location.href = r.url; else window.location.href = r.url; etat.textContent = '✓ Dossier ouvert dans un nouvel onglet. Le lien sert 6 heures.'; }
+      else { if (fen) fen.close(); etat.textContent = (r && r.error) || 'Impossible d’ouvrir le dossier.'; }
+    });
+    remplir.appendChild(b); remplir.appendChild(note); remplir.appendChild(etat);
+  }
+  cs.appendChild(remplir);
   if (genre === 'participant') {
     // Documents déposés dans le formulaire final : contrat signé (tout le monde) et preuve de paiement (pôles payants)
     const docs = [['Contrat signé', d.contrat, true], ['Preuve de paiement', d.preuve, !!(d.payant || d.preuve)], ['Assurance responsabilité civile', d.assurance, !!(d.assurance_requise || d.assurance || d.assurance_note), d.assurance_note ? 'Explication : ' + d.assurance_note : ''], ['Justificatif d’hygiène (HACCP)', d.hygiene, !!(d.hygiene_requise || d.hygiene || d.hygiene_note), d.hygiene_note ? 'Dispense indiquée : ' + d.hygiene_note : '']];
@@ -5480,6 +5585,18 @@ function dessinerDetail(d, listes, mode) {
       actions.appendChild(oui); actions.appendChild(non);
     });
     actions.appendChild(envoyer);
+    // m2.7 : ne pas envoyer cet email (deux appuis). Il reste dans l'historique, « Pas envoyé ».
+    const ignorer = el('button', 'btn btn-doux', 'Ne pas l’envoyer'); ignorer.type = 'button'; ignorer.id = 'mail-ignorer';
+    let armeIgnorer = false;
+    ignorer.addEventListener('click', async () => {
+      if (!armeIgnorer) { armeIgnorer = true; ignorer.textContent = 'Confirmer : ne pas envoyer'; return; }
+      ignorer.disabled = true;
+      let r; try { r = await appel({ op: 'email_ignorer', token: jeton, id: sid }); } catch (err) { r = { ok: false, error: 'Le serveur ne répond pas. Réessaie.' }; }
+      if (sessionExpiree(r)) return;
+      if (r && r.ok) { delete detailsPrets[cleDetail]; majEmailAEnvoyer(genre, d, null); if (r.emails) redessinerHistorique(r.emails); redessinerEmail(null); }
+      else { ignorer.disabled = false; armeIgnorer = false; ignorer.textContent = 'Ne pas l’envoyer'; resultat.className = 'message ko'; resultat.textContent = (r && r.error) || 'Impossible.'; }
+    });
+    actions.appendChild(ignorer);
     emailZone.appendChild(actions); emailZone.appendChild(resultat);
   }
   const histZone = carte(({ candidature: 'Emails de cette candidature', participant: 'Emails de ce participant', benevole: 'Emails de ce bénévole' })[genre]);
@@ -5639,7 +5756,7 @@ function dessinerDetail(d, listes, mode) {
     redessinerStatuts = function () { redessinerStatutsBase(); majVisibiliteContrat(); };
     dessinerC();
   }
-  redessinerStatuts(); redessinerAlerte(); redessinerEmail(d.email_pret);
+  redessinerStatuts(); redessinerAlerte(); redessinerRemplir(); redessinerEmail(d.email_pret);
   redessinerHistorique(d.emails || []);
   activerEmailOnglet('pret');   // l'onglet « Email prêt » s'ouvre toujours en premier
   if (genre === 'participant') {
@@ -5671,6 +5788,7 @@ function dessinerDetail(d, listes, mode) {
     }
     ordre.forEach((bloc) => { if (bloc) zone.appendChild(bloc); });
   }
+  if (champApresOuverture) { const s = champApresOuverture; champApresOuverture = ''; setTimeout(() => allerAuChamp(s), 60); }
   zone.appendChild(blocCorbeilleProfil(genre, d));      // tout en bas : chaque référente peut mettre à la corbeille (récupérable)
   zone.appendChild(blocSuppressionProfil(genre, d));    // suppression définitive : réservée à l'administrateur
 }
