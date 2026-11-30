@@ -1502,7 +1502,7 @@ const EQ_REGLAGES_EQUIPE = {
   message_ferme_candidatures: 'message', message_ferme_formulaire_final: 'message', message_ferme_benevoles: 'message',
   date_reponses: 'court', date_limite_dossier: 'court', invite_jours_avant: 'court',
   lien_faq: 'lien', lien_infos_pratiques: 'lien', lien_whatsapp: 'lien', lien_whatsapp_benevoles: 'lien', lien_formulaire_final: 'lien', jours_chantier: 'dates_liste',
-  contrat_obligatoire: 'oui_non', code_partage_actif: 'oui_non', email_benevoles: 'email', recap_actif: 'oui_non', infos_benevoles: 'long', premier_jour: 'date_vide', dernier_jour: 'date_vide', presence_debut: 'date_vide', presence_fin: 'date_vide', demarrage_fait: 'court', postes_benevoles: 'long', types_artistes: 'long', musiciens_volants: 'long',
+  contrat_obligatoire: 'oui_non', code_partage_actif: 'oui_non', email_benevoles: 'email', recap_actif: 'oui_non', infos_benevoles: 'long', premier_jour: 'date_vide', dernier_jour: 'date_vide', presence_debut: 'date_vide', presence_fin: 'date_vide', demarrage_fait: 'ids', postes_benevoles: 'long', types_artistes: 'long', musiciens_volants: 'long',
   liste_doree: 'listemails', liste_noire: 'listemails', emails_de_test: 'listemails', iban_obligatoire: 'oui_non', lien_dossier_images: 'lien',
   candidatures_debut: 'date_vide', candidatures_fin: 'date_vide', formulaire_final_debut: 'date_vide', formulaire_final_fin: 'date_vide', benevoles_debut: 'date_vide', benevoles_fin: 'date_vide'
 };
@@ -1546,6 +1546,8 @@ function eqValiderValeur_(type, brut) {
   if (type === 'lien') return v === '' || (/^https:\/\/[^\s"'<>]+$/i.test(v) && v.length <= 400) ? { ok: true, valeur: v } : non('Le lien doit commencer par https:// et ne pas contenir d\'espace.');
   // m2.10 : plusieurs adresses (une par personne qui suit le pôle), séparées par des virgules
   if (type === 'emails') { const l = v.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean); return l.every(function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); }) && v.length <= 400 ? { ok: true, valeur: l.join(', ') } : non('Une des adresses email semble incorrecte.'); }
+  // m2.11 : la progression de la Mise en route (ids des cartes, séparés par des virgules)
+  if (type === 'ids') return v.length <= 1000 && v.indexOf('\n') < 0 ? { ok: true, valeur: v } : non('Ce champ est trop long.');
   if (type === 'noms') return v.length <= 200 && v.indexOf('\n') < 0 ? { ok: true, valeur: v } : non('Ces noms sont trop longs (200 caractères au maximum, sur une seule ligne).');
   if (type === 'paiement_mode') return ['', 'lien', 'virement'].indexOf(v.toLowerCase()) >= 0 ? { ok: true, valeur: v.toLowerCase() } : non('Mode de paiement inconnu.');
   if (type === 'email') return v === '' || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 120) ? { ok: true, valeur: v } : non('Cette adresse email semble incorrecte.');

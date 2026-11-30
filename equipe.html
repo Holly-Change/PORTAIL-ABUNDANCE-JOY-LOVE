@@ -1791,6 +1791,38 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
 .btn-exemple { margin: 4px 0 8px; font-weight: 700; }
 .emails-manques { margin: 8px 0 12px; }
 .assistant-questions { margin-top: 8px; }
+/* m2.11 : Mise en route en cartes : une grille de tuiles avec leur statut, et des cartes avec « ← Retour à la liste » */
+.mer-groupe { margin: 18px 0 8px; font-size: 1rem; color: var(--doux); }
+.mer-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.mer-tuile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; min-height: 110px; padding: 14px; border-radius: 14px; border: 1px solid var(--ligne); background: #FFFFFF; font: inherit; color: inherit; cursor: pointer; }
+.mer-tuile:hover, .mer-tuile:focus-visible { border-color: var(--violet); box-shadow: 0 0 0 2px var(--p-violet); }
+.mer-tuile-titre { font-weight: 700; font-size: 1.02rem; }
+.mer-tuile-texte { font-size: 13.5px; color: var(--doux); flex: 1; }
+.mer-statut { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--hc-eceef6, #ECEEF6); color: var(--hc-3e4470, #3E4470); }
+.mer-statut.encours { background: var(--hc-fde3bf, #FDE3BF); color: var(--hc-8a4f00, #8A4F00); }
+.mer-statut.fait { background: var(--hc-d3efe7, #D3EFE7); color: var(--hc-1b6e56, #1B6E56); }
+.mer-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mer-tete h3 { margin: 0; font-size: 1.25rem; }
+.mer-retour { margin: 0 0 10px; }
+.mer-partie { margin: 18px 0 4px; font-size: 1.05rem; }
+.mer-section { padding: 6px 0 12px; border-top: 1px solid #ECEEF6; }
+.mer-section:first-child { border-top: 0; }
+.mer-enr { min-height: 1.4em; margin: 10px 0 0; font-weight: 600; }
+.mer-enr.attention { color: var(--hc-8a4f00, #8A4F00); }
+.mer-liste { margin: 10px 0; padding: 12px; border-radius: 12px; background: var(--hc-f6f4fd, #F6F4FD); }
+.mer-liste h4 { margin: 0 0 6px; }
+.mer-liste textarea { width: 100%; }
+.mer-section textarea, .demarrage-contenu > textarea { width: 100%; font: inherit; }
+.mer-volants { display: flex; flex-direction: column; gap: 6px; }
+/* m2.11 : « Qui suit chaque pôle » en tableau : une ligne par pôle, une colonne par personne. La colonne des pôles reste fixe quand on fait défiler. */
+.gestion-grille-boite { overflow-x: auto; max-width: 100%; border: 1px solid var(--ligne); border-radius: 12px; background: #FFFFFF; }
+.gestion-grille { border-collapse: collapse; min-width: 100%; }
+.gestion-grille th, .gestion-grille td { padding: 8px 10px; border-bottom: 1px solid #ECEEF6; text-align: center; white-space: nowrap; }
+.gestion-grille thead th { font-weight: 700; vertical-align: bottom; }
+.gestion-grille tbody th, .gestion-grille thead th:first-child { position: sticky; left: 0; background: #FFFFFF; text-align: left; z-index: 1; }
+.gestion-col-nom { display: block; margin-bottom: 4px; }
+.gestion-grille input[type="checkbox"] { width: 22px; height: 22px; }
+.btn-petit { min-height: 36px; padding: 4px 12px; font-size: 14px; }
 .assistant-admin { margin: 12px 0; padding: 12px; border-radius: 12px; background: #FFF7EC; }
 .demarrage-ouvrir { margin: 8px 0; font-size: 1.05rem; padding: 12px 22px; }
 </style>
@@ -2026,8 +2058,8 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
 </div>
 
 <script>
-const VERSION_PAGE = 'm2.10';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec';
+const VERSION_PAGE = 'm2.11';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
+const SCRIPT_URL = 'https://script.google.com/macros/s/A-REMPLIR-ADRESSE-DU-SCRIPT/exec';
 const STATUTS = ['À étudier', 'Accepté', "Liste d'attente", 'Refusé'];
 const STATUTS_BENEVOLES = STATUTS.concat(['Confirmé', 'Désistement']);   // un bénévole peut aussi être confirmé, ou se désister
 // Une icône aquarelle par pôle (dossier assets/ du dépôt GitHub, noms exacts des fichiers du Drive).
@@ -3583,52 +3615,86 @@ function construireCompte(zone) {
   zone.appendChild(c);
 }
 
-/* ---------- m2.9 : MISE EN ROUTE, un assistant à part, en plein écran ----------
-   Il ne renvoie jamais vers les onglets : chaque étape se remplit sur place. Une étape par écran, le temps estimé,
-   une barre de progression, « Précédent », « Plus tard », « Enregistrer et continuer », et ✕ pour s'arrêter.
-   Réglages, « Mise en route » : un résumé et le bouton pour l'ouvrir. Réglages : tout le reste, pour changer une chose précise.
-   Les deux écrivent les mêmes réglages. Ce qui se vérifie tout seul se coche tout seul. Progression : réglage « demarrage_fait ». */
-const DEMARRAGE_ETAPES = [
-  { id: '1', titre: 'Le festival', min: 2, texte: 'Les dates du festival. Elles remplissent les emails et le planning, et servent à l’âge minimum des bénévoles.' },
-  { id: '2', titre: 'Les pôles', min: 3, texte: 'Garde les pôles qui existent pour ce festival. Le nom proposé convient : change-le seulement si tu veux. Un pôle caché disparaît du formulaire, rien n’est supprimé.' },
-  { id: 'gestion', titre: 'Qui s’occupe de quoi', min: 3, texte: 'Qui suit chaque pôle : ces personnes reçoivent les réponses et leur nom est dans les emails. Une personne peut suivre tous les pôles, et un pôle peut être suivi par plusieurs personnes.' },
-  { id: '3', titre: 'Tarifs et paiement', min: 5, texte: 'Pour chaque pôle : gratuit ou payant pour les participants. Si c’est payant : le montant, puis un lien de paiement (HelloAsso ou autre) ou un virement direct, sans lien.' },
-  { id: 'conditions', titre: 'Les conditions', min: 10, texte: 'Les conditions de participation de chaque pôle. La personne les lit et les accepte avant de candidater. Sans conditions, le pôle ne peut pas ouvrir. Pas encore de texte : pars de l’exemple et adapte-le.' },
-  { id: '4', titre: 'Les questions', min: 5, texte: 'Les questions de chaque pôle sont déjà prêtes. Change-les ici si tu veux, puis regarde le formulaire comme la personne le voit. Dans l’aperçu, « Continuer » passe à la page suivante sans rien remplir.' },
-  { id: '5', titre: 'Les emails', min: 5, texte: 'Les emails sont déjà écrits, et les mêmes textes servent à tous les pôles. Le nom du pôle, le montant, les dates et la personne qui suit le pôle se remplissent tout seuls. Ici : ce qui manque pour qu’ils puissent partir, à remplir sur place.' },
-  { id: '6', titre: 'Liens et groupes WhatsApp', min: 3, texte: 'Quatre liens, tous facultatifs. Chacun est ajouté tout seul dans certains emails (écrit sous chaque champ). Un lien vide : la ligne disparaît de l’email.' },
-  { id: '7', titre: 'Les bénévoles', min: 5, texte: 'Ce que tu demandes et ce que tu offres aux bénévoles.' },
-  { id: '8', titre: 'Les dates d’ouverture', min: 3, texte: 'Quand les candidatures, le dossier final et les bénévoles s’ouvrent et se ferment. Facultatif : tu peux aussi ouvrir et fermer à la main.' },
-  { id: '9', titre: 'Les accès au Portail', min: 5, texte: 'Les personnes de l’étape « Qui s’occupe de quoi » reçoivent chacune un accès au Portail, avec leurs pôles. Si tu fais tout toi-même, passe cette étape.' },
-  { id: '10', titre: 'Un email d’essai', min: 2, texte: 'En mode TEST, tous les emails partent à l’adresse de test. Envoie-toi un email d’essai, regarde-le, puis passe en mode REEL quand tout est prêt.' }
+/* ---------- m2.11 : MISE EN ROUTE en cartes (plus d'étapes numérotées) ----------
+   Accueil : des cartes. « Pour tout le festival », puis « Chaque pôle » (une carte par pôle affiché : tout ce qui concerne
+   ce pôle au même endroit : tarif, qui le suit, conditions, questions et leurs choix, emails), puis « Pour finir ».
+   Dans une carte : « ← Retour à la liste » en haut et en bas, enregistrement automatique à chaque changement,
+   statut À faire / En cours / Fait. Tout se règle ici : jamais « va dans Réglages ».
+   Progression : réglage « demarrage_fait » : id des cartes faites, « ~id » = carte ouverte, « pe:Pôle » = les emails de ce pôle peuvent partir. */
+const MER_CARTES = [
+  { id: '1', groupe: 'festival', titre: 'Le festival', texte: 'Les dates et le nom du festival.' },
+  { id: '2', groupe: 'festival', titre: 'Les pôles', texte: 'Les pôles qui existent pour ce festival, et leur nom.' },
+  { id: 'gestion', groupe: 'festival', titre: 'Qui s’occupe de quoi', texte: 'Les personnes, et les pôles que chacune suit.' },
+  { id: '6', groupe: 'festival', titre: 'Liens et groupes WhatsApp', texte: 'FAQ, infos pratiques, groupes WhatsApp.' },
+  { id: '7', groupe: 'festival', titre: 'Les bénévoles', texte: 'Ce que tu demandes, ce que tu offres, et les postes.' },
+  { id: '5', groupe: 'festival', titre: 'Textes des emails', texte: 'Les dates écrites dans les emails, et les textes communs à tous les pôles.' },
+  { id: '8', groupe: 'festival', titre: 'Dates d’ouverture', texte: 'Facultatif : les formulaires s’ouvrent et se ferment tout seuls.' },
+  { id: '9', groupe: 'fin', titre: 'Les accès au Portail', texte: 'Un accès pour chaque personne qui suit un pôle.' },
+  { id: '10', groupe: 'fin', titre: 'Email d’essai et mode REEL', texte: 'Un essai envoyé à toi, puis les vrais envois.' }
 ];
+const MER_CALCULEES = ['1', 'gestion'];   // cochées seulement quand c'est vraiment rempli, jamais « sur parole » (les pôles aussi)
+const MER_STATUTS = { afaire: 'À faire', encours: 'En cours', fait: 'Fait' };
 function demarrageFaits(r) { return String((r.festival && r.festival.demarrage_fait) || '').split(',').map((x) => x.trim()).filter(Boolean); }
-// Ce qui se voit dans les réglages : une étape est cochée toute seule quand c'est rempli.
-function demarrageAuto(r) {
-  const vis = (r.poles || []).filter((p) => p.affiche !== 'NON');
-  const f = r.festival || {}, L = r.liens || {};
-  return {
-    '1': !!(f.premier_jour && f.dernier_jour),
-    'gestion': vis.length > 0 && vis.every((p) => p.referent && p.email_referent),
-    // m2.10 : « gratuit » n'est coché que s'il a été choisi (vide = pas encore choisi), et un exemple non adapté ne compte pas.
-    '3': vis.length > 0 && vis.every((p) => p.payant === 'NON' || (p.payant === 'OUI' && p.montant && (p.paiement_mode === 'virement' ? p.virement : p.lien))),
-    'conditions': vis.length > 0 && vis.every((p) => String(p.conditions || '').trim() && !/EXEMPLE à remplacer/.test(p.conditions)),
-    '6': !!(L.lien_faq || L.lien_infos_pratiques || L.lien_whatsapp),
-    '7': !!String(r.infos_benevoles || '').trim()
-  };
+function merPolesVisibles(r) { return (r.poles || []).filter((p) => p.affiche !== 'NON'); }
+function merTarifOk(p) { return p.payant === 'NON' || (p.payant === 'OUI' && !!String(p.montant || '').trim() && !!String((p.paiement_mode === 'virement' ? p.virement : p.lien) || '').trim()); }
+function merConditionsOk(p) { const c = String(p.conditions || '').trim(); return !!c && !/EXEMPLE à remplacer/.test(c); }
+function merPersonnesOk(p) { return !!String(p.referent || '').trim() && !!String(p.email_referent || '').trim(); }
+// Les 4 parties d'une carte de pôle, chacune prête ou non
+function merPartiesPole(r, p) { const f = demarrageFaits(r); return [['Tarif', merTarifOk(p)], ['Qui le suit', merPersonnesOk(p)], ['Conditions', merConditionsOk(p)], ['Emails', f.indexOf('pe:' + p.nom) >= 0]]; }
+function merStatut(r, id) {
+  const f = demarrageFaits(r), fe = r.festival || {}, vis = merPolesVisibles(r);
+  if (id.indexOf('p:') === 0) {
+    const p = vis.find((x) => x.nom === id.slice(2)) || {};
+    const n = merPartiesPole(r, p).filter((x) => x[1]).length;
+    return n === 4 ? 'fait' : (n || f.indexOf('~' + id) >= 0 ? 'encours' : 'afaire');
+  }
+  if (id === '1') return fe.premier_jour && fe.dernier_jour ? 'fait' : (fe.premier_jour || fe.dernier_jour || f.indexOf('~1') >= 0 ? 'encours' : 'afaire');
+  if (id === 'gestion') { const n = vis.filter(merPersonnesOk).length; return vis.length && n === vis.length ? 'fait' : (n || f.indexOf('~gestion') >= 0 ? 'encours' : 'afaire'); }
+  if (f.indexOf(id) >= 0) return 'fait';
+  const L = r.liens || {};
+  if (id === '6' && (L.lien_faq || L.lien_infos_pratiques || L.lien_whatsapp || L.lien_whatsapp_benevoles)) return 'encours';
+  if (id === '7' && String(r.infos_benevoles || '').trim()) return 'encours';
+  return f.indexOf('~' + id) >= 0 ? 'encours' : 'afaire';
 }
-// m2.10 : une étape qui se vérifie toute seule suit les réglages (cochée seulement si c'est vraiment rempli) ; les autres sont cochées par « Enregistrer et continuer ».
-const DEMARRAGE_STRICTES = ['1', 'gestion', '3', 'conditions'];   // sans ça, le festival ne peut pas ouvrir : jamais cochées « sur parole »
-function demarrageEtat(r) { const faits = demarrageFaits(r), auto = demarrageAuto(r); return DEMARRAGE_ETAPES.map((e) => ({ id: e.id, fait: !!auto[e.id] || (DEMARRAGE_STRICTES.indexOf(e.id) < 0 && faits.indexOf(e.id) >= 0) })); }
-// m2.10 : les personnes qui suivent un pôle (« Léa et Marc », « lea@…, marc@… »).
-function gensDuPole(p) {
-  const noms = String(p.referent || '').split(/\s+et\s+|\s*[,;&]\s*/).map((x) => x.trim()).filter(Boolean);
-  const emails = String(p.email_referent || '').split(/[,;]/).map((x) => x.trim()).filter(Boolean);
-  const n = Math.max(noms.length, emails.length), l = [];
-  for (let i = 0; i < n; i++) l.push({ nom: noms[i] || '', email: emails[i] || '' });
-  return l;
+function merCartes(r) {
+  const poles = merPolesVisibles(r).map((p) => ({ id: 'p:' + p.nom, groupe: 'poles', titre: nomPole(p.nom),
+    texte: merPartiesPole(r, p).map((x) => (x[1] ? '✓ ' : '') + x[0]).join(' · ') }));
+  return MER_CARTES.filter((c) => c.groupe === 'festival').concat(poles).concat(MER_CARTES.filter((c) => c.groupe === 'fin'))
+    .map((c) => Object.assign({}, c, { statut: merStatut(r, c.id) }));
 }
-let demarrageCourante = null;
+// Utilisé par les Réglages pour savoir s'il faut ouvrir « Mise en route » en premier.
+function demarrageEtat(r) { return merCartes(r).map((c) => ({ id: c.id, fait: c.statut === 'fait' })); }
+// Ajoute ou retire des marques dans « demarrage_fait » (sans rien écrire si rien ne change).
+async function merMarquer(ajouter, retirer) {
+  const f = demarrageFaits(reglagesDonnees); let change = false;
+  (ajouter || []).forEach((x) => { if (f.indexOf(x) < 0) { f.push(x); change = true; } });
+  (retirer || []).forEach((x) => { const i = f.indexOf(x); if (i >= 0) { f.splice(i, 1); change = true; } });
+  if (!change) return;
+  const v = f.join(',');
+  reglagesDonnees.festival = Object.assign({}, reglagesDonnees.festival, { demarrage_fait: v });
+  const rep = await appelReglages({ op: 'reglages_ecrire', valeurs: { demarrage_fait: v } });
+  if (rep && rep.ok && rep.poles && rep.ouvertures) { gardeReglages(rep); reglagesDonnees.festival = Object.assign({}, reglagesDonnees.festival, { demarrage_fait: v }); }
+}
+// Écritures : la page garde toujours les réglages à jour (les objets des pôles sont relus par leur nom, jamais gardés).
+function merPole(nom) { return (reglagesDonnees.poles || []).find((x) => x.nom === nom) || { nom: nom }; }
+async function merPoleEcrire(nom, champs) {
+  const rep = await appelReglages({ op: 'pole_ecrire', nom: nom, champs: champs });
+  if (rep && rep.ok) { gardeReglages(rep); const q = (reglagesDonnees.poles || []).find((x) => x.nom === nom); if (q) Object.assign(q, champs); }
+  return rep || { ok: false, error: 'Enregistrement impossible.' };
+}
+async function merReglagesEcrire(valeurs) {
+  const rep = gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: valeurs }));
+  return rep || { ok: false, error: 'Enregistrement impossible.' };
+}
+const merChange = (a, b) => String(a == null ? '' : a) !== String(b == null ? '' : b);
+function merChamp(zone, lab, val, opts) { const c = champReglage(lab, val || '', opts || {}); zone.appendChild(c.boite); return c.saisie; }
+function merChoix(lab, options, valeur, id) {
+  const b = el('div', 'champ-reglage'); const l = el('label', '', lab);
+  const s = document.createElement('select'); s.id = id; l.htmlFor = id;
+  options.forEach((o) => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; s.appendChild(op); });
+  s.value = valeur; b.appendChild(l); b.appendChild(s);
+  return { boite: b, saisie: s };
+}
 
 // Un grand panneau par-dessus la page (mise en route, aperçu). ✕ ou Échap pour fermer ; la page dessous ne bouge pas.
 function ouvrirPleinEcran(titre, contenu, quandFerme) {
@@ -3647,49 +3713,119 @@ function ouvrirPleinEcran(titre, contenu, quandFerme) {
   return { fermer: fermer, corps: corps, fond: fond };
 }
 
-// Le résumé dans Réglages, « Mise en route » : progression, liste des étapes, et le bouton qui ouvre l'assistant.
+// La liste des cartes (accueil de l'assistant, et résumé dans les Réglages).
+function merTuile(c, ouvrir) {
+  const b = el('button', 'mer-tuile ' + c.statut, ''); b.type = 'button'; b.dataset.carte = c.id;
+  b.appendChild(el('span', 'mer-tuile-titre', c.titre));
+  b.appendChild(el('span', 'mer-tuile-texte', c.texte));
+  b.appendChild(el('span', 'mer-statut ' + c.statut, (c.statut === 'fait' ? '✓ ' : '') + MER_STATUTS[c.statut]));
+  b.addEventListener('click', () => ouvrir(c.id));
+  return b;
+}
+function merListe(z, r, ouvrir) {
+  const cartes = merCartes(r), n = cartes.filter((c) => c.statut === 'fait').length;
+  z.appendChild(el('p', 'demarrage-compte', n + ' sur ' + cartes.length + ' faites'));
+  [['festival', 'Pour tout le festival'], ['poles', 'Chaque pôle'], ['fin', 'Pour finir']].forEach((g) => {
+    const l = cartes.filter((c) => c.groupe === g[0]); if (!l.length) return;
+    z.appendChild(el('h3', 'mer-groupe', g[1]));
+    const grille = el('div', 'mer-grille'); l.forEach((c) => grille.appendChild(merTuile(c, ouvrir))); z.appendChild(grille);
+  });
+  return { faites: n, total: cartes.length };
+}
+// Le résumé dans Réglages, « Mise en route » : les cartes et le bouton qui ouvre l'assistant.
 function construireDemarrage(z, r) {
   z.innerHTML = '';
-  const etat = demarrageEtat(r), faites = etat.filter((x) => x.fait).length;
-  const total = DEMARRAGE_ETAPES.reduce((s, e) => s + e.min, 0), reste = DEMARRAGE_ETAPES.filter((e, i) => !etat[i].fait).reduce((s, e) => s + e.min, 0);
-  const tete = el('section', 'carte reglage-bloc demarrage-tete');
-  tete.appendChild(el('h2', '', 'Mise en route'));
-  tete.appendChild(el('p', 'compte', faites === DEMARRAGE_ETAPES.length ? 'Tout est prêt. Tu peux revenir ici quand tu veux.' : 'Un assistant pas à pas pour préparer le festival la première fois. Environ ' + total + ' minutes en tout, encore ' + reste + ' minutes. Tout est enregistré au fur et à mesure : tu peux t’arrêter et revenir.'));
-  tete.appendChild(barreDemarrage(etat, -1));
-  tete.appendChild(el('p', 'demarrage-compte', faites + ' sur ' + DEMARRAGE_ETAPES.length + ' étapes faites'));
-  const go = el('button', 'btn demarrage-ouvrir', faites ? 'Continuer la mise en route' : 'Commencer la mise en route'); go.type = 'button'; go.id = 'demarrage-ouvrir';
+  const tete = el('section', 'carte reglage-bloc demarrage-tete'); tete.appendChild(el('h2', '', 'Mise en route'));
+  const intro = el('p', 'compte', ''); tete.appendChild(intro);
+  const go = el('button', 'btn demarrage-ouvrir', ''); go.type = 'button'; go.id = 'demarrage-ouvrir';
   go.addEventListener('click', () => ouvrirAssistant(null));
-  tete.appendChild(go);
-  tete.appendChild(el('p', 'aide-statut', 'Plus tard, pour changer une chose précise (un pôle, un email, une date) : les autres entrées de Réglages, à gauche.'));
-  z.appendChild(tete);
-  const tout = el('section', 'carte reglage-bloc'); tout.appendChild(el('h3', '', 'Les étapes'));
-  const ol = document.createElement('ol'); ol.className = 'demarrage-liste';
-  DEMARRAGE_ETAPES.forEach((x, i) => {
-    const li = document.createElement('li'); const b = el('button', 'demarrage-saut' + (etat[i].fait ? ' fait' : ''), ''); b.type = 'button';
-    b.appendChild(el('span', 'demarrage-coche', etat[i].fait ? '✓' : String(i + 1))); b.appendChild(el('span', 'demarrage-t', x.titre)); b.appendChild(el('span', 'demarrage-min', x.min + ' min'));
-    b.addEventListener('click', () => ouvrirAssistant(i));
-    li.appendChild(b); ol.appendChild(li);
-  });
-  tout.appendChild(ol); z.appendChild(tout);
+  const liste = el('div', ''); const etat = merListe(liste, r, (id) => ouvrirAssistant(id));
+  intro.textContent = etat.faites === etat.total ? 'Tout est prêt. Tu peux revenir ici quand tu veux.' : 'Tout ce qui se règle pour préparer le festival, en cartes. Choisis une carte, fais-la, reviens à la liste. Tout s’enregistre tout seul.';
+  go.textContent = etat.faites ? 'Continuer la mise en route' : 'Commencer la mise en route';
+  tete.appendChild(go); tete.appendChild(liste); z.appendChild(tete);
 }
-function barreDemarrage(etat, courante) {
-  const barre = el('div', 'demarrage-barre'); barre.setAttribute('role', 'progressbar'); barre.setAttribute('aria-valuemin', '0'); barre.setAttribute('aria-valuemax', String(DEMARRAGE_ETAPES.length));
-  const n = etat.filter((x) => x.fait).length; barre.setAttribute('aria-valuenow', String(n)); barre.setAttribute('aria-label', n + ' étapes faites sur ' + DEMARRAGE_ETAPES.length);
-  etat.forEach((x, i) => barre.appendChild(el('span', 'demarrage-seg' + (x.fait ? ' fait' : '') + (i === courante ? ' courante' : ''))));
-  return barre;
-}
-let assistant = null;
-function ouvrirAssistant(i) {
-  const etat = demarrageEtat(reglagesDonnees);
-  demarrageCourante = i === null || i === undefined ? Math.max(0, etat.findIndex((x) => !x.fait)) : i;
+let assistant = null, merCourante = null;
+function ouvrirAssistant(id) {
+  merCourante = id || null;
   const contenu = el('div', 'assistant'); contenu.id = 'assistant';
-  assistant = ouvrirPleinEcran('Mise en route', contenu, () => { assistant = null; if (vue === 'reglages') dessinerReglages(); });
+  assistant = ouvrirPleinEcran('Mise en route', contenu, () => { assistant = null; merCourante = null; if (vue === 'reglages') dessinerReglages(); });
   dessinerAssistant();
 }
-// Accès administrateur, demandé sur place quand une étape en a besoin (nom du festival, accès, mode REEL).
+function dessinerAssistant() {
+  const z = $('assistant'); if (!z) return;
+  z.textContent = '';
+  if (merCourante && merCartes(reglagesDonnees).some((c) => c.id === merCourante)) merDessinerCarte(z, merCourante);
+  else { merCourante = null; merDessinerAccueil(z); }
+  if (assistant && assistant.corps) assistant.corps.scrollTop = 0;
+}
+function merDessinerAccueil(z) {
+  z.appendChild(el('p', 'compte', 'Choisis une carte. Tout s’enregistre tout seul : tu peux t’arrêter, passer à autre chose et revenir quand tu veux.'));
+  merListe(z, reglagesDonnees, (id) => { merCourante = id; dessinerAssistant(); });
+}
+function merAfficher(st, rep) {
+  if (!rep) { st.className = 'mer-enr'; st.textContent = ''; return; }
+  if (rep.ok === false) { st.className = 'mer-enr message ko'; st.textContent = rep.error || 'Impossible d’enregistrer.'; return; }
+  if (rep.avertir) { st.className = 'mer-enr attention'; st.textContent = 'Enregistré. À compléter : ' + rep.avertir + '.'; return; }
+  st.className = 'mer-enr message ok'; st.textContent = '✓ Enregistré';
+}
+// Une carte : « ← Retour à la liste », le contenu, l'enregistrement automatique, le statut.
+function merDessinerCarte(z, id) {
+  const c = merCartes(reglagesDonnees).find((x) => x.id === id);
+  if (c.statut === 'afaire') merMarquer(['~' + id]);
+  let quitter = async () => {};
+  const retour = (ou) => { const b = el('button', 'btn btn-doux-clair mer-retour', '← Retour à la liste'); b.type = 'button'; b.dataset.retour = ou; b.addEventListener('click', () => quitter()); return b; };
+  z.appendChild(retour('haut'));
+  const carte = el('section', 'carte reglage-bloc mer-carte'); carte.id = 'mer-carte'; carte.dataset.carte = id;
+  const h = el('div', 'mer-tete'); h.appendChild(el('h3', '', c.titre));
+  const stat = el('span', 'mer-statut', ''); stat.id = 'mer-statut'; h.appendChild(stat); carte.appendChild(h);
+  const majStatut = () => { const s = merStatut(reglagesDonnees, id); stat.className = 'mer-statut ' + s; stat.textContent = (s === 'fait' ? '✓ ' : '') + MER_STATUTS[s]; };
+  majStatut();
+  const corps = el('div', 'demarrage-contenu'); carte.appendChild(corps);
+  const st = el('p', 'mer-enr'); st.setAttribute('role', 'status'); st.id = 'mer-enr';
+  const sauver = merContenu(id, corps, st, majStatut);
+  let minuterie = null, file = Promise.resolve({ ok: true });
+  const lancer = () => {
+    file = file.then(async () => {
+      st.className = 'mer-enr'; st.textContent = 'Enregistrement…';
+      let rep; try { rep = await sauver(); } catch (e) { rep = { ok: false, error: 'Impossible d’enregistrer. Réessaie.' }; }
+      merAfficher(st, rep); majStatut(); return rep;
+    });
+    return file;
+  };
+  // Tout changement s'enregistre tout seul. Les blocs qui ont leur propre enregistrement (questions, textes, listes) en sont exclus.
+  corps.addEventListener('change', (ev) => {
+    if (ev.target.closest && ev.target.closest('.constructeur, .reglage-detail, .mer-sans-auto')) return;
+    clearTimeout(minuterie); minuterie = setTimeout(lancer, 400);
+  });
+  let insiste = false;
+  quitter = async () => {
+    clearTimeout(minuterie);
+    const rep = await lancer();
+    if (!insiste && corps.querySelector('.q-modif:not([hidden])')) {
+      insiste = true; st.className = 'mer-enr message ko';
+      st.textContent = 'Tes changements de questions ne sont pas encore enregistrés : presse « Enregistrer » dans les questions, ou « ← Retour à la liste » encore une fois pour les laisser.';
+      return;
+    }
+    if (rep && rep.ok === false && !insiste) { insiste = true; return; }   // une erreur se voit ; un deuxième appui quitte quand même
+    merCourante = null; dessinerAssistant();
+  };
+  const nav = el('div', 'rang demarrage-nav'); nav.appendChild(retour('bas'));
+  if (MER_CALCULEES.indexOf(id) < 0 && id.indexOf('p:') !== 0) {
+    const fait = el('button', 'btn', 'C’est fait ✓'); fait.type = 'button'; fait.id = 'mer-fait';
+    fait.addEventListener('click', async () => {
+      clearTimeout(minuterie); const rep = await lancer();
+      if (rep && rep.ok === false) return;
+      await merMarquer([id]); merCourante = null; dessinerAssistant();
+    });
+    nav.appendChild(fait);
+  }
+  carte.appendChild(st); carte.appendChild(nav); z.appendChild(carte);
+}
+
+// Accès administrateur, demandé sur place quand une carte en a besoin (nom du festival, accès, mode REEL).
 function blocAdmin(zone, suite) {
   if (adminJeton) { suite(); return; }
-  const b = el('div', 'assistant-admin');
+  const b = el('div', 'assistant-admin mer-sans-auto');
   b.appendChild(el('p', 'aide-statut', 'Cette partie demande le mot de passe administrateur.'));
   const mdp = champReglage('Mot de passe administrateur', '', { nom: 'assistant-admin-mdp', type: 'password' });
   const ok = el('button', 'btn btn-doux-clair', 'Continuer'); ok.type = 'button';
@@ -3701,305 +3837,233 @@ function blocAdmin(zone, suite) {
   b.appendChild(mdp.boite); b.appendChild(ok); b.appendChild(st); zone.appendChild(b);
 }
 const EXEMPLE_CONDITIONS = (nom) => 'Conditions de participation, pôle ' + nom + ' (EXEMPLE à remplacer par tes vraies conditions)\n\n1. Ce que le festival offre : l’accès au festival pendant toute sa durée, le camping, et une place dans le programme.\n2. Ce que tu t’engages à faire : être présent·e aux horaires prévus, respecter le lieu, les autres et le matériel.\n3. Annulation : préviens au plus tôt. Après le dossier final, une annulation sans raison grave peut te fermer la prochaine édition.\n4. Photos : le festival peut utiliser tes photos et ton texte pour sa communication.\n5. Sélection : le nombre de places est limité. Toutes les candidatures reçoivent une réponse.';
-function dessinerAssistant() {
-  const z = $('assistant'); if (!z) return;
-  const r = reglagesDonnees; z.textContent = '';
-  const etat = demarrageEtat(r), e = DEMARRAGE_ETAPES[demarrageCourante], fait = etat[demarrageCourante].fait;
-  z.appendChild(barreDemarrage(etat, demarrageCourante));
-  z.appendChild(el('p', 'demarrage-compte', 'Étape ' + (demarrageCourante + 1) + ' sur ' + DEMARRAGE_ETAPES.length + ' · ' + etat.filter((x) => x.fait).length + ' faites'));
-  const carte = el('section', 'carte reglage-bloc demarrage-etape'); carte.id = 'demarrage-etape';
-  const h = el('div', 'demarrage-h'); h.appendChild(el('span', 'demarrage-num' + (fait ? ' fait' : ''), fait ? '✓' : String(demarrageCourante + 1)));
-  const ht = el('div', ''); ht.appendChild(el('h3', '', e.titre)); ht.appendChild(el('p', 'demarrage-min', 'Environ ' + e.min + ' minutes')); h.appendChild(ht); carte.appendChild(h);
-  carte.appendChild(el('p', '', e.texte));
-  const zoneE = el('div', 'demarrage-contenu'); carte.appendChild(zoneE);
-  const st = el('div', '', ''); st.setAttribute('role', 'status');
-  const vis = (r.poles || []).filter((p) => p.affiche !== 'NON');
-  const f = r.festival || {};
-  let enregistrerEtape = async () => true;   // chaque étape peut avoir son « Enregistrer » avant de continuer
-  const champ = (lab, val, opts) => { const c = champReglage(lab, val || '', opts || {}); zoneE.appendChild(c.boite); return c.saisie; };
-  if (e.id === '1') {
-    const d1 = champ('Premier jour du festival', f.premier_jour, { type: 'date', nom: 'as-premier' }), d2 = champ('Dernier jour du festival', f.dernier_jour, { type: 'date', nom: 'as-dernier' });
-    const p1 = champ('Bénévoles présents à partir du (installation, facultatif)', f.presence_debut, { type: 'date', nom: 'as-pres1' }), p2 = champ('Bénévoles présents jusqu’au (rangement, facultatif)', f.presence_fin, { type: 'date', nom: 'as-pres2' });
-    const nomBloc = el('div', ''); zoneE.appendChild(nomBloc);
-    let nomEd = null;
-    blocAdmin(nomBloc, () => { const c = champReglage('Nom du festival (dans les emails et en haut des pages)', (adminDonnees && adminDonnees.edition) || f.edition || '', { nom: 'as-edition' }); nomBloc.appendChild(c.boite); nomEd = c.saisie; });
-    enregistrerEtape = async () => {
-      const r1 = gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: { premier_jour: d1.value, dernier_jour: d2.value, presence_debut: p1.value, presence_fin: p2.value } }));
-      if (!r1 || !r1.ok) return r1;
-      if (nomEd && nomEd.value.trim() && nomEd.value.trim() !== f.edition) { const r2 = await appelAdmin({ op: 'admin_ecrire', cle: 'edition', valeur: nomEd.value.trim() }); if (r2 && r2.ok) { adminDonnees = r2.valeurs; reglagesDonnees.festival.edition = nomEd.value.trim(); } else if (r2) return r2; }
-      return r1;
-    };
-  } else if (e.id === '2') {
-    const liste = el('div', 'demarrage-poles');
-    (r.poles || []).forEach((p) => {
-      const li = el('div', 'demarrage-pole');
-      const sel = document.createElement('select'); sel.id = 'dem-pole-' + slug(p.nom); sel.setAttribute('aria-label', 'Pôle ' + nomPole(p.nom) + ' affiché ou caché');
-      [['OUI', 'Affiché'], ['NON', 'Caché']].forEach((o) => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
-      sel.value = p.affiche === 'NON' ? 'NON' : 'OUI';
-      const defaut = p.nom_affiche_defaut || p.nom;
-      const nom = document.createElement('input'); nom.type = 'text'; nom.value = p.nom_affiche || defaut; nom.placeholder = defaut; nom.maxLength = 80; nom.setAttribute('aria-label', 'Nom montré pour le pôle ' + p.nom);
-      const s2 = el('span', 'demarrage-ok', '');
-      // Le nom proposé tel quel est gardé vide dans les réglages : il suit le modèle. Un nom effacé revient au nom proposé.
-      const sauver = async () => { if (!nom.value.trim()) nom.value = defaut; const na = nom.value.trim() === defaut ? '' : nom.value.trim(); const rep = await appelReglages({ op: 'pole_ecrire', nom: p.nom, champs: { affiche: sel.value, nom_affiche: na } }); s2.textContent = rep && rep.ok ? '✓' : '!'; if (rep && rep.ok) { p.affiche = sel.value; p.nom_affiche = na; } };
-      sel.addEventListener('change', sauver); nom.addEventListener('change', sauver);
-      li.appendChild(sel); li.appendChild(nom); li.appendChild(s2); liste.appendChild(li);
-    });
-    zoneE.appendChild(liste);
-    zoneE.appendChild(el('p', 'aide-statut', 'Chaque changement est enregistré tout de suite. Le nom proposé convient : change-le seulement si tu veux.'));
-  } else if (e.id === 'gestion') {
-    // m2.10 : les personnes (nom + email), puis pour chaque pôle une case par personne.
-    // Une personne peut suivre un, plusieurs ou tous les pôles ; un pôle peut être suivi par plusieurs personnes.
-    const gens = [], choix = {};
-    const cleG = (x) => (x.email || '').toLowerCase() || ('nom:' + x.nom);
-    vis.forEach((p) => {
-      choix[p.nom] = [];
-      gensDuPole(p).forEach((x) => { let k = gens.findIndex((g) => cleG(g) === cleG(x)); if (k < 0) { gens.push({ nom: x.nom, email: x.email }); k = gens.length - 1; } if (choix[p.nom].indexOf(k) < 0) choix[p.nom].push(k); });
-    });
-    if (!gens.length) {
-      // Le compte partagé (« Orga ») n'est pas une personne : on ne le propose pas.
-      const moi = compte && compte.nom && ['Orga', 'Équipe'].indexOf(compte.nom) < 0;
-      gens.push({ nom: moi ? compte.nom : '', email: moi ? (compte.email || '') : '' });
-    }
-    vis.forEach((p) => { if (!choix[p.nom].length) choix[p.nom] = [0]; });
-    const zg = el('div', 'gestion-gens'); const zp = el('div', 'gestion-poles');
-    zoneE.appendChild(el('h4', '', 'Les personnes')); zoneE.appendChild(zg);
-    const ajout = el('button', 'btn btn-doux-clair', '+ Ajouter une personne'); ajout.type = 'button'; ajout.id = 'gestion-ajouter'; zoneE.appendChild(ajout);
-    zoneE.appendChild(el('h4', '', 'Qui suit chaque pôle'));
-    zoneE.appendChild(el('p', 'aide-statut', 'Coche une ou plusieurs personnes par pôle. Les réponses des gens arrivent chez la première personne cochée ; toutes reçoivent les récapitulatifs.'));
-    const tous = el('button', 'btn btn-doux-clair', 'Cocher la première personne pour tous les pôles'); tous.type = 'button'; tous.id = 'gestion-tous'; zoneE.appendChild(tous);
-    zoneE.appendChild(zp);
-    const dessinerGens = () => {
-      zg.textContent = '';
+// m2.10 : les personnes qui suivent un pôle (« Léa et Marc », « lea@…, marc@… »).
+function gensDuPole(p) {
+  const noms = String(p.referent || '').split(/\s+et\s+|\s*[,;&]\s*/).map((x) => x.trim()).filter(Boolean);
+  const emails = String(p.email_referent || '').split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+  const n = Math.max(noms.length, emails.length), l = [];
+  for (let i = 0; i < n; i++) l.push({ nom: noms[i] || '', email: emails[i] || '' });
+  return l;
+}
+
+// m2.11 : les listes de choix des formulaires, modifiées sur place (questions des pôles, bénévoles). Chaque liste s'enregistre seule.
+const MER_LISTES = {
+  types_artistes: { titre: 'Types de proposition des artistes', aide: 'Un choix par ligne, par exemple : Concert, Spectacle, DJ set.' },
+  postes_benevoles: { titre: 'Les postes des bénévoles', aide: 'Un poste par ligne : NOM : ce que la personne fait. Par exemple : Accueil : accueillir les participants.' },
+  musiciens_volants: { titre: 'Musiciens volants' }
+};
+function merEditeurListe(cle) {
+  const d = MER_LISTES[cle] || { titre: 'Les choix', aide: 'Un choix par ligne.' };
+  const b = el('div', 'mer-liste mer-sans-auto'); b.dataset.liste = cle;
+  b.appendChild(el('h4', '', d.titre));
+  const st = el('p', 'meta'); st.setAttribute('role', 'status');
+  const sauver = async (texte) => {
+    if (!merChange(texte, reglagesDonnees[cle])) return;
+    st.textContent = 'Enregistrement…';
+    const v = {}; v[cle] = texte;
+    const rep = await merReglagesEcrire(v);
+    if (rep && rep.ok) reglagesDonnees[cle] = texte;
+    st.textContent = rep && rep.ok ? '✓ Enregistré' : ((rep && rep.error) || 'Impossible d’enregistrer.');
+  };
+  if (cle === 'musiciens_volants') {
+    // Oui / Non, puis une ligne par musicien : prénom et instrument. Non (ou personne) : la question n'apparaît pas dans le formulaire.
+    const gens = String(reglagesDonnees.musiciens_volants || '').split('\n').map((x) => x.trim()).filter(Boolean)
+      .map((l) => { const i = l.indexOf(':'); return i >= 0 ? { prenom: l.slice(0, i).trim(), instrument: l.slice(i + 1).trim() } : { prenom: l, instrument: '' }; });
+    const ch = merChoix('Avez-vous des musiciens volants ?', [['NON', 'Non'], ['OUI', 'Oui']], gens.length ? 'OUI' : 'NON', 'mer-volants-oui');
+    b.appendChild(ch.boite);
+    b.appendChild(el('p', 'aide-statut', 'Les artistes peuvent demander à jouer avec eux. Non : la question n’apparaît pas dans le formulaire.'));
+    const zl = el('div', 'mer-volants'); b.appendChild(zl);
+    const texte = () => gens.filter((x) => x.prenom.trim()).map((x) => x.prenom.trim() + (x.instrument.trim() ? ' : ' + x.instrument.trim() : '')).join('\n');
+    const dessiner = () => {
+      zl.textContent = ''; zl.hidden = ch.saisie.value !== 'OUI';
       gens.forEach((g, k) => {
         const l = el('div', 'gestion-personne');
-        const n = document.createElement('input'); n.type = 'text'; n.value = g.nom; n.placeholder = 'Prénom et nom'; n.setAttribute('aria-label', 'Nom de la personne ' + (k + 1)); n.dataset.gestionNom = String(k);
-        const m = document.createElement('input'); m.type = 'email'; m.value = g.email; m.placeholder = 'email'; m.setAttribute('aria-label', 'Email de la personne ' + (k + 1)); m.dataset.gestionEmail = String(k);
-        n.addEventListener('input', () => { g.nom = n.value; dessinerPoles(); }); m.addEventListener('input', () => { g.email = m.value; });
-        l.appendChild(n); l.appendChild(m);
-        if (gens.length > 1) {
-          const x = el('button', 'btn btn-doux-clair', 'Retirer'); x.type = 'button';
-          x.addEventListener('click', () => {
-            gens.splice(k, 1);
-            Object.keys(choix).forEach((c) => { choix[c] = choix[c].filter((i) => i !== k).map((i) => (i > k ? i - 1 : i)); if (!choix[c].length) choix[c] = [0]; });
-            dessinerGens(); dessinerPoles();
-          });
-          l.appendChild(x);
-        }
-        zg.appendChild(l);
+        const p = document.createElement('input'); p.type = 'text'; p.value = g.prenom; p.placeholder = 'Prénom'; p.setAttribute('aria-label', 'Prénom du musicien ' + (k + 1)); p.dataset.volantPrenom = String(k);
+        const i = document.createElement('input'); i.type = 'text'; i.value = g.instrument; i.placeholder = 'Instrument'; i.setAttribute('aria-label', 'Instrument du musicien ' + (k + 1)); i.dataset.volantInstrument = String(k);
+        p.addEventListener('input', () => { g.prenom = p.value; }); i.addEventListener('input', () => { g.instrument = i.value; });
+        p.addEventListener('change', () => sauver(texte())); i.addEventListener('change', () => sauver(texte()));
+        const x = el('button', 'btn btn-doux-clair', 'Retirer'); x.type = 'button'; x.addEventListener('click', () => { gens.splice(k, 1); dessiner(); sauver(texte()); });
+        l.appendChild(p); l.appendChild(i); l.appendChild(x); zl.appendChild(l);
       });
+      const a = el('button', 'btn btn-doux-clair', '+ Ajouter un musicien'); a.type = 'button'; a.id = 'mer-volant-ajouter';
+      a.addEventListener('click', () => { gens.push({ prenom: '', instrument: '' }); dessiner(); const ps = zl.querySelectorAll('[data-volant-prenom]'); if (ps.length) ps[ps.length - 1].focus(); });
+      zl.appendChild(a);
     };
-    const dessinerPoles = () => {
-      zp.textContent = '';
-      vis.forEach((p) => {
-        const l = el('fieldset', 'gestion-pole'); l.appendChild(el('legend', 'gestion-pole-nom', nomPole(p.nom)));
-        gens.forEach((g, k) => {
-          const lab = el('label', 'ligne-case'); const c = document.createElement('input'); c.type = 'checkbox';
-          c.dataset.gestionPole = p.nom; c.dataset.personne = String(k); c.checked = choix[p.nom].indexOf(k) >= 0;
-          c.addEventListener('change', () => { choix[p.nom] = choix[p.nom].filter((i) => i !== k); if (c.checked) choix[p.nom].push(k); choix[p.nom].sort((a, b) => a - b); });
-          lab.appendChild(c); lab.appendChild(document.createTextNode(' ' + (g.nom || ('Personne ' + (k + 1))))); l.appendChild(lab);
-        });
-        zp.appendChild(l);
+    ch.saisie.addEventListener('change', () => { if (ch.saisie.value === 'OUI' && !gens.length) gens.push({ prenom: '', instrument: '' }); dessiner(); sauver(ch.saisie.value === 'OUI' ? texte() : ''); });
+    dessiner();
+  } else {
+    if (d.aide) b.appendChild(el('p', 'aide-statut', d.aide));
+    const t = document.createElement('textarea'); t.rows = 5; t.value = String(reglagesDonnees[cle] || ''); t.setAttribute('aria-label', d.titre); t.dataset.listeTexte = cle;
+    t.addEventListener('change', () => sauver(t.value.split('\n').map((x) => x.trim()).filter(Boolean).join('\n')));
+    b.appendChild(t);
+  }
+  b.appendChild(st);
+  return b;
+}
+// Les listes utilisées par les questions d'un pôle (d'après le modèle de questions).
+function merListesDuPole(nom) {
+  const l = ((window.QUESTIONS_MODELE || {})[nom] || []).map((q) => q.liste).filter(Boolean);
+  return l.filter((x, i) => l.indexOf(x) === i);
+}
+
+// Les emails : ce qui manque pour qu'ils partent (préparés avec Léa, rien n'est envoyé), à remplir sur place.
+// nomPole vide : les réglages communs (dates, lien du dossier). Sinon : ceux de ce pôle en plus.
+function merSectionEmails(z, nomPole) {
+  const zm = el('div', 'emails-manques'); zm.id = 'emails-manques'; z.appendChild(zm);
+  let saisies = [];
+  const GEN = { date_reponses: ['date_reponses', 'Date des réponses (dans « Candidature reçue »)', 'ex. 15 janvier 2027'], date_limite: ['date_limite_dossier', 'Date limite du dossier final (dans « Candidature acceptée »)', 'ex. 15 mai 2027'], lien_final: ['lien_formulaire_final', 'Lien du formulaire du dossier final', 'https://'] };
+  const POL = { montant: [['montant', 'Montant (€)']], lien_hello_asso: [['lien', 'Lien de paiement (HelloAsso ou autre)']], infos_virement: [['virement', 'Infos pour le virement', true]], conditions_pole: [['conditions', 'Conditions de participation', true]] };
+  const charger = async () => {
+    zm.textContent = ''; zm.appendChild(roue('Vérification des emails…')); saisies = [];
+    const rep = await appelReglages({ op: 'emails_manques' });
+    zm.textContent = '';
+    if (!rep || !rep.ok) { zm.appendChild(el('p', 'message ko', (rep && rep.error) || 'Vérification impossible.')); return rep || { ok: false }; }
+    const gen = Array.isArray(rep.general) ? rep.general : [], poles = (Array.isArray(rep.poles) ? rep.poles : []).filter((x) => x && x.pole && Array.isArray(x.manquants));
+    // chaque pôle dont tous les emails peuvent partir est marqué (statut de sa carte)
+    const okP = poles.filter((x) => !gen.length && !x.manquants.length).map((x) => 'pe:' + x.pole);
+    await merMarquer(okP, poles.map((x) => 'pe:' + x.pole).filter((k) => okP.indexOf(k) < 0));
+    const ici = nomPole ? poles.filter((x) => x.pole === nomPole) : [];
+    const manque = gen.length + ici.reduce((s, x) => s + x.manquants.length, 0);
+    if (!manque) { zm.appendChild(el('p', 'message ok', nomPole ? '✓ Les emails de ce pôle peuvent partir.' : '✓ Les dates et liens des emails sont remplis.')); return { ok: true, manque: 0 }; }
+    zm.appendChild(el('p', 'message ko', 'Pour que ' + (nomPole ? 'les emails de ce pôle' : 'les emails') + ' puissent partir, remplis ici :'));
+    if (gen.length) {
+      const b = el('div', 'assistant-pole'); if (nomPole) b.appendChild(el('h4', '', 'Pour tous les pôles'));
+      gen.forEach((k, i) => {
+        const d = GEN[k];
+        if (!d) { b.appendChild(el('p', 'aide-statut', k === 'edition' ? 'Le nom du festival : carte « Le festival ».' : (rep.general_ou || [])[i])); return; }
+        const s = merChamp(b, d[1], ((reglagesDonnees.dates || {})[d[0]]) || ((reglagesDonnees.liens || {})[d[0]]) || '', { nom: 'as-m-' + d[0], placeholder: d[2] });
+        saisies.push({ ou: 'general', cle: d[0], saisie: s });
       });
-    };
-    ajout.addEventListener('click', () => { gens.push({ nom: '', email: '' }); dessinerGens(); dessinerPoles(); const ns = zg.querySelectorAll('input[type="text"]'); if (ns.length) ns[ns.length - 1].focus(); });
-    tous.addEventListener('click', () => { vis.forEach((p) => { if (choix[p.nom].indexOf(0) < 0) choix[p.nom].unshift(0); }); dessinerPoles(); });
-    dessinerGens(); dessinerPoles();
-    enregistrerEtape = async () => {
-      if (gens.some((g) => !g.nom.trim() || !/^\S+@\S+\.\S+$/.test(g.email.trim()))) return { ok: false, error: 'Chaque personne a besoin d’un nom et d’un email valide.' };
-      const sansPersonne = vis.filter((p) => !choix[p.nom].length);
-      if (sansPersonne.length) return { ok: false, error: 'Coche au moins une personne pour : ' + sansPersonne.map((p) => nomPole(p.nom)).join(', ') + '.' };
-      for (const p of vis) {
-        const qui = choix[p.nom].map((i) => gens[i]);
-        const champs = { referent: qui.map((g) => g.nom.trim()).join(' et '), email_referent: qui.map((g) => g.email.trim()).join(', ') };
-        if (champs.referent === (p.referent || '') && champs.email_referent === (p.email_referent || '')) continue;
-        const rep = await appelReglages({ op: 'pole_ecrire', nom: p.nom, champs });
-        if (!rep || !rep.ok) return rep || { ok: false, error: 'Enregistrement impossible.' };
-        Object.assign(p, champs);
-      }
-      return { ok: true };
-    };
-  } else if (e.id === '3') {
-    const lignes = [];
-    vis.forEach((p) => {
-      const b = el('div', 'assistant-pole'); b.appendChild(el('h4', '', nomPole(p.nom)));
-      const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Gratuit ou payant pour les participants, pôle ' + nomPole(p.nom)); sel.dataset.tarifPole = p.nom;
-      const opts = [['NON', 'Gratuit pour les participants'], ['OUI', 'Payant pour les participants']];
-      if (p.payant !== 'OUI' && p.payant !== 'NON') opts.unshift(['', 'À choisir']);   // m2.10 : rien n'est choisi à la place de l'organisatrice
-      opts.forEach((o) => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); }); sel.value = p.payant === 'OUI' || p.payant === 'NON' ? p.payant : '';
-      const mt = champReglage('Montant (€)', p.montant || '', { nom: 'as-montant-' + slug(p.nom), placeholder: 'ex. 210' });
-      const modeB = el('div', 'champ-reglage'); const modeL = el('label', '', 'Comment les participants paient');
-      const mode = document.createElement('select'); mode.id = 'as-mode-' + slug(p.nom); mode.dataset.modePole = p.nom; modeL.htmlFor = mode.id;
-      [['lien', 'Avec un lien de paiement (HelloAsso ou autre)'], ['virement', 'Par virement bancaire, sans lien']].forEach((o) => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; mode.appendChild(op); });
-      mode.value = p.paiement_mode === 'virement' ? 'virement' : 'lien'; modeB.appendChild(modeL); modeB.appendChild(mode);
-      const ln = champReglage('Lien de paiement (HelloAsso ou autre)', p.lien || '', { nom: 'as-lien-' + slug(p.nom), placeholder: 'https://' });
-      const vr = champReglage('Infos pour le virement (IBAN, nom du compte, référence à indiquer)', p.virement || '', { nom: 'as-virement-' + slug(p.nom), long: true, lignes: 3 });
-      vr.boite.appendChild(el('p', 'aide-statut', 'Écrites telles quelles dans l’email « Candidature acceptée », à la place du bouton de paiement.'));
-      const maj = () => { const pay = sel.value === 'OUI'; mt.boite.hidden = modeB.hidden = !pay; ln.boite.hidden = !pay || mode.value !== 'lien'; vr.boite.hidden = !pay || mode.value !== 'virement'; };
-      sel.addEventListener('change', maj); mode.addEventListener('change', maj); maj();
-      b.appendChild(sel); b.appendChild(mt.boite); b.appendChild(modeB); b.appendChild(ln.boite); b.appendChild(vr.boite); zoneE.appendChild(b);
-      lignes.push({ p, sel, mode, mt: mt.saisie, ln: ln.saisie, vr: vr.saisie });
-    });
-    enregistrerEtape = async () => {
-      const aChoisir = lignes.filter((x) => !x.sel.value);
-      if (aChoisir.length) return { ok: false, error: 'Choisis gratuit ou payant pour : ' + aChoisir.map((x) => nomPole(x.p.nom)).join(', ') + '.' };
-      for (const x of lignes) {
-        const champs = { payant: x.sel.value };
-        if (x.sel.value === 'OUI') {
-          champs.montant = x.mt.value.trim(); champs.paiement_mode = x.mode.value;
-          if (x.mode.value === 'virement') champs.virement = x.vr.value.trim(); else champs.lien = x.ln.value.trim();
-          if (!champs.montant) return { ok: false, error: 'Écris le montant du pôle ' + nomPole(x.p.nom) + '.' };
-          if (x.mode.value === 'virement' && !champs.virement) return { ok: false, error: 'Écris les infos pour le virement du pôle ' + nomPole(x.p.nom) + '.' };
-          if (x.mode.value === 'lien' && !champs.lien) return { ok: false, error: 'Colle le lien de paiement du pôle ' + nomPole(x.p.nom) + ', ou choisis « Par virement bancaire, sans lien ».' };
-        }
-        const rep = await appelReglages({ op: 'pole_ecrire', nom: x.p.nom, champs });
-        if (!rep || !rep.ok) return rep || { ok: false, error: 'Enregistrement impossible.' };
-        Object.assign(x.p, champs);
-      }
-      return { ok: true };
-    };
-  } else if (e.id === 'conditions') {
-    const lignes = [];
-    // m2.10 : l'exemple est proposé en grand, en haut : d'un coup pour tous les pôles sans texte, ou pôle par pôle.
-    const ex0 = el('div', 'assistant-exemple');
-    ex0.appendChild(el('p', '', 'Pas encore de conditions ? Pars d’un exemple et adapte-le à ton festival. Retire ensuite « EXEMPLE à remplacer » de la première ligne.'));
-    const tousEx = el('button', 'btn', 'Mettre l’exemple dans les pôles sans conditions'); tousEx.type = 'button'; tousEx.id = 'conditions-exemple-tous';
-    const stEx = el('span', 'meta'); stEx.setAttribute('role', 'status');
-    tousEx.addEventListener('click', () => { let n = 0; lignes.forEach((x) => { if (!x.t.value.trim()) { x.t.value = EXEMPLE_CONDITIONS(nomPole(x.p.nom)); n++; } }); stEx.textContent = n ? '✓ Exemple mis dans ' + n + ' pôle' + (n > 1 ? 's' : '') + '. Adapte-le, puis enregistre.' : 'Tous les pôles ont déjà un texte.'; });
-    ex0.appendChild(tousEx); ex0.appendChild(stEx); zoneE.appendChild(ex0);
-    vis.forEach((p) => {
-      const b = el('div', 'assistant-pole'); b.appendChild(el('h4', '', nomPole(p.nom)));
-      const t = document.createElement('textarea'); t.rows = 6; t.value = p.conditions || ''; t.dataset.conditionsPole = p.nom; t.setAttribute('aria-label', 'Conditions du pôle ' + nomPole(p.nom));
-      const ex = el('button', 'btn btn-exemple', 'Mettre l’exemple à adapter'); ex.type = 'button';
-      let arme = false;   // un texte déjà écrit n'est remplacé qu'au deuxième appui
-      ex.addEventListener('click', () => { if (t.value.trim() && !arme) { arme = true; ex.textContent = 'Remplacer ton texte par l’exemple ?'; return; } t.value = EXEMPLE_CONDITIONS(nomPole(p.nom)); arme = false; ex.textContent = 'Mettre l’exemple à adapter'; t.focus(); });
-      b.appendChild(ex); b.appendChild(t); zoneE.appendChild(b); lignes.push({ p, t });
-    });
-    enregistrerEtape = async () => {
-      for (const x of lignes) {
-        if (String(x.p.conditions || '') === x.t.value) continue;
-        const rep = await appelReglages({ op: 'pole_ecrire', nom: x.p.nom, champs: { conditions: x.t.value } });
-        if (!rep || !rep.ok) return rep || { ok: false, error: 'Enregistrement impossible.' };
-        x.p.conditions = x.t.value;
-      }
-      // Enregistré, mais un exemple pas encore adapté ne doit pas partir tel quel chez les gens.
-      const brut = lignes.filter((x) => /EXEMPLE à remplacer/.test(x.t.value));
-      if (brut.length) return { ok: false, error: 'Enregistré. Adapte encore l’exemple de : ' + brut.map((x) => nomPole(x.p.nom)).join(', ') + ' (au moins retirer « EXEMPLE à remplacer »).' };
-      return { ok: true };
-    };
-  } else if (e.id === '4') {
-    // m2.10 : l'assistant est aussi le constructeur de formulaire : on choisit un pôle, on change ses questions, on regarde.
-    if (vis.length) {
-      const bx = el('div', 'champ-reglage'); const lab = el('label', '', 'Les questions du pôle');
-      const sel = document.createElement('select'); sel.id = 'as-questions-pole'; lab.htmlFor = sel.id;
-      vis.forEach((p) => { const o = document.createElement('option'); o.value = p.nom; o.textContent = nomPole(p.nom); sel.appendChild(o); });
-      bx.appendChild(lab); bx.appendChild(sel); zoneE.appendChild(bx);
-      const zv = el('div', 'rang'); zoneE.appendChild(zv);
-      const zq = el('div', 'assistant-questions'); zoneE.appendChild(zq);
-      const nonEnregistre = () => !!zq.querySelector('.q-modif:not([hidden])');
-      let avant = sel.value;
-      const montrer = () => { const p = vis.find((x) => x.nom === sel.value); zv.textContent = ''; zv.appendChild(boutonVoirFormulaire(p, '1')); construireQuestions(zq, p); avant = sel.value; };
-      sel.addEventListener('change', () => {
-        if (nonEnregistre()) { sel.value = avant; st.textContent = 'Enregistre d’abord les questions de ce pôle (bouton « Enregistrer » du constructeur), ou annule tes changements.'; return; }
-        montrer();
-      });
-      montrer();
-      enregistrerEtape = async () => nonEnregistre() ? { ok: false, error: 'Tes changements de questions ne sont pas encore enregistrés : appuie sur « Enregistrer » dans le constructeur, ou annule-les.' } : { ok: true };
+      zm.appendChild(b);
     }
-  } else if (e.id === '5') {
-    // m2.10 : le serveur prépare chaque email de chaque pôle avec Léa (rien n'est envoyé) et dit ce qui manque.
-    // Ce qui manque se remplit ici même ; l'étape n'est cochée que quand tous les emails peuvent partir.
-    zoneE.appendChild(el('p', 'compte', 'Les textes sont communs à tous les pôles. Un pôle peut avoir son propre texte pour un email (Réglages, le pôle, « Emails ») : les autres pôles gardent le texte commun.'));
-    const zm = el('div', 'emails-manques'); zm.id = 'emails-manques'; zoneE.appendChild(zm);
-    let saisiesM = [];
-    const GEN = { date_reponses: ['date_reponses', 'Date des réponses (dans « Candidature reçue »)', 'ex. 15 janvier 2027'], date_limite: ['date_limite_dossier', 'Date limite du dossier final (dans « Candidature acceptée »)', 'ex. 15 mai 2027'], lien_final: ['lien_formulaire_final', 'Lien du formulaire du dossier final', 'https://'] };
-    const POL = { montant: [['montant', 'Montant (€)']], lien_hello_asso: [['lien', 'Lien de paiement (HelloAsso ou autre)']], infos_virement: [['virement', 'Infos pour le virement', true]],
-      contact_referent: [['referent', 'Nom de la personne qui suit le pôle'], ['email_referent', 'Son email']], conditions_pole: [['conditions', 'Conditions de participation', true]] };
-    const charger = async () => {
-      zm.textContent = ''; zm.appendChild(roue('Vérification des emails de chaque pôle…')); saisiesM = [];
-      const rep = await appelReglages({ op: 'emails_manques' });
-      zm.textContent = '';
-      if (!rep || !rep.ok) { zm.appendChild(el('p', 'message ko', (rep && rep.error) || 'Vérification impossible.')); return rep || { ok: false }; }
-      const poles = (rep.poles || []).filter((x) => x.manquants.length);
-      if (!rep.general.length && !poles.length) { zm.appendChild(el('p', 'message ok', '✓ Tous les emails de tous les pôles peuvent partir.')); return rep; }
-      zm.appendChild(el('p', 'message ko', 'Ces emails ne peuvent pas encore partir. Remplis ici ce qui manque, puis « Enregistrer et continuer ».'));
-      if (rep.general.length) {
-        const b = el('div', 'assistant-pole'); b.appendChild(el('h4', '', 'Pour tous les pôles'));
-        rep.general.forEach((k, i) => {
-          const d = GEN[k];
-          if (!d) { b.appendChild(el('p', 'aide-statut', k === 'edition' ? 'Le nom du festival : étape 1, « Le festival ».' : rep.general_ou[i])); return; }
-          const c = champReglage(d[1], ((reglagesDonnees.dates || {})[d[0]]) || ((reglagesDonnees.liens || {})[d[0]]) || '', { nom: 'as-m-' + d[0], placeholder: d[2] });
-          b.appendChild(c.boite); saisiesM.push({ ou: 'general', cle: d[0], saisie: c.saisie });
-        });
-        zm.appendChild(b);
-      }
-      poles.forEach((x) => {
-        const p = (reglagesDonnees.poles || []).find((q) => q.nom === x.pole) || { nom: x.pole };
-        const b = el('div', 'assistant-pole'); b.appendChild(el('h4', '', nomPole(x.pole)));
-        x.manquants.forEach((k, i) => {
-          const d = POL[k];
-          if (!d) { b.appendChild(el('p', 'aide-statut', 'À compléter : ' + x.ou[i])); return; }
-          d.forEach((c) => { const ch = champReglage(c[1], p[c[0]] || '', { nom: 'as-m-' + slug(x.pole) + '-' + c[0], long: !!c[2], lignes: 4, type: c[0] === 'email_referent' ? 'email' : 'text' }); b.appendChild(ch.boite); saisiesM.push({ ou: 'pole', pole: p, cle: c[0], saisie: ch.saisie }); });
-        });
-        zm.appendChild(b);
+    ici.forEach((x) => {
+      const p = merPole(x.pole); const b = el('div', 'assistant-pole');
+      x.manquants.forEach((k, i) => {
+        if (k === 'contact_referent') { b.appendChild(el('p', 'aide-statut', 'La personne qui suit ce pôle : partie « Qui le suit », plus haut.')); return; }
+        const d = POL[k];
+        if (!d) { b.appendChild(el('p', 'aide-statut', 'À compléter : ' + x.ou[i])); return; }
+        d.forEach((c) => { const s = merChamp(b, c[1], p[c[0]] || '', { nom: 'as-m-' + slug(x.pole) + '-' + c[0], long: !!c[2], lignes: 4 }); saisies.push({ ou: 'pole', pole: x.pole, cle: c[0], saisie: s }); });
       });
-      return rep;
-    };
-    charger();
-    enregistrerEtape = async () => {
-      const gen = {}; saisiesM.filter((x) => x.ou === 'general').forEach((x) => { gen[x.cle] = x.saisie.value.trim(); });
-      if (Object.keys(gen).length) { const r1 = gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: gen })); if (!r1 || !r1.ok) return r1; }
-      const parPole = new Map(); saisiesM.filter((x) => x.ou === 'pole').forEach((x) => { if (!parPole.has(x.pole)) parPole.set(x.pole, {}); parPole.get(x.pole)[x.cle] = x.saisie.value.trim(); });
-      for (const [p, champs] of parPole) {
-        const rep = await appelReglages({ op: 'pole_ecrire', nom: p.nom, champs });
-        if (!rep || !rep.ok) return rep || { ok: false, error: 'Enregistrement impossible.' };
-        Object.assign(p, champs);
+      zm.appendChild(b);
+    });
+    return { ok: true, manque: manque };
+  };
+  let dernier = charger();
+  return {
+    recharger: () => { dernier = charger(); return dernier; },
+    sauver: async (forcer) => {
+      let ecrit = false;
+      const gen = {}; saisies.filter((x) => x.ou === 'general' && x.saisie.value.trim()).forEach((x) => { gen[x.cle] = x.saisie.value.trim(); });
+      if (Object.keys(gen).length) { const r1 = await merReglagesEcrire(gen); if (!r1.ok) return r1; ecrit = true; }
+      const parPole = {}; saisies.filter((x) => x.ou === 'pole' && x.saisie.value.trim()).forEach((x) => { (parPole[x.pole] = parPole[x.pole] || {})[x.cle] = x.saisie.value.trim(); });
+      for (const nom of Object.keys(parPole)) { const r2 = await merPoleEcrire(nom, parPole[nom]); if (!r2.ok) return r2; ecrit = true; }
+      const a = (ecrit || forcer) ? await (dernier = charger()) : await dernier;
+      if (a && a.ok === false) return a;
+      return { ok: true, avertir: a && a.manque ? 'les informations des emails listées plus haut' : '' };
+    }
+  };
+}
+
+// Le contenu de chaque carte. Retourne la fonction qui enregistre (appelée à chaque changement et au retour à la liste).
+// Réponse : { ok } ; { ok: false, error } ; { ok: true, avertir } (enregistré, mais il manque encore quelque chose).
+function merContenu(id, z, st, majStatut) {
+  const r = reglagesDonnees, f = r.festival || {};
+  const vis = merPolesVisibles(r);
+  const titre = (t, aide) => { z.appendChild(el('h4', 'mer-partie', t)); if (aide) z.appendChild(el('p', 'aide-statut', aide)); };
+  if (id === '1') {
+    z.appendChild(el('p', '', 'Les dates du festival remplissent les emails et le planning, et servent à l’âge minimum des bénévoles.'));
+    const d1 = merChamp(z, 'Premier jour du festival', f.premier_jour, { type: 'date', nom: 'as-premier' }), d2 = merChamp(z, 'Dernier jour du festival', f.dernier_jour, { type: 'date', nom: 'as-dernier' });
+    const p1 = merChamp(z, 'Bénévoles présents à partir du (installation, facultatif)', f.presence_debut, { type: 'date', nom: 'as-pres1' }), p2 = merChamp(z, 'Bénévoles présents jusqu’au (rangement, facultatif)', f.presence_fin, { type: 'date', nom: 'as-pres2' });
+    const nomBloc = el('div', ''); z.appendChild(nomBloc);
+    let nomEd = null;
+    blocAdmin(nomBloc, () => { const c = champReglage('Nom du festival (dans les emails et en haut des pages)', (adminDonnees && adminDonnees.edition) || f.edition || '', { nom: 'as-edition' }); nomBloc.appendChild(c.boite); nomEd = c.saisie; });
+    return async () => {
+      const fe = reglagesDonnees.festival || {};
+      const v = { premier_jour: d1.value, dernier_jour: d2.value, presence_debut: p1.value, presence_fin: p2.value };
+      if (Object.keys(v).some((k) => merChange(v[k], fe[k]))) { const r1 = await merReglagesEcrire(v); if (!r1.ok) return r1; }
+      if (nomEd && nomEd.value.trim() && nomEd.value.trim() !== (reglagesDonnees.festival || {}).edition) {
+        const r2 = await appelAdmin({ op: 'admin_ecrire', cle: 'edition', valeur: nomEd.value.trim() });
+        if (r2 && r2.ok) { adminDonnees = r2.valeurs; reglagesDonnees.festival = Object.assign({}, reglagesDonnees.festival, { edition: nomEd.value.trim() }); } else if (r2) return r2;
       }
-      const apres = await charger();
-      if (!apres || !apres.ok) return apres;
-      if (apres.general.length || apres.poles.some((x) => x.manquants.length)) return { ok: false, error: 'Il manque encore des informations : elles sont listées plus haut.' };
+      return { ok: true, avertir: d1.value && d2.value ? '' : 'le premier et le dernier jour du festival' };
+    };
+  }
+  if (id === '2') {
+    z.appendChild(el('p', '', 'Garde les pôles qui existent pour ce festival. Le nom proposé convient : change-le seulement si tu veux. Un pôle caché disparaît du formulaire, rien n’est supprimé.'));
+    const liste = el('div', 'demarrage-poles');
+    (r.poles || []).forEach((p0) => {
+      const nomP = p0.nom, li = el('div', 'demarrage-pole');
+      const sel = document.createElement('select'); sel.id = 'dem-pole-' + slug(nomP); sel.setAttribute('aria-label', 'Pôle ' + nomPole(nomP) + ' affiché ou caché');
+      [['OUI', 'Affiché'], ['NON', 'Caché']].forEach((o) => { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+      sel.value = p0.affiche === 'NON' ? 'NON' : 'OUI';
+      const defaut = p0.nom_affiche_defaut || nomP;
+      const nom = document.createElement('input'); nom.type = 'text'; nom.value = p0.nom_affiche || defaut; nom.placeholder = defaut; nom.maxLength = 80; nom.setAttribute('aria-label', 'Nom montré pour le pôle ' + nomP); nom.dataset.poleNom = nomP;
+      li.appendChild(sel); li.appendChild(nom); li.appendChild(el('span', 'demarrage-ok', '')); liste.appendChild(li);
+    });
+    z.appendChild(liste);
+    return async () => {
+      // Le nom proposé tel quel est gardé vide dans les réglages : il suit le modèle. Un nom effacé revient au nom proposé.
+      for (const li of liste.querySelectorAll('.demarrage-pole')) {
+        const sel = li.querySelector('select'), nom = li.querySelector('input'), nomP = nom.dataset.poleNom, p = merPole(nomP);
+        const defaut = p.nom_affiche_defaut || nomP;
+        if (!nom.value.trim()) nom.value = defaut;
+        const na = nom.value.trim() === defaut ? '' : nom.value.trim();
+        if (!merChange(sel.value, p.affiche === 'NON' ? 'NON' : 'OUI') && !merChange(na, p.nom_affiche)) continue;
+        const rep = await merPoleEcrire(nomP, { affiche: sel.value, nom_affiche: na });
+        li.querySelector('.demarrage-ok').textContent = rep.ok ? '✓' : '!';
+        if (!rep.ok) return rep;
+      }
       return { ok: true };
     };
-    // Voir un email comme la personne le reçoit
-    if (vis.length) {
-      const dv = document.createElement('details'); dv.className = 'reglage-detail'; const sv = document.createElement('summary'); sv.textContent = 'Voir les emails comme la personne les reçoit'; dv.appendChild(sv);
-      const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Pôle'); vis.forEach((p) => { const o = document.createElement('option'); o.value = p.nom; o.textContent = nomPole(p.nom); sel.appendChild(o); });
-      const bx = el('div', 'champ-reglage'); bx.appendChild(el('label', '', 'Les emails du pôle')); bx.appendChild(sel); dv.appendChild(bx);
-      const ze = el('div', ''); dv.appendChild(ze);
-      const montrer = () => { ze.textContent = ''; ze.appendChild(blocEmailsRecus(vis.find((p) => p.nom === sel.value))); };
-      sel.addEventListener('change', montrer); dv.addEventListener('toggle', () => { if (dv.open && !ze.firstChild) montrer(); });
-      zoneE.appendChild(dv);
-    }
-    // Changer un texte commun, sur place
-    const dt = document.createElement('details'); dt.className = 'reglage-detail'; const st2 = document.createElement('summary'); st2.textContent = 'Changer un texte commun à tous les pôles'; dt.appendChild(st2);
-    (r.textes || []).filter((t) => !/^benevole_/.test(t.cle)).forEach((t) => dt.appendChild(detailTexte({
+  }
+  if (id === 'gestion') return merGestion(z, vis);
+  if (id === '6') {
+    const L = r.liens || {};
+    z.appendChild(el('p', '', 'Quatre liens, tous facultatifs. Chacun est ajouté tout seul dans certains emails (écrit sous chaque champ). Un lien vide : la ligne disparaît de l’email.'));
+    const c = [
+      ['lien_faq', 'Lien de la FAQ (questions fréquentes, conditions)', 'Ajouté dans « Candidature reçue » (ligne « Conditions et réponses aux questions fréquentes ») et dans « Candidature acceptée » (ligne « Les conditions »).'],
+      ['lien_infos_pratiques', 'Lien des infos pratiques (accès, horaires, ce qu’il faut apporter)', 'Ajouté dans « Participation confirmée ».'],
+      ['lien_whatsapp', 'Groupe WhatsApp des participants', 'Ajouté dans « Participation confirmée ». Un pôle qui a son propre groupe donne le sien à la place.'],
+      ['lien_whatsapp_benevoles', 'Groupe WhatsApp des bénévoles', 'Ajouté dans les emails des bénévoles : « Bénévole accepté·e » et le planning.']
+    ].map((x) => { const ch = champReglage(x[1], L[x[0]], { nom: 'as-' + x[0], placeholder: 'https://' }); ch.boite.appendChild(el('p', 'aide-statut', x[2])); z.appendChild(ch.boite); return [x[0], ch.saisie]; });
+    return async () => {
+      const v = {}, Lr = reglagesDonnees.liens || {}; c.forEach((x) => { v[x[0]] = x[1].value.trim(); });
+      if (!Object.keys(v).some((k) => merChange(v[k], Lr[k]))) return { ok: true };
+      return merReglagesEcrire(v);
+    };
+  }
+  if (id === '7') {
+    titre('Ce que tu demandes et ce que tu offres', 'Une idée par ligne. Montré aux bénévoles sur leur formulaire.');
+    const t = document.createElement('textarea'); t.rows = 6; t.value = r.infos_benevoles || ''; t.placeholder = 'Ton engagement : 4 heures par jour…\nCe qui est offert : l’entrée, le camping, un repas par jour…'; t.setAttribute('aria-label', 'Infos pour les bénévoles'); t.id = 'as-infos-benevoles';
+    z.appendChild(t);
+    z.appendChild(merEditeurListe('postes_benevoles'));
+    return async () => merChange(t.value, reglagesDonnees.infos_benevoles) ? merReglagesEcrire({ infos_benevoles: t.value }) : { ok: true };
+  }
+  if (id === '5') {
+    titre('Ce qui manque pour que les emails partent', 'Le Portail prépare chaque email de chaque pôle avec un prénom d’exemple. Rien n’est envoyé.');
+    const em = merSectionEmails(z, '');
+    titre('Les textes des emails', 'Les mêmes textes servent à tous les pôles. Le nom du pôle, le montant, les dates et la personne qui suit le pôle se remplissent tout seuls. Un pôle peut avoir son propre texte : dans sa carte, « Voir les emails ».');
+    (r.textes || []).filter((t) => !/^benevole_/.test(t.cle)).forEach((t) => z.appendChild(detailTexte({
       cle: t.cle, portee: 'commun', libelle: t.libelle, objet: t.objet, corps: t.corps, defaut: t.defaut, libelleRemettre: "Remettre le texte d'origine", messageRemis: "Texte d'origine remis",
       enregistrer: async (o, c) => gardeReglages(await appelReglages({ op: 'texte_ecrire', cle: t.cle, objet: o, corps: c })),
       remettre: async () => gardeReglages(await appelReglages({ op: 'texte_ecrire', cle: t.cle, remettre: true })) })));
-    zoneE.appendChild(dt);
-  } else if (e.id === '6') {
-    const L = r.liens || {};
-    const c = [
-      ['lien_faq', 'Lien de la FAQ (questions fréquentes, conditions)', L.lien_faq, 'Ajouté dans « Candidature reçue » (ligne « Conditions et réponses aux questions fréquentes ») et dans « Candidature acceptée » (ligne « Les conditions »).'],
-      ['lien_infos_pratiques', 'Lien des infos pratiques (accès, horaires, ce qu’il faut apporter)', L.lien_infos_pratiques, 'Ajouté dans « Participation confirmée ».'],
-      ['lien_whatsapp', 'Groupe WhatsApp des participants', L.lien_whatsapp, 'Ajouté dans « Participation confirmée ». Un pôle qui a son propre groupe (Réglages, le pôle, Infos) donne le sien à la place.'],
-      ['lien_whatsapp_benevoles', 'Groupe WhatsApp des bénévoles', L.lien_whatsapp_benevoles, 'Ajouté dans les emails des bénévoles : « Bénévole accepté·e » et le planning.']
-    ].map((x) => { const ch = champReglage(x[1], x[2], { nom: 'as-' + x[0], placeholder: 'https://' }); ch.boite.appendChild(el('p', 'aide-statut', x[3])); zoneE.appendChild(ch.boite); return [x[0], ch.saisie]; });
-    enregistrerEtape = async () => { const v = {}; c.forEach((x) => { v[x[0]] = x[1].value.trim(); }); return gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: v })); };
-  } else if (e.id === '7') {
-    const t = document.createElement('textarea'); t.rows = 6; t.value = r.infos_benevoles || ''; t.placeholder = 'Ton engagement : 4 heures par jour…\nCe qui est offert : l’entrée, le camping, un repas par jour…'; t.setAttribute('aria-label', 'Infos pour les bénévoles');
-    zoneE.appendChild(el('label', '', 'Infos pour les bénévoles (une idée par ligne)')); zoneE.appendChild(t);
-    zoneE.appendChild(el('p', 'aide-statut', 'Les postes bénévoles (bar, accueil…) : plus tard, Réglages, Général, Listes du formulaire.'));
-    enregistrerEtape = async () => gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: { infos_benevoles: t.value } }));
-  } else if (e.id === '8') {
+    return () => em.sauver(false);
+  }
+  if (id === '8') {
+    z.appendChild(el('p', '', 'Tout est facultatif. Vide : tu ouvres et fermes les formulaires à la main, depuis l’accueil du Portail.'));
     const D = r.dates || {};
-    const c = [['candidatures_debut', 'Candidatures : premier jour'], ['candidatures_fin', 'Candidatures : dernier jour'], ['formulaire_final_debut', 'Dossier final : premier jour'], ['formulaire_final_fin', 'Dossier final : dernier jour'], ['benevoles_debut', 'Bénévoles : premier jour'], ['benevoles_fin', 'Bénévoles : dernier jour']].map((x) => [x[0], champ(x[1], D[x[0]], { type: 'date', nom: 'as-' + x[0] })]);
-    zoneE.appendChild(el('p', 'aide-statut', 'Tout est facultatif. Vide : tu ouvres et fermes à la main (Réglages, Général).'));
-    enregistrerEtape = async () => { const v = {}; c.forEach((x) => { v[x[0]] = x[1].value; }); return gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: v })); };
-  } else if (e.id === '9') {
+    const c = [['candidatures_debut', 'Candidatures : premier jour'], ['candidatures_fin', 'Candidatures : dernier jour'], ['formulaire_final_debut', 'Dossier final : premier jour'], ['formulaire_final_fin', 'Dossier final : dernier jour'], ['benevoles_debut', 'Bénévoles : premier jour'], ['benevoles_fin', 'Bénévoles : dernier jour']].map((x) => [x[0], merChamp(z, x[1], D[x[0]], { type: 'date', nom: 'as-' + x[0] })]);
+    return async () => {
+      const v = {}, Dr = reglagesDonnees.dates || {}; c.forEach((x) => { v[x[0]] = x[1].value; });
+      return Object.keys(v).some((k) => merChange(v[k], Dr[k])) ? merReglagesEcrire(v) : { ok: true };
+    };
+  }
+  if (id === '9') {
+    z.appendChild(el('p', '', 'Chaque personne de « Qui s’occupe de quoi » reçoit un accès au Portail, avec ses pôles. Si tu fais tout toi-même, rien à faire ici.'));
     const gens = [];
-    vis.forEach((p) => gensDuPole(p).forEach((x) => { if (!x.nom || !x.email) return; let g = gens.find((y) => y.email.toLowerCase() === x.email.toLowerCase()); if (!g) { g = { nom: x.nom, email: x.email, poles: [] }; gens.push(g); } if (g.poles.indexOf(p.nom) < 0) g.poles.push(p.nom); }));   // m2.10 : plusieurs personnes par pôle
-    if (!gens.length) zoneE.appendChild(el('p', 'aide-statut', 'Personne n’est encore nommé à l’étape « Qui s’occupe de quoi ».'));
-    else blocAdmin(zoneE, async () => {
+    vis.forEach((p) => gensDuPole(p).forEach((x) => { if (!x.nom || !x.email) return; let g = gens.find((y) => y.email.toLowerCase() === x.email.toLowerCase()); if (!g) { g = { nom: x.nom, email: x.email, poles: [] }; gens.push(g); } if (g.poles.indexOf(p.nom) < 0) g.poles.push(p.nom); }));
+    if (!gens.length) z.appendChild(el('p', 'aide-statut', 'Personne n’est encore nommé dans « Qui s’occupe de quoi ».'));
+    else blocAdmin(z, async () => {
       const lu = await appelAdmin({ op: 'comptes_lire' }); const comptes = (lu && lu.ok && lu.comptes) || [];
       gens.forEach((g) => {
         const l = el('div', 'gestion-pole');
@@ -4017,21 +4081,25 @@ function dessinerAssistant() {
           });
           l.appendChild(b); l.appendChild(s2);
         }
-        zoneE.appendChild(l);
+        z.appendChild(l);
       });
     });
-  } else if (e.id === '10') {
-    blocAdmin(zoneE, () => {
+    return async () => ({ ok: true });
+  }
+  if (id === '10') {
+    z.appendChild(el('p', '', 'En mode TEST, tous les emails partent à l’adresse de test. Envoie-toi un email d’essai, regarde-le, puis passe en mode REEL quand tout est prêt.'));
+    const zt = el('div', 'mer-sans-auto'); z.appendChild(zt);
+    blocAdmin(zt, () => {
       const mode = (adminDonnees && adminDonnees.mode_envoi) || f.mode || 'TEST';
-      zoneE.appendChild(el('p', 'message ' + (mode === 'REEL' ? 'ok' : 'ko'), mode === 'REEL' ? 'Mode REEL : les emails partent aux vraies personnes.' : 'Mode TEST : tous les emails partent à l’adresse de test.'));
-      const at = champReglage('Adresse de test (tu reçois tous les emails pendant les essais)', (adminDonnees && adminDonnees.email_test) || '', { nom: 'as-email-test', type: 'email' }); zoneE.appendChild(at.boite);
+      zt.appendChild(el('p', 'message ' + (mode === 'REEL' ? 'ok' : 'ko'), mode === 'REEL' ? 'Mode REEL : les emails partent aux vraies personnes.' : 'Mode TEST : tous les emails partent à l’adresse de test.'));
+      const at = champReglage('Adresse de test (tu reçois tous les emails pendant les essais)', (adminDonnees && adminDonnees.email_test) || '', { nom: 'as-email-test', type: 'email' }); zt.appendChild(at.boite);
       const enr = el('button', 'btn btn-doux-clair', 'Enregistrer l’adresse de test'); enr.type = 'button'; const s1 = el('span', 'meta'); s1.setAttribute('role', 'status');
       enr.addEventListener('click', async () => { const rep = await appelAdmin({ op: 'admin_ecrire', cle: 'email_test', valeur: at.saisie.value.trim() }); s1.textContent = rep && rep.ok ? '✓ Enregistrée' : ((rep && rep.error) || 'Impossible.'); if (rep && rep.ok) adminDonnees = rep.valeurs; });
-      zoneE.appendChild(enr); zoneE.appendChild(s1);
+      zt.appendChild(enr); zt.appendChild(s1);
       if (vis.length) {
         const t = el('button', 'btn', 'M’envoyer un email d’essai'); t.type = 'button'; t.id = 'assistant-essai'; const s2 = el('p', 'meta'); s2.setAttribute('role', 'status');
         t.addEventListener('click', async () => { const rep = await appelReglages({ op: 'email_test_moi', pole: vis[0].nom, cle: 'recue', vers: at.saisie.value.trim() }); s2.textContent = rep && rep.ok ? '✓ Email d’essai envoyé à ' + rep.vers + '.' : ((rep && rep.error) || 'Envoi impossible.'); });
-        zoneE.appendChild(t); zoneE.appendChild(s2);
+        zt.appendChild(t); zt.appendChild(s2);
       }
       if (mode !== 'REEL') {
         const reel = el('button', 'btn btn-danger', 'Passer en mode REEL'); reel.type = 'button'; reel.id = 'assistant-reel'; let arme = false;
@@ -4041,33 +4109,183 @@ function dessinerAssistant() {
           const rep = await appelAdmin({ op: 'admin_ecrire', cle: 'mode_envoi', valeur: 'REEL' });
           if (rep && rep.ok) { adminDonnees = rep.valeurs; if (config) config.mode = 'REEL'; reel.remove(); s3.textContent = '✓ Mode REEL. Le festival est prêt.'; } else s3.textContent = (rep && rep.error) || 'Impossible.';
         });
-        zoneE.appendChild(reel); zoneE.appendChild(s3);
+        zt.appendChild(reel); zt.appendChild(s3);
       }
     });
+    return async () => ({ ok: true });
   }
-  // Navigation : Précédent, Plus tard, Enregistrer et continuer (la dernière étape : Terminer).
-  const nav = el('div', 'rang demarrage-nav');
-  const prec = el('button', 'btn btn-doux-clair', 'Précédent'); prec.type = 'button'; prec.disabled = demarrageCourante === 0;
-  prec.addEventListener('click', () => { demarrageCourante -= 1; dessinerAssistant(); });
-  const derniere = demarrageCourante === DEMARRAGE_ETAPES.length - 1;
-  const plusTard = el('button', 'btn btn-doux-clair', 'Plus tard'); plusTard.type = 'button'; plusTard.hidden = derniere;
-  plusTard.addEventListener('click', () => { demarrageCourante += 1; dessinerAssistant(); });
-  const ok = el('button', 'btn', derniere ? 'Terminer' : 'Enregistrer et continuer'); ok.type = 'button'; ok.id = 'demarrage-fait';
-  ok.addEventListener('click', async () => {
-    const rep = await enregistrer(st, ok, enregistrerEtape, 'Enregistré');
-    if (!rep || rep.ok === false) return;
-    const faits = demarrageFaits(reglagesDonnees);
-    if (faits.indexOf(e.id) < 0) {
-      faits.push(e.id);
-      const r2 = gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: { demarrage_fait: faits.join(',') } }));
-      if (r2 && r2.ok) reglagesDonnees.festival = Object.assign({}, reglagesDonnees.festival, { demarrage_fait: faits.join(',') });
-    }
-    if (derniere) { if (assistant) assistant.fermer(); return; }
-    demarrageCourante += 1; dessinerAssistant();
+  if (id.indexOf('p:') === 0) return merCartePole(z, id.slice(2), majStatut);
+  return async () => ({ ok: true });
+}
+
+// « Qui s'occupe de quoi » : les personnes, puis un tableau (une ligne par pôle, une colonne par personne, une case à chaque croisement).
+function merGestion(z, vis) {
+  const gens = [], choix = {};
+  const cleG = (x) => (x.email || '').toLowerCase() || ('nom:' + x.nom);
+  vis.forEach((p) => {
+    choix[p.nom] = [];
+    gensDuPole(p).forEach((x) => { let k = gens.findIndex((g) => cleG(g) === cleG(x)); if (k < 0) { gens.push({ nom: x.nom, email: x.email }); k = gens.length - 1; } if (choix[p.nom].indexOf(k) < 0) choix[p.nom].push(k); });
   });
-  nav.appendChild(prec); nav.appendChild(plusTard); nav.appendChild(ok); carte.appendChild(nav); carte.appendChild(st);
-  z.appendChild(carte);
-  if (assistant && assistant.corps) assistant.corps.scrollTop = 0;
+  if (!gens.length) {
+    // Le compte partagé (« Orga ») n'est pas une personne : on ne le propose pas.
+    const moi = compte && compte.nom && ['Orga', 'Équipe'].indexOf(compte.nom) < 0;
+    gens.push({ nom: moi ? compte.nom : '', email: moi ? (compte.email || '') : '' });
+  }
+  vis.forEach((p) => { if (!choix[p.nom].length) choix[p.nom] = [0]; });
+  z.appendChild(el('p', '', 'Ces personnes reçoivent les réponses des gens et leur nom est dans les emails. Une personne peut suivre tous les pôles, et un pôle peut être suivi par plusieurs personnes.'));
+  const zg = el('div', 'gestion-gens'); const zp = el('div', 'gestion-grille-boite');
+  z.appendChild(el('h4', 'mer-partie', 'Les personnes')); z.appendChild(zg);
+  const ajout = el('button', 'btn btn-doux-clair', '+ Ajouter une personne'); ajout.type = 'button'; ajout.id = 'gestion-ajouter'; z.appendChild(ajout);
+  z.appendChild(el('h4', 'mer-partie', 'Qui suit chaque pôle'));
+  z.appendChild(el('p', 'aide-statut', 'Coche une ou plusieurs personnes par pôle. La case sous un prénom coche cette personne pour tous les pôles. Les réponses des gens arrivent chez la première personne cochée ; toutes reçoivent les récapitulatifs.'));
+  const tous = el('button', 'btn btn-doux-clair', 'Cocher la première personne pour tous les pôles'); tous.type = 'button'; tous.id = 'gestion-tous'; z.appendChild(tous);
+  z.appendChild(zp);
+  const dessinerGens = () => {
+    zg.textContent = '';
+    gens.forEach((g, k) => {
+      const l = el('div', 'gestion-personne');
+      const n = document.createElement('input'); n.type = 'text'; n.value = g.nom; n.placeholder = 'Prénom et nom'; n.setAttribute('aria-label', 'Nom de la personne ' + (k + 1)); n.dataset.gestionNom = String(k);
+      const m = document.createElement('input'); m.type = 'email'; m.value = g.email; m.placeholder = 'email'; m.setAttribute('aria-label', 'Email de la personne ' + (k + 1)); m.dataset.gestionEmail = String(k);
+      n.addEventListener('input', () => { g.nom = n.value; dessinerGrille(); }); m.addEventListener('input', () => { g.email = m.value; });
+      l.appendChild(n); l.appendChild(m);
+      if (gens.length > 1) {
+        const x = el('button', 'btn btn-doux-clair', 'Retirer'); x.type = 'button';
+        x.addEventListener('click', () => {
+          gens.splice(k, 1);
+          Object.keys(choix).forEach((c) => { choix[c] = choix[c].filter((i) => i !== k).map((i) => (i > k ? i - 1 : i)); if (!choix[c].length) choix[c] = [0]; });
+          dessinerGens(); dessinerGrille(); z.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        l.appendChild(x);
+      }
+      zg.appendChild(l);
+    });
+  };
+  const dessinerGrille = () => {
+    zp.textContent = '';
+    const t = document.createElement('table'); t.className = 'gestion-grille';
+    const th = document.createElement('thead'); const tr0 = document.createElement('tr');
+    const c0 = document.createElement('th'); c0.scope = 'col'; c0.textContent = 'Pôle'; tr0.appendChild(c0);
+    gens.forEach((g, k) => {
+      const c = document.createElement('th'); c.scope = 'col';
+      const nom = g.nom || ('Personne ' + (k + 1));
+      c.appendChild(el('span', 'gestion-col-nom', nom));
+      const tout = document.createElement('input'); tout.type = 'checkbox'; tout.dataset.colonne = String(k); tout.setAttribute('aria-label', nom + ' sur tous les pôles');
+      tout.checked = vis.length > 0 && vis.every((p) => choix[p.nom].indexOf(k) >= 0);
+      tout.addEventListener('change', () => { vis.forEach((p) => { choix[p.nom] = choix[p.nom].filter((i) => i !== k); if (tout.checked) choix[p.nom].push(k); else if (!choix[p.nom].length) choix[p.nom] = []; choix[p.nom].sort((a, b) => a - b); }); dessinerGrille(); });
+      c.appendChild(tout); tr0.appendChild(c);
+    });
+    th.appendChild(tr0); t.appendChild(th);
+    const tb = document.createElement('tbody');
+    vis.forEach((p) => {
+      const tr = document.createElement('tr');
+      const ph = document.createElement('th'); ph.scope = 'row'; ph.textContent = nomPole(p.nom); tr.appendChild(ph);
+      gens.forEach((g, k) => {
+        const td = document.createElement('td');
+        const c = document.createElement('input'); c.type = 'checkbox'; c.dataset.gestionPole = p.nom; c.dataset.personne = String(k);
+        c.setAttribute('aria-label', (g.nom || ('Personne ' + (k + 1))) + ' suit ' + nomPole(p.nom)); c.checked = choix[p.nom].indexOf(k) >= 0;
+        c.addEventListener('change', () => { choix[p.nom] = choix[p.nom].filter((i) => i !== k); if (c.checked) choix[p.nom].push(k); choix[p.nom].sort((a, b) => a - b); const col = zp.querySelector('[data-colonne="' + k + '"]'); if (col) col.checked = vis.every((q) => choix[q.nom].indexOf(k) >= 0); });
+        td.appendChild(c); tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); zp.appendChild(t);
+  };
+  ajout.addEventListener('click', () => { gens.push({ nom: '', email: '' }); dessinerGens(); dessinerGrille(); const ns = zg.querySelectorAll('input[type="text"]'); if (ns.length) ns[ns.length - 1].focus(); });
+  tous.addEventListener('click', () => { vis.forEach((p) => { if (choix[p.nom].indexOf(0) < 0) choix[p.nom].unshift(0); }); dessinerGrille(); z.dispatchEvent(new Event('change', { bubbles: true })); });
+  dessinerGens(); dessinerGrille();
+  return async () => {
+    const pretes = gens.filter((g) => g.nom.trim() && /^\S+@\S+\.\S+$/.test(g.email.trim()));
+    if (pretes.length !== gens.length) return { ok: true, avertir: 'un nom et un email valide pour chaque personne (rien n’est enregistré avant)' };
+    const sans = vis.filter((p) => !choix[p.nom].length);
+    for (const p of vis) {
+      if (!choix[p.nom].length) continue;
+      const qui = choix[p.nom].map((i) => gens[i]);
+      const champs = { referent: qui.map((g) => g.nom.trim()).join(' et '), email_referent: qui.map((g) => g.email.trim()).join(', ') };
+      const q = merPole(p.nom);
+      if (!merChange(champs.referent, q.referent) && !merChange(champs.email_referent, q.email_referent)) continue;
+      const rep = await merPoleEcrire(p.nom, champs);
+      if (!rep.ok) return rep;
+    }
+    return { ok: true, avertir: sans.length ? 'au moins une personne pour ' + sans.map((p) => nomPole(p.nom)).join(', ') : '' };
+  };
+}
+
+// La carte d'un pôle : tout ce qui le concerne au même endroit.
+function merCartePole(z, nom, majStatut) {
+  const p0 = merPole(nom);
+  const partie = (t, aide) => { const s = el('section', 'mer-section'); s.appendChild(el('h4', 'mer-partie', t)); if (aide) s.appendChild(el('p', 'aide-statut', aide)); z.appendChild(s); return s; };
+  // 1. Tarif
+  const sT = partie('Tarif', 'Gratuit ou payant pour les participants.');
+  const opts = [['NON', 'Gratuit pour les participants'], ['OUI', 'Payant pour les participants']];
+  if (p0.payant !== 'OUI' && p0.payant !== 'NON') opts.unshift(['', 'À choisir']);   // rien n'est choisi à la place de l'organisatrice
+  const sel = merChoix('Pour les participants', opts, p0.payant === 'OUI' || p0.payant === 'NON' ? p0.payant : '', 'as-tarif-' + slug(nom)); sel.saisie.dataset.tarifPole = nom; sT.appendChild(sel.boite);
+  const mt = champReglage('Montant (€)', p0.montant || '', { nom: 'as-montant-' + slug(nom), placeholder: 'ex. 210' }); sT.appendChild(mt.boite);
+  const mode = merChoix('Comment les participants paient', [['lien', 'Avec un lien de paiement (HelloAsso ou autre)'], ['virement', 'Par virement bancaire, sans lien']], p0.paiement_mode === 'virement' ? 'virement' : 'lien', 'as-mode-' + slug(nom));
+  mode.saisie.dataset.modePole = nom; sT.appendChild(mode.boite);
+  const ln = champReglage('Lien de paiement (HelloAsso ou autre)', p0.lien || '', { nom: 'as-lien-' + slug(nom), placeholder: 'https://' }); sT.appendChild(ln.boite);
+  const vr = champReglage('Infos pour le virement (IBAN, nom du compte, référence à indiquer)', p0.virement || '', { nom: 'as-virement-' + slug(nom), long: true, lignes: 3 });
+  vr.boite.appendChild(el('p', 'aide-statut', 'Écrites telles quelles dans l’email « Candidature acceptée », à la place du bouton de paiement.')); sT.appendChild(vr.boite);
+  const majTarif = () => { const pay = sel.saisie.value === 'OUI'; mt.boite.hidden = mode.boite.hidden = !pay; ln.boite.hidden = !pay || mode.saisie.value !== 'lien'; vr.boite.hidden = !pay || mode.saisie.value !== 'virement'; };
+  sel.saisie.addEventListener('change', majTarif); mode.saisie.addEventListener('change', majTarif); majTarif();
+  // 2. Qui le suit
+  const sQ = partie('Qui le suit');
+  const qui = el('p', '', ''); sQ.appendChild(qui);
+  const majQui = () => { const g = gensDuPole(merPole(nom)); qui.textContent = g.length ? g.map((x) => x.nom + (x.email ? ' (' + x.email + ')' : '')).join(', ') : 'Personne pour l’instant.'; };
+  majQui();
+  const bQ = el('button', 'btn btn-doux-clair', 'Changer qui suit ce pôle'); bQ.type = 'button';
+  bQ.addEventListener('click', () => { merCourante = 'gestion'; dessinerAssistant(); });
+  sQ.appendChild(bQ);
+  // 3. Conditions
+  const sC = partie('Conditions', 'La personne les lit et les accepte avant de candidater. Sans conditions, le pôle ne peut pas ouvrir.');
+  const t = document.createElement('textarea'); t.rows = 8; t.value = p0.conditions || ''; t.dataset.conditionsPole = nom; t.setAttribute('aria-label', 'Conditions du pôle ' + nomPole(nom));
+  if (!String(p0.conditions || '').trim()) {
+    const ex0 = el('div', 'assistant-exemple');
+    ex0.appendChild(el('p', '', 'Pas encore de conditions ? Pars d’un exemple et adapte-le. Retire ensuite « EXEMPLE à remplacer » de la première ligne.'));
+    const ex = el('button', 'btn', 'Mettre l’exemple à adapter'); ex.type = 'button'; ex.id = 'conditions-exemple';
+    ex.addEventListener('click', () => { t.value = EXEMPLE_CONDITIONS(nomPole(nom)); ex0.remove(); t.focus(); t.dispatchEvent(new Event('change', { bubbles: true })); });
+    ex0.appendChild(ex); sC.appendChild(ex0);
+  }
+  sC.appendChild(t);
+  // 4. Questions, et les choix qu'elles proposent
+  const sF = partie('Questions du formulaire', 'Les questions de ce pôle sont déjà prêtes. Change-les si tu veux, presse « Enregistrer », puis regarde le formulaire comme la personne le voit (« Continuer » passe d’une page à l’autre sans rien remplir).');
+  sF.appendChild(boutonVoirFormulaire(p0, '1'));
+  const listes = merListesDuPole(nom);
+  if (listes.length) { const sL = el('div', 'mer-listes'); sL.appendChild(el('p', 'aide-statut', 'Les choix proposés dans certaines questions :')); listes.forEach((c) => sL.appendChild(merEditeurListe(c))); sF.appendChild(sL); }
+  const zq = el('div', 'assistant-questions'); sF.appendChild(zq); construireQuestions(zq, p0);
+  // 5. Emails
+  const sE = partie('Emails', 'Les textes sont communs à tous les pôles ; le nom du pôle, le montant et la personne qui le suit se remplissent tout seuls.');
+  const em = merSectionEmails(sE, nom);
+  const voir = document.createElement('details'); voir.className = 'reglage-detail';
+  const sv = document.createElement('summary'); sv.textContent = 'Voir les emails comme la personne les reçoit'; voir.appendChild(sv);
+  voir.addEventListener('toggle', () => { if (voir.open && voir.children.length === 1) voir.appendChild(blocEmailsRecus(merPole(nom))); });
+  sE.appendChild(voir);
+  return async () => {
+    const p = merPole(nom), manque = [];
+    // tarif
+    const champs = { payant: sel.saisie.value };
+    if (sel.saisie.value === 'OUI') {
+      champs.montant = mt.saisie.value.trim(); champs.paiement_mode = mode.saisie.value;
+      if (mode.saisie.value === 'virement') champs.virement = vr.saisie.value.trim(); else champs.lien = ln.saisie.value.trim();
+      if (!champs.montant) manque.push('le montant');
+      if (mode.saisie.value === 'virement' && !champs.virement) manque.push('les infos pour le virement');
+      if (mode.saisie.value === 'lien' && !champs.lien) manque.push('le lien de paiement');
+    }
+    if (!sel.saisie.value) { delete champs.payant; manque.push('gratuit ou payant'); }
+    const tarifChange = Object.keys(champs).some((k) => merChange(champs[k], p[k]));
+    if (tarifChange) { const r1 = await merPoleEcrire(nom, champs); if (!r1.ok) return r1; }
+    // conditions
+    const condChange = merChange(t.value, p.conditions);
+    if (condChange) { const r2 = await merPoleEcrire(nom, { conditions: t.value }); if (!r2.ok) return r2; }
+    if (!String(t.value).trim()) manque.push('les conditions');
+    else if (/EXEMPLE à remplacer/.test(t.value)) manque.push('adapter l’exemple des conditions (retirer « EXEMPLE à remplacer »)');
+    if (!merPersonnesOk(merPole(nom))) manque.push('qui suit ce pôle');
+    // emails : revérifiés quand le tarif ou les conditions ont changé
+    const r3 = await em.sauver(tarifChange || condChange);
+    if (r3 && r3.ok === false) return r3;
+    if (r3 && r3.avertir) manque.push(r3.avertir);
+    majQui();
+    return { ok: true, avertir: manque.join(', ') };
+  };
 }
 
 let reglagesDejaOuverts = false;
@@ -4282,7 +4500,17 @@ async function construireQuestions(z, p) {
       req.checked = q.r !== undefined ? !!q.r : !!(q.m && q.m.r); req.disabled = (q.t || (q.m && q.m.t)) === 'info';
       req.addEventListener('change', () => { q.r = req.checked ? 1 : 0; touche(); });
       reqLab.appendChild(req); reqLab.appendChild(document.createTextNode(' Obligatoire')); ligne.appendChild(reqLab);
-      if (q.m && q.m.liste) ligne.appendChild(el('span', 'q-note', 'Choix : Réglages, Général, Listes du formulaire'));
+      // m2.11 : les choix d'une liste commune se modifient sur place (dans la carte du pôle, la liste est déjà ouverte plus haut)
+      if (q.m && q.m.liste) {
+        const bl = el('button', 'btn btn-doux-clair btn-petit', 'Modifier les choix'); bl.type = 'button'; bl.dataset.modifierListe = q.m.liste;
+        bl.addEventListener('click', () => {
+          const deja = document.querySelector('.mer-listes [data-liste="' + q.m.liste + '"]');
+          if (deja) { deja.scrollIntoView({ block: 'center' }); const c = deja.querySelector('textarea, select'); if (c) c.focus(); return; }
+          const ouvert = carte.querySelector('.mer-liste'); if (ouvert) { ouvert.remove(); return; }
+          carte.insertBefore(merEditeurListe(q.m.liste), ligne.nextSibling);
+        });
+        ligne.appendChild(bl);
+      }
       if (q.m && q.m.logique) ligne.appendChild(el('span', 'q-note', 'Règle spéciale gardée'));
       carte.appendChild(ligne);
       // choix (question ajoutée « un seul choix » ou « plusieurs choix »)

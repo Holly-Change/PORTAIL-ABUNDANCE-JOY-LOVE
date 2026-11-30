@@ -98,7 +98,8 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_power",
-   "l": "Puissance approximative totale",
+   "l": "Puissance totale : combien de W ou de kW ?",
+   "n": "Additionne tes appareils, par exemple : bouilloire 2000 W, enceinte 300 W. En W ou en kW, pas en kWh.",
    "t": "n",
    "r": 1,
    "si": [
@@ -108,10 +109,9 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_unit",
-   "l": "Unité de cette puissance",
+   "l": "Unité de la puissance (W ou kW)",
    "t": "chips",
    "r": 1,
-   "n": "Une puissance s’exprime en W ou en kW, pas en kWh.",
    "o": [
     "W",
     "kW"
@@ -434,7 +434,8 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_power",
-   "l": "Puissance approximative totale",
+   "l": "Puissance totale : combien de W ou de kW ?",
+   "n": "Additionne tes appareils, par exemple : bouilloire 2000 W, enceinte 300 W. En W ou en kW, pas en kWh.",
    "t": "n",
    "r": 1,
    "si": [
@@ -444,10 +445,9 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_unit",
-   "l": "Unité de cette puissance",
+   "l": "Unité de la puissance (W ou kW)",
    "t": "chips",
    "r": 1,
-   "n": "Une puissance s’exprime en W ou en kW, pas en kWh.",
    "o": [
     "W",
     "kW"
@@ -629,7 +629,8 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_power",
-   "l": "Puissance approximative totale",
+   "l": "Puissance totale : combien de W ou de kW ?",
+   "n": "Additionne tes appareils, par exemple : bouilloire 2000 W, enceinte 300 W. En W ou en kW, pas en kWh.",
    "t": "n",
    "r": 1,
    "si": [
@@ -639,10 +640,9 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_unit",
-   "l": "Unité de cette puissance",
+   "l": "Unité de la puissance (W ou kW)",
    "t": "chips",
    "r": 1,
-   "n": "Une puissance s’exprime en W ou en kW, pas en kWh.",
    "o": [
     "W",
     "kW"
@@ -867,7 +867,8 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_power",
-   "l": "Puissance approximative totale",
+   "l": "Puissance totale : combien de W ou de kW ?",
+   "n": "Additionne tes appareils, par exemple : bouilloire 2000 W, enceinte 300 W. En W ou en kW, pas en kWh.",
    "t": "n",
    "r": 1,
    "si": [
@@ -877,10 +878,9 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_unit",
-   "l": "Unité de cette puissance",
+   "l": "Unité de la puissance (W ou kW)",
    "t": "chips",
    "r": 1,
-   "n": "Une puissance s’exprime en W ou en kW, pas en kWh.",
    "o": [
     "W",
     "kW"
@@ -1250,7 +1250,8 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_power",
-   "l": "Puissance approximative totale",
+   "l": "Puissance totale : combien de W ou de kW ?",
+   "n": "Additionne tes appareils, par exemple : bouilloire 2000 W, enceinte 300 W. En W ou en kW, pas en kWh.",
    "t": "n",
    "r": 1,
    "si": [
@@ -1260,10 +1261,9 @@ window.QUESTIONS_MODELE = {
   },
   {
    "k": "elec_unit",
-   "l": "Unité de cette puissance",
+   "l": "Unité de la puissance (W ou kW)",
    "t": "chips",
    "r": 1,
-   "n": "Une puissance s’exprime en W ou en kW, pas en kWh.",
    "o": [
     "W",
     "kW"
