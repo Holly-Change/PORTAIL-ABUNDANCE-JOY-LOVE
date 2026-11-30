@@ -117,7 +117,7 @@ function clesDeEdition_(props, prefixes) {
   });
 }
 
-const VERSION = 'm2.9';
+const VERSION = 'm2.10';
 
 const CATEGORIES = ['Artiste', 'Atelier', 'Bien-être', 'Artisan', "Services", 'Restauration', 'Autre'];
 

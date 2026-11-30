@@ -1275,9 +1275,9 @@ html[data-etape] .zone-depot, html[data-etape] .ajout-photo { border-color: var(
    ne jamais les renommer sans changer le script Apps Script aussi.
    ================================================================ */
 const CONFIG = {
-  version:   'm2.9',   // affiche en bas de page, doit correspondre au script
+  version:   'm2.10',   // affiche en bas de page, doit correspondre au script
   festival:  '',             // nom affiché : vient de l'habillage (réglages du client)
-  scriptUrl: 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec',
+  scriptUrl: 'https://script.google.com/macros/s/A-REMPLIR-ADRESSE-DU-SCRIPT/exec',
   categories: ['Artiste', 'Atelier', 'Bien-être', 'Artisan', "Services", 'Restauration', 'Autre'],
   typesArtiste: ['Concert', 'Danse', 'Spectacle', 'Cercle de chants', 'DJ'],   // remplacés par le réglage « types_artistes »
   couleursConfettis: ['#A44FC4', '#6E5BD0', '#2BB8C4', '#F0663C', '#E0A93B'],
@@ -3870,6 +3870,36 @@ function majBandeauApercu() {
     const n = document.createElement('p'); n.className = 'apercu-aide'; n.textContent = 'Touche les étapes du haut pour passer d’une page à l’autre.'; b.appendChild(n);
   }
 }
+// m2.10 : en aperçu, « Continuer » et « Retour » passent à la page voisine sans rien vérifier ni rien demander à remplir.
+// Écouté avant le bouton lui-même (phase de capture) : la vérification du vrai formulaire n'est jamais lancée.
+function apercuMessageFin() {
+  const b = $('bandeau-apercu'); if (!b) return;
+  let m = b.querySelector('.apercu-fin'); if (!m) { m = document.createElement('p'); m.className = 'apercu-fin'; m.setAttribute('role', 'status'); b.appendChild(m); }
+  m.textContent = 'Dernière page. En vrai, la personne envoie ici ' + (APERCU === 'dossier' ? 'son dossier final.' : 'sa candidature.');
+}
+if (APERCU) document.addEventListener('click', (ev) => {
+  const b = ev.target && ev.target.closest ? ev.target.closest('.btn-avant, .btn-retour') : null;
+  if (!b) return;
+  const avance = b.classList.contains('btn-avant');
+  if (APERCU === '1') {
+    const i = APERCU_CAND.findIndex((p) => p[0] === etapeCourante);
+    if (i < 0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const j = i + (avance ? 1 : -1);
+    if (j < 0) return;
+    if (j >= APERCU_CAND.length) { apercuMessageFin(); return; }
+    apercuAllerCand(APERCU_CAND[j][0]);
+  } else {
+    const i = ETAPES.indexOf(etapeCourante);
+    if (i < 0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const j = i + (avance ? 1 : -1);
+    if (j < 0) return;
+    if (j >= ETAPES.length) { apercuMessageFin(); return; }
+    allerOnglet(ETAPES[j]);
+    try { majFil(etapeCourante); } catch (x) { /* rien */ }
+  }
+}, true);
 async function demarrerApercu() {
   document.documentElement.classList.add('mode-apercu');
   brouillonEnvoyer = async function () { return null; };   // pas de brouillon en aperçu

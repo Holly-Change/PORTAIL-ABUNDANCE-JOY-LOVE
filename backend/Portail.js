@@ -27,7 +27,7 @@ const COL_ENVOYER = "Envoyer l'email";
 const SUIVI_HEADERS = ['id', 'Pôle', 'Projet', 'Formule', 'Prénom', 'Nom', 'Email', 'Sélection', 'Dossier final', 'Paiement', 'Confirmation', 'Dernier email', COL_ENVOYER, 'Alerte', 'Date du dernier email', 'Notes', 'Origine'];
 // Pôles qui paient (décision de l'équipe). « Autre » est laissé vide : à confirmer.
 const PAYANT_DEFAUT = { 'Artiste': 'NON', 'Atelier': 'NON', 'Bien-être': 'OUI', 'Artisan': 'OUI', "Services": 'OUI', 'Restauration': 'OUI' };
-const POLES_HEADERS = ['Pôle', 'Ouvert', 'Payant', 'Montant', 'Montant duo', 'Lien HelloAsso', 'Référent', 'Email référent', 'Conditions (texte complet)', 'Description courte', 'Message si fermé', 'À préparer', 'Montant (option 2)', 'Lien HelloAsso (option 2)', 'Ouverture', 'Fermeture', 'Afficher le contact', 'Lien WhatsApp', 'Affiché', 'Nom affiché', 'Invité', 'Jours pour changer l’invité'];
+const POLES_HEADERS = ['Pôle', 'Ouvert', 'Payant', 'Montant', 'Montant duo', 'Lien HelloAsso', 'Référent', 'Email référent', 'Conditions (texte complet)', 'Description courte', 'Message si fermé', 'À préparer', 'Montant (option 2)', 'Lien HelloAsso (option 2)', 'Ouverture', 'Fermeture', 'Afficher le contact', 'Lien WhatsApp', 'Affiché', 'Nom affiché', 'Invité', 'Jours pour changer l’invité', 'Mode de paiement', 'Infos virement'];
 // Modèle : pôles cachés au départ (on les montre dans Réglages, pôle, « Affiché »).
 let POLES_CACHES_AU_DEPART = ['Services'];
 // Une ligne par pôle, avec exactement autant de cases que de colonnes (Google Sheets refuse des lignes plus courtes que la plage).
@@ -164,7 +164,7 @@ const TEXTES_DEFAUT = [
   ['recue', '{edition} • Nous avons bien reçu ta candidature 💌',
     "Bonjour {prenom},\n\n**Nous avons bien reçu ta candidature !** 💌\nMerci pour ta proposition « {projet} » dans le pôle {pole}.\n\nL'équipe va l'étudier. Les réponses sont prévues à partir du **{date_reponses}**.\nCet accusé de réception ne confirme pas encore ta participation.\n\nConditions et réponses aux questions fréquentes : [Ouvrir la FAQ]({lien_faq})\n\nÀ bientôt, 💛\n\nL'équipe {edition}\nUne question ? Contacte {contact_referent}."],
   ['acceptee', '{edition} • Ta candidature est retenue ! 🎉',
-    "Bonjour {prenom},\n\n§candidate **Ta candidature est retenue !** 🎉\n§candidate Ta proposition « {projet} » est acceptée dans le pôle {pole}.\n§invitee **Ta place est confirmée !** 🎉\n§invitee Nous sommes heureux de t'accueillir dans le pôle {pole}.\n§facultatif **Intervention(s) retenue(s) :** {interventions_retenues}\n\n**En {nb_etapes} étapes :**\n§payant 1. Prépare tes documents (la liste est juste en dessous).\n§payant 2. Règle ta participation.\n§payant 3. Ouvre ton dossier et remplis-le avant le {date_limite}.\n§gratuit 1. Prépare tes documents (la liste est juste en dessous).\n§gratuit 2. Ouvre ton dossier et remplis-le avant le {date_limite}.\n\n**📋 À PRÉPARER AVANT D'OUVRIR TON DOSSIER**\n{a_preparer}\n§contrat Ton contrat personnel est joint à cet email : lis-le, puis signe-le en le faisant précéder de la mention « Lu et approuvé ».\n§contrat §autres Dépose-le ensuite signé dans ton dossier.\n§contrat §artiste Tu peux aussi le renvoyer signé par email à {contact_referent}.\n\n§payant **💳 RÈGLE TA PARTICIPATION : {montant}**\n§payant [Payer mon forfait]({lien_hello_asso})\n§payant Garde ta confirmation de paiement (capture d'écran ou PDF) : elle te sera demandée dans ton dossier.\n\n**📝 OUVRE TON DOSSIER**\n[Ouvrir mon dossier]({lien_final})\n⏰ Date limite de réception de ton dossier complet : **{date_limite}**. Besoin de plus de temps ? Contacte {contact_referent}.\n\nLes conditions : [Relire les conditions]({lien_faq})\n§payant Ta participation sera confirmée après vérification de ton dossier, de ton contrat signé et de ton paiement.\n§gratuit Ta participation sera confirmée après vérification de ton dossier et de ton contrat signé.\n\nÀ bientôt, 💛\n\nL'équipe {edition}"],
+    "Bonjour {prenom},\n\n§candidate **Ta candidature est retenue !** 🎉\n§candidate Ta proposition « {projet} » est acceptée dans le pôle {pole}.\n§invitee **Ta place est confirmée !** 🎉\n§invitee Nous sommes heureux de t'accueillir dans le pôle {pole}.\n§facultatif **Intervention(s) retenue(s) :** {interventions_retenues}\n\n**En {nb_etapes} étapes :**\n§payant 1. Prépare tes documents (la liste est juste en dessous).\n§payant 2. Règle ta participation.\n§payant 3. Ouvre ton dossier et remplis-le avant le {date_limite}.\n§gratuit 1. Prépare tes documents (la liste est juste en dessous).\n§gratuit 2. Ouvre ton dossier et remplis-le avant le {date_limite}.\n\n**📋 À PRÉPARER AVANT D'OUVRIR TON DOSSIER**\n{a_preparer}\n§contrat Ton contrat personnel est joint à cet email : lis-le, puis signe-le en le faisant précéder de la mention « Lu et approuvé ».\n§contrat §autres Dépose-le ensuite signé dans ton dossier.\n§contrat §artiste Tu peux aussi le renvoyer signé par email à {contact_referent}.\n\n§payant **💳 RÈGLE TA PARTICIPATION : {montant}**\n§payant §lienpaiement [Payer mon forfait]({lien_hello_asso})\n§payant §virement Par virement bancaire : {infos_virement}\n§payant Garde ta confirmation de paiement (capture d'écran ou PDF) : elle te sera demandée dans ton dossier.\n\n**📝 OUVRE TON DOSSIER**\n[Ouvrir mon dossier]({lien_final})\n⏰ Date limite de réception de ton dossier complet : **{date_limite}**. Besoin de plus de temps ? Contacte {contact_referent}.\n\nLes conditions : [Relire les conditions]({lien_faq})\n§payant Ta participation sera confirmée après vérification de ton dossier, de ton contrat signé et de ton paiement.\n§gratuit Ta participation sera confirmée après vérification de ton dossier et de ton contrat signé.\n\nÀ bientôt, 💛\n\nL'équipe {edition}"],
   ['attente', '{edition} • Ta candidature est en liste d\'attente ⏳',
     "Bonjour {prenom},\n\n**Ta candidature est en liste d'attente.** ⏳\nMerci pour ta proposition « {projet} ». Nous la plaçons pour le moment en liste d'attente pour le pôle {pole}.\n\nTa participation n'est pas encore confirmée.\nTu n'as rien à payer ni à compléter à ce stade.\nNous te contacterons si une place se libère.\n\nMerci pour ta patience 🌿\n\nL'équipe {edition}\nUne question ? Contacte {contact_referent}."],
   ['refusee', '{edition} • Réponse à ta candidature',
@@ -372,7 +372,7 @@ function lirePolesTousBrut_() {
     for (let i = 1; i < donnees.length; i++) {
       const l = donnees[i];
       sortie[normaliserNom_(l[0])] = { trouve: true, ouvert: lire(l, 'Ouvert'), payant: lire(l, 'Payant'), montant: lire(l, 'Montant'), montant_duo: lire(l, 'Montant duo'),
-        lien: lire(l, 'Lien HelloAsso'), referent: lire(l, 'Référent'), email_referent: lire(l, 'Email référent'), conditions: lire(l, 'Conditions (texte complet)'),
+        lien: lire(l, 'Lien HelloAsso'), referent: lire(l, 'Référent'), email_referent: lire(l, 'Email référent'), conditions: lire(l, 'Conditions (texte complet)'), paiement_mode: lire(l, 'Mode de paiement'), virement: lire(l, 'Infos virement'),
         description: lire(l, 'Description courte'), message_ferme: lire(l, 'Message si fermé'), a_preparer: lire(l, 'À préparer'), montant2: lire(l, 'Montant (option 2)'), lien2: lire(l, 'Lien HelloAsso (option 2)'), ouverture: lire(l, 'Ouverture'), fermeture: lire(l, 'Fermeture'), afficher_contact: lire(l, 'Afficher le contact'), whatsapp: lire(l, 'Lien WhatsApp'), affiche: lire(l, 'Affiché'), nom_affiche: lire(l, 'Nom affiché'), invite: lire(l, 'Invité'), invite_jours: lire(l, 'Jours pour changer l’invité') };
     }
   } catch (err) { /* onglet absent */ }
@@ -408,7 +408,7 @@ function formaterMontant_(m) {
 }
 
 function lirePole_(nom) {
-  const vide = { trouve: false, ouvert: 'OUI', payant: '', montant: '', lien: '', referent: '', email_referent: '', conditions: '', montant_duo: '', description: '', message_ferme: '', a_preparer: '', montant2: '', lien2: '', ouverture: '', fermeture: '', afficher_contact: '', whatsapp: '', affiche: '', nom_affiche: '' };
+  const vide = { trouve: false, ouvert: 'OUI', payant: '', montant: '', lien: '', paiement_mode: '', virement: '', referent: '', email_referent: '', conditions: '', montant_duo: '', description: '', message_ferme: '', a_preparer: '', montant2: '', lien2: '', ouverture: '', fermeture: '', afficher_contact: '', whatsapp: '', affiche: '', nom_affiche: '' };
   try {
     const feuille = classeur_().getSheetByName(P_TABS.POLES);
     if (!feuille || feuille.getLastRow() < 2) return vide;
@@ -421,7 +421,7 @@ function lirePole_(nom) {
         const l = donnees[i];
         return { trouve: true, ouvert: lire(l, 'Ouvert'), payant: lire(l, 'Payant'), montant: lire(l, 'Montant'), montant_duo: lire(l, 'Montant duo'),
           lien: lire(l, 'Lien HelloAsso'), referent: lire(l, 'Référent'),
-          email_referent: lire(l, 'Email référent'), conditions: lire(l, 'Conditions (texte complet)'),
+          email_referent: lire(l, 'Email référent'), conditions: lire(l, 'Conditions (texte complet)'), paiement_mode: lire(l, 'Mode de paiement'), virement: lire(l, 'Infos virement'),
           description: lire(l, 'Description courte'), message_ferme: lire(l, 'Message si fermé'), a_preparer: lire(l, 'À préparer'), montant2: lire(l, 'Montant (option 2)'), lien2: lire(l, 'Lien HelloAsso (option 2)'), ouverture: lire(l, 'Ouverture'), fermeture: lire(l, 'Fermeture'), afficher_contact: lire(l, 'Afficher le contact'), whatsapp: lire(l, 'Lien WhatsApp'), affiche: lire(l, 'Affiché'), nom_affiche: lire(l, 'Nom affiché'), invite: lire(l, 'Invité'), invite_jours: lire(l, 'Jours pour changer l’invité') };
       }
     }
@@ -542,6 +542,8 @@ function remplirTexte_(texte, vars, payant, artiste) {
       else if (ligne.indexOf('§contrat ') === 0) { if (!vars.__contrat) garder = false; ligne = ligne.substring(9); encore = true; }
       else if (ligne.indexOf('§invitee ') === 0) { if (!vars.__invitee) garder = false; ligne = ligne.substring(9); encore = true; }
       else if (ligne.indexOf('§candidate ') === 0) { if (vars.__invitee) garder = false; ligne = ligne.substring(11); encore = true; }
+      else if (ligne.indexOf('§lienpaiement ') === 0) { if (vars.__virement) garder = false; ligne = ligne.substring(14); encore = true; }   // m2.10 : paiement par lien (HelloAsso ou autre)
+      else if (ligne.indexOf('§virement ') === 0) { if (!vars.__virement) garder = false; ligne = ligne.substring(10); encore = true; }   // m2.10 : paiement par virement, sans lien
     }
     if (!garder) return;
     const facultatif = ligne.indexOf('§facultatif ') === 0;
@@ -731,7 +733,7 @@ function surSuiviModifie(e) {
 // Où se trouve chaque champ manquant (pour des messages d'erreur lisibles)
 const EMPLACEMENT_CHAMP = {
   prenom: 'la fiche (Prénom)', email: 'la fiche (Email)', projet: 'la fiche (Projet)', pole: 'la fiche (Pôle)',
-  montant: 'Réglages, le pôle, onglet Infos : Montant', lien_hello_asso: 'Réglages, le pôle, onglet Infos : Lien de paiement',
+  montant: 'Réglages, le pôle, onglet Infos : Montant', lien_hello_asso: 'Réglages, le pôle, onglet Infos : Lien de paiement', infos_virement: 'Réglages, le pôle, onglet Infos : Infos pour le virement',
   conditions_pole: 'Réglages, le pôle, onglet Infos : Conditions de participation', contact_referent: 'Réglages, le pôle, onglet Infos : Nom et Email de la référente',
   edition: 'Réglages, Administration : Nom de l’édition', lien_final: 'Réglages, Général, Dates et liens : Lien du formulaire du dossier final',
   date_limite: 'Réglages, Général, Dates et liens : Date limite du dossier final', date_reponses: 'Réglages, Général, Dates et liens : Date des réponses',
@@ -1158,7 +1160,7 @@ function invitationsEnvoyer_(sourceId, ids) {
       else {
         const options = { to: reel ? i.email : String(reglages.email_test || Session.getEffectiveUser().getEmail()), subject: (reel ? '' : '[TEST pour ' + i.email + '] ') + vu.objet, body: vu.texte, htmlBody: vu.html, name: String(reglages.nom_expediteur || FESTIVAL) };
         const polePersonne = lirePole_(i.pole);
-        if (polePersonne && polePersonne.email_referent) options.replyTo = polePersonne.email_referent;   // une réponse (STOP, une question) arrive chez la référente du pôle
+        if (polePersonne && polePersonne.email_referent) options.replyTo = String(polePersonne.email_referent).split(/[,;]/)[0].trim();   // une réponse (STOP, une question) arrive chez la référente du pôle
         envoyerMail_(options);
         detail = reel ? '' : 'Mode TEST';
       }
@@ -1347,7 +1349,8 @@ function construireEmail_(cle, ligne) {
   const vars = {
     prenom: ligne['Prénom'], projet: ligne['Projet'], pole: nomAffiche_(ligne['Pôle']), email: ligne['Email'],
     montant: formaterMontant_(duo && String(pole.montant_duo || '').trim() ? pole.montant_duo : pole.montant),
-    lien_hello_asso: pole.lien, conditions_pole: pole.conditions,
+    lien_hello_asso: pole.lien, infos_virement: pole.virement, conditions_pole: pole.conditions,
+    __virement: String(pole.paiement_mode || '').toLowerCase() === 'virement',   // m2.10
     contact_referent: pole.referent ? pole.referent + (pole.email_referent ? ' (' + pole.email_referent + ')' : '') : '',
     edition: reglages.edition || FESTIVAL, lien_final: lienPerso || reglages.lien_formulaire_final, code_acces: codeAcces,
     date_limite: reglages.date_limite_dossier, date_reponses: reglages.date_reponses,
@@ -1367,13 +1370,13 @@ function construireEmail_(cle, ligne) {
   const manquants = objet.manquants.concat(corps.manquants.filter(function (m) { return objet.manquants.indexOf(m) < 0; }));
   const optionnels = objet.optionnels.concat(corps.optionnels.filter(function (m) { return objet.optionnels.indexOf(m) < 0; }));
   if (manquants.length) {
-    return { erreur: 'À compléter : ' + manquants.map(function (m) { return EMPLACEMENT_CHAMP[m] || m; }).join(' ; ') + ' (pôle : ' + ligne['Pôle'] + '). Remplis-le dans les Réglages du Portail.' + (offre && offre.nom === 'Food truck desserts et glaces' ? ' Pour les desserts et glaces, ce sont le deuxième montant et le deuxième lien du pôle.' : '') };
+    return { manquants: manquants.slice(), erreur: 'À compléter : ' + manquants.map(function (m) { return EMPLACEMENT_CHAMP[m] || m; }).join(' ; ') + ' (pôle : ' + ligne['Pôle'] + '). Remplis-le dans les Réglages du Portail.' + (offre && offre.nom === 'Food truck desserts et glaces' ? ' Pour les desserts et glaces, ce sont le deuxième montant et le deuxième lien du pôle.' : '') };
   }
   if (!ligne['Email']) return { erreur: 'Adresse email du participant absente.' };
   const reel = String(reglages.mode_envoi || 'TEST').trim().toUpperCase() === 'REEL';
   const destinataire = reel ? ligne['Email'] : (reglages.email_test || Session.getEffectiveUser().getEmail());
   const options = { to: destinataire, subject: (reel ? '' : '[TEST pour ' + ligne['Email'] + '] ') + enleverGras_(vars.__invitee ? objet.texte.replace('Ta candidature est retenue', 'Ta place est confirmée') : objet.texte), body: enleverGras_(corps.texte), htmlBody: versHtml_(corps.texte), name: reglages.nom_expediteur || FESTIVAL };
-  if (pole.email_referent) options.replyTo = pole.email_referent;
+  if (pole.email_referent) options.replyTo = String(pole.email_referent).split(/[,;]/)[0].trim();   // m2.10 : plusieurs personnes : la première reçoit les réponses
   return { options: options, reel: reel, optionnels: optionnels };
 }
 
@@ -1661,7 +1664,7 @@ function envoyerLibre_(ligne, objet, corps, pieceJointe, groupe) {
       subject: (reel ? '' : '[TEST pour ' + adresse + '] ') + enleverGras_(objet), body: enleverGras_(corps), htmlBody: versHtml_(corps),
       name: reglages.nom_expediteur || FESTIVAL
     };
-    if (pole && pole.email_referent) options.replyTo = pole.email_referent;
+    if (pole && pole.email_referent) options.replyTo = String(pole.email_referent).split(/[,;]/)[0].trim();
     if (pieceJointe) options.attachments = [pieceJointe];
     try { envoyerMail_(options); detail = reel ? 'Email libre' : 'Mode TEST - Email libre'; }
     catch (err) { statut = 'Erreur'; detail = String(err && err.message ? err.message : err); }
@@ -1819,7 +1822,7 @@ function archiverConditions_() {
   const lignes = [];
   Object.keys(ENGAGEMENTS).forEach(function (pole) { ENGAGEMENTS[pole].forEach(function (x) { lignes.push([ENGAGEMENTS_VERSION, pole, x.id, x.texte]); }); });
   Object.keys(CONDITIONS_VALIDEES).forEach(function (pole) { lignes.push([ENGAGEMENTS_VERSION, pole, 'conditions', CONDITIONS_VALIDEES[pole]]); });
-  f.getRange(f.getLastRow() + 1, 1, lignes.length, 4).setNumberFormat('@').setValues(lignes);
+  if (lignes.length) f.getRange(f.getLastRow() + 1, 1, lignes.length, 4).setNumberFormat('@').setValues(lignes);   // m2.10 : modèle vide = rien à archiver (plus d'erreur « at least 1 »)
   props.setProperty(cleProp_('conditions_archivees'), ENGAGEMENTS_VERSION);
 }
 // Vérifie que toutes les cases du pôle ont été cochées. Retourne '' si oui, sinon le message d'erreur.
@@ -2914,6 +2917,7 @@ function migrerAccepteeCourte_(feuille) {
 function ajouterContratAuxTextes_(feuille) {
   if (!feuille || feuille.getLastRow() < 2) return 0;
   const remplacements = [
+    ['§payant [Payer mon forfait]({lien_hello_asso})\n', '§payant §lienpaiement [Payer mon forfait]({lien_hello_asso})\n§payant §virement Par virement bancaire : {infos_virement}\n'],   // m2.10
     ["Télécharge ta confirmation de paiement : elle te sera demandée à l'étape 2.", "Garde ta confirmation de paiement (capture d'écran ou PDF) : elle te sera demandée à l'étape 2."],
     ["Complète les informations définitives.\n§payant Dépose ta confirmation de paiement.", "Complète les informations définitives.\n§facultatif Contrat à signer, à télécharger : {lien_contrat}\nDépose ton contrat signé.\n§payant Dépose ta preuve de paiement."],
     ["§payant Ta participation sera confirmée après vérification et validation de ton dossier et de ton paiement.\n§gratuit Ta participation sera confirmée après vérification et validation de ton dossier.", "§payant Ta participation sera confirmée après vérification de ton dossier, de ton contrat signé et de ton paiement.\n§gratuit Ta participation sera confirmée après vérification de ton dossier et de ton contrat signé."],

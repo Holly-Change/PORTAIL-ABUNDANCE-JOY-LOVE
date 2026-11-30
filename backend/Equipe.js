@@ -64,7 +64,7 @@ function eqSessionLire_(jeton) {
   let s = null;
   try { s = JSON.parse(brut); } catch (err) { s = null; }
   const commun = eqMotDePasse_();
-  const equipe = { id: 'commun', nom: 'Équipe', role: 'maitre', poles: [], doit_changer: false };
+  const equipe = { id: 'commun', nom: 'Orga', role: 'maitre', poles: [], doit_changer: false };
   if (!s || typeof s !== 'object') return (commun && brut === eqHash_(commun)) ? equipe : null;   // jeton d'avant les comptes
   if (s.c === 'commun') return (commun && s.h === eqHash_(commun)) ? equipe : null;
   const compte = eqComptesLire_().filter(function (c) { return c.id === s.c; })[0];
@@ -91,7 +91,7 @@ function eqConnexion_(code) {
     const jeton = eqNouveauJeton_();
     cache.put('eq_jeton_' + jeton, JSON.stringify(compte ? { c: compte.id, h: compte.hash } : { c: 'commun', h: eqHash_(commun) }), EQ_SESSION_SECONDES);
     eqJournaliserConnexion_(jeton);
-    return { ok: true, token: jeton, compte: compte ? eqCompteVue_(compte) : { nom: 'Équipe', role: 'maitre', poles: [], doit_changer: false } };
+    return { ok: true, token: jeton, compte: compte ? eqCompteVue_(compte) : { nom: 'Orga', role: 'maitre', poles: [], doit_changer: false } };
   }
   Utilities.sleep(1000);
   const echecs = Number(cache.get('eq_echecs') || 0) + 1;
@@ -407,7 +407,7 @@ function eqPermission_(sess, op, data) {
   if (sess.role === 'maitre') return null;
   const interdit = function (msg) { return { ok: false, interdit: true, error: msg || "Ton compte n'a pas accès à cette partie." }; };
   if (op === 'fiche_pdf') return eqPeutPole_(sess, eqPoleDuDossier_(clean_(data.dossier))) ? null : interdit("Cette fiche n'est pas dans ton pôle.");   // v3.78 : la fiche PDF suit la règle du pôle comme le reste
-  if (['list', 'list_participants', 'list_inscriptions', 'list_benevoles', 'stats', 'reglages_lire', 'mon_code_changer', 'admin_login', 'editions_lire', 'quota_lire'].indexOf(op) >= 0) return null;
+  if (['list', 'list_participants', 'list_inscriptions', 'list_benevoles', 'stats', 'reglages_lire', 'mon_code_changer', 'admin_login', 'editions_lire', 'quota_lire', 'emails_manques'].indexOf(op) >= 0) return null;
   if (['stats_detail', 'reglages_ecrire', 'donnees_ecrire', 'valeurs_validees_apercu', 'valeurs_validees_appliquer'].indexOf(op) >= 0) return interdit('Cette partie est réservée aux organisatrices principales.');
   if (op === 'pole_ecrire') return eqPeutPole_(sess, clean_(data.nom)) && CATEGORIES.indexOf(clean_(data.nom)) >= 0 ? null : interdit('Tu ne peux modifier que les réglages de ton pôle.');
   if (op === 'email_exemple' || op === 'email_test_moi' || op === 'pole_verifier') return eqPeutPole_(sess, clean_(data.pole)) && CATEGORIES.indexOf(clean_(data.pole)) >= 0 ? null : interdit('Tu ne peux voir que les pôles qui sont les tiens.');   // m2.8
@@ -542,6 +542,7 @@ function equipe_(data) {
   if (op === 'email_exemple') return eqEmailExemple_(clean_(data.pole), clean_(data.cle));   // m2.8
   if (op === 'email_test_moi') return eqEmailTestMoi_(clean_(data.pole), clean_(data.cle), clean_(data.vers));
   if (op === 'pole_verifier') return eqPoleVerifier_(clean_(data.pole));
+  if (op === 'emails_manques') return eqEmailsManques_(sess);   // m2.10
   if (op === 'questions_lire') return { ok: true, pole: clean_(data.pole), liste: questionsToutes_()[clean_(data.pole)] || null, types: QUESTIONS_TYPES };
   if (op === 'questions_ecrire') return eqVerrouille_(function () { return questionsEcrire_(clean_(data.pole), data.liste === null ? null : data.liste); });
   if (op === 'pole_ecrire') return eqVerrouille_(function () { const r = eqAvecRelance_(eqEcrirePole_(clean_(data.nom), data.champs)); if (r && r.ok) r.pole_raison = eqRaisonPoleNom_(clean_(data.nom)); return r; });
@@ -1510,9 +1511,10 @@ const EQ_REGLAGES_ADMIN = { mode_envoi: 'mode', email_test: 'email', nom_expedit
 const EQ_CHAMPS_POLE = {
   ouvert: ['Ouvert', 'oui_non'], message_ferme: ['Message si fermé', 'message'], description: ['Description courte', 'description'],
   payant: ['Payant', 'oui_non_vide'], montant: ['Montant', 'court'], montant_duo: ['Montant duo', 'court'], lien: ['Lien HelloAsso', 'lien'], a_preparer: ['À préparer', 'long'],
-  referent: ['Référent', 'nom_vide'], email_referent: ['Email référent', 'email'], conditions: ['Conditions (texte complet)', 'long'],
+  referent: ['Référent', 'noms'], email_referent: ['Email référent', 'emails'], conditions: ['Conditions (texte complet)', 'long'],
   montant2: ['Montant (option 2)', 'court'], lien2: ['Lien HelloAsso (option 2)', 'lien'], ouverture: ['Ouverture', 'date_vide'], fermeture: ['Fermeture', 'date_vide'], afficher_contact: ['Afficher le contact', 'oui_non_vide'], whatsapp: ['Lien WhatsApp', 'lien'],
-  affiche: ['Affiché', 'oui_non_vide'], nom_affiche: ['Nom affiché', 'court'], invite: ['Invité', 'oui_non_vide'], invite_jours: ['Jours pour changer l’invité', 'court']
+  affiche: ['Affiché', 'oui_non_vide'], nom_affiche: ['Nom affiché', 'court'], invite: ['Invité', 'oui_non_vide'], invite_jours: ['Jours pour changer l’invité', 'court'],
+  paiement_mode: ['Mode de paiement', 'paiement_mode'], virement: ['Infos virement', 'long']   // m2.10
 };
 
 // Vérifie une valeur selon son type. Retourne { ok: true, valeur } ou { ok: false, error }.
@@ -1542,6 +1544,10 @@ function eqValiderValeur_(type, brut) {
   if (type === 'long') return v.length <= 6000 ? { ok: true, valeur: v } : non('Le texte est trop long (6 000 caractères au maximum).');
   if (type === 'lien' && /script\.google\.com\/macros/i.test(v)) return non("C'est l'adresse du script, pas celle d'une page : elle n'ouvre rien. Mets l'adresse de la page (formulaire, paiement...).");
   if (type === 'lien') return v === '' || (/^https:\/\/[^\s"'<>]+$/i.test(v) && v.length <= 400) ? { ok: true, valeur: v } : non('Le lien doit commencer par https:// et ne pas contenir d\'espace.');
+  // m2.10 : plusieurs adresses (une par personne qui suit le pôle), séparées par des virgules
+  if (type === 'emails') { const l = v.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean); return l.every(function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); }) && v.length <= 400 ? { ok: true, valeur: l.join(', ') } : non('Une des adresses email semble incorrecte.'); }
+  if (type === 'noms') return v.length <= 200 && v.indexOf('\n') < 0 ? { ok: true, valeur: v } : non('Ces noms sont trop longs (200 caractères au maximum, sur une seule ligne).');
+  if (type === 'paiement_mode') return ['', 'lien', 'virement'].indexOf(v.toLowerCase()) >= 0 ? { ok: true, valeur: v.toLowerCase() } : non('Mode de paiement inconnu.');
   if (type === 'email') return v === '' || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 120) ? { ok: true, valeur: v } : non('Cette adresse email semble incorrecte.');
   if (type === 'couleur') return v === '' || /^#[0-9a-f]{6}$/i.test(v) ? { ok: true, valeur: v.toUpperCase() } : non('Choisis une couleur (format #RRGGBB) ou laisse vide.');
   if (type === 'nom_vide') return v.length <= 40 && v.indexOf('\n') < 0 ? { ok: true, valeur: v } : non('Écris un nom de 40 caractères au maximum, sur une seule ligne, ou laisse vide.');
@@ -1626,7 +1632,7 @@ function eqReglagesLire_() {
     const p = tous[normaliserNom_(nom)] || {};
     return { nom: nom, ouvert: poleOuvert_(p), raison_date: eqRaisonPole_(p), message_ferme: String(p.message_ferme || ''), description: String(p.description || ''), description_defaut: POLE_DESCRIPTION_DEFAUT[nom] || '',
       payant: String(p.payant || '').trim().toUpperCase(), montant: String(p.montant == null ? '' : p.montant), montant_duo: String(p.montant_duo == null ? '' : p.montant_duo),
-      lien: String(p.lien || ''), referent: String(p.referent || ''), email_referent: String(p.email_referent || ''), conditions: String(p.conditions || ''),
+      lien: String(p.lien || ''), referent: String(p.referent || ''), email_referent: String(p.email_referent || ''), conditions: String(p.conditions || ''), paiement_mode: String(p.paiement_mode || '').toLowerCase() === 'virement' ? 'virement' : 'lien', virement: String(p.virement || ''),
       montant2: String(p.montant2 || ''), lien2: String(p.lien2 || ''), ouverture: dateIso_(p.ouverture), fermeture: dateIso_(p.fermeture), afficher_contact: String(p.afficher_contact || ''), whatsapp: String(p.whatsapp || ''),
       affiche: String(p.affiche || '').trim().toUpperCase() === 'NON' ? 'NON' : 'OUI', nom_affiche: String(p.nom_affiche || ''), nom_affiche_defaut: POLE_AFFICHAGE[nom] || nom,
       invite: String(p.invite || '').trim().toUpperCase(), invite_defaut: INVITE_POLES_DEFAUT.indexOf(nom) >= 0 ? 'OUI' : 'NON', invite_jours: String(p.invite_jours == null ? '' : p.invite_jours), invite_limite: (function () { try { return inviteRegles_(nom).texte; } catch (err) { return ''; } })(),
@@ -3104,7 +3110,7 @@ function eqEmailExemple_(pole, cle) {
   const libelle = (typeof EQ_LIBELLES_TEXTES !== 'undefined' && EQ_LIBELLES_TEXTES[cle]) || cle;
   if (em.erreur) {
     const manque = String(em.erreur).replace(/^À compléter : /, '').replace(/ \(pôle : .*$/, '');
-    return { ok: true, pole: pole, cle: cle, libelle: libelle, complet: false, manque: manque, objet: '', corps: '' };
+    return { ok: true, pole: pole, cle: cle, libelle: libelle, complet: false, manque: manque, manquants: em.manquants || [], objet: '', corps: '' };
   }
   const o = em.options;
   return { ok: true, pole: pole, cle: cle, libelle: libelle, complet: true, manque: '', objet: String(o.subject || '').replace(/^\[TEST pour [^\]]*\] /, ''), corps: String(o.body || ''), corps_html: String(o.htmlBody || '') };
@@ -3119,6 +3125,29 @@ function eqEmailTestMoi_(pole, cle, vers) {
   try { envoyerMail_(o); } catch (err) { return { ok: false, error: 'Gmail a refusé l’envoi : ' + String(err && err.message ? err.message : err).slice(0, 200) }; }
   return { ok: true, vers: vers };
 }
+// m2.10 : ce qui empêche les emails de partir, pour tous les pôles affichés (ceux de la référente seulement).
+// Réponse : general = réglages communs (date des réponses, date limite, lien du dossier, nom), poles = [{ pole, manquants, ou }].
+// Rien n'est envoyé : chaque email est préparé avec une ligne d'exemple (Léa), sans id.
+const EQ_MANQUES_GENERAUX = ['edition', 'lien_final', 'date_limite', 'date_reponses'];
+function eqEmailsManques_(sess) {
+  const general = [], poles = [];
+  CATEGORIES.forEach(function (nom) {
+    if (sess && !eqPeutPole_(sess, nom)) return;
+    const p = lirePole_(nom);
+    if (String(p.affiche || 'OUI').trim().toUpperCase() === 'NON') return;
+    const m = [];
+    EQ_EMAILS_POLE.forEach(function (cle) {
+      let em = null;
+      try { em = construireEmail_(cle, eqLigneExemple_(nom)); } catch (err) { em = null; }
+      ((em && em.manquants) || []).forEach(function (k) {
+        if (EQ_MANQUES_GENERAUX.indexOf(k) >= 0) { if (general.indexOf(k) < 0) general.push(k); }
+        else if (m.indexOf(k) < 0) m.push(k);
+      });
+    });
+    poles.push({ pole: nom, manquants: m, ou: m.map(function (k) { return EMPLACEMENT_CHAMP[k] || k; }) });
+  });
+  return { ok: true, general: general, general_ou: general.map(function (k) { return EMPLACEMENT_CHAMP[k] || k; }), poles: poles };
+}
 // Chaque contrôle : { ok, libelle, ou, champ } ; « champ » = le réglage du pôle où aller (le Portail y emmène).
 function eqPoleVerifier_(pole) {
   if (CATEGORIES.indexOf(pole) < 0) return { ok: false, error: 'Pôle inconnu.' };
@@ -3132,7 +3161,8 @@ function eqPoleVerifier_(pole) {
   ajouter(p.payant === 'OUI' || p.payant === 'NON', 'Payant ou gratuit est choisi', 'Infos : « Payant ou gratuit »', 'infos', 'payant');
   if (payant) {
     ajouter(plein(p.montant), 'Le montant est écrit', 'Infos : « Montant »', 'infos', 'montant');
-    ajouter(plein(p.lien), 'Le lien de paiement est écrit', 'Infos : « Lien de paiement »', 'infos', 'lien');
+    if (String(p.paiement_mode || '').toLowerCase() === 'virement') ajouter(plein(p.virement), 'Les infos pour le virement sont écrites', 'Infos : « Infos pour le virement »', 'infos', 'virement');
+    else ajouter(plein(p.lien), 'Le lien de paiement est écrit', 'Infos : « Lien de paiement »', 'infos', 'lien');
   }
   ajouter(plein(p.referent), 'Le nom de la référente est écrit', 'Infos : « Nom de la référente »', 'infos', 'referent');
   ajouter(plein(p.email_referent), 'L’email de la référente est écrit', 'Infos : « Email de la référente »', 'infos', 'email_referent');
