@@ -1,3 +1,4 @@
+// Deployed by GitHub deploy tool (test 30-11-2026)
 /**
 
  * PORTAIL FESTIVAL : modèle pour un nouveau client
