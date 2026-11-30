@@ -1,5 +1,5 @@
 # Deploy tool: Apps Script backend for ABUNDANCE Portail LIVE
-# - "pull": copies the live script code into backend/ (first run, snapshot)
+# - "pull": copies the live script code into backend/ (automatic when backend/ is empty)
 # - "deploy": pushes backend/ and updates the SAME live deployment (URL unchanged)
 name: Deploy backend
 on:
@@ -13,7 +13,7 @@ on:
         options: [pull, deploy]
   push:
     branches: [main]
-    paths: ["backend/**"]
+    paths: ["backend/**", ".github/workflows/deploy-backend.yml"]
 permissions:
   contents: write
 concurrency: deploy-backend
@@ -28,16 +28,21 @@ jobs:
         with: { node-version: 20 }
       - run: npm i -g @google/clasp@2.4.2
       - name: Google login (secret CLASPRC_JSON)
-        run: echo '${{ secrets.CLASPRC_JSON }}' > ~/.clasprc.json
+        env: { CLASPRC: "${{ secrets.CLASPRC_JSON }}" }
+        run: printf '%s' "$CLASPRC" > ~/.clasprc.json
+      - name: Which mode
+        id: m
+        run: |
+          if [ "${{ inputs.mode }}" = "pull" ] || [ ! -f backend/appsscript.json ]; then echo "mode=pull" >> $GITHUB_OUTPUT; else echo "mode=deploy" >> $GITHUB_OUTPUT; fi
       - name: Snapshot live code
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'pull'
+        if: steps.m.outputs.mode == 'pull'
         run: |
           clasp pull
           git config user.name "deploy-bot"; git config user.email "deploy-bot@users.noreply.github.com"
           git add backend && git commit -m "Snapshot live backend" || echo "nothing new"
           git push
       - name: Publish backend (same URL)
-        if: github.event_name == 'push' || inputs.mode == 'deploy'
+        if: steps.m.outputs.mode == 'deploy'
         run: |
           clasp push -f
           clasp deploy -i "$DEPLOYMENT_ID" -d "deploy ${GITHUB_SHA::7}"
