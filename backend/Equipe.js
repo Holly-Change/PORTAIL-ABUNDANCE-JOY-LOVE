@@ -361,7 +361,7 @@ function eqPoleDe_(op, data) {
   const id = clean_(data.id), tab = clean_(data.tab), type = clean_(data.type), genre = clean_(data.genre);
   if (op === 'detail_participant' || op === 'contrat_signe_ajouter' || op === 'document_ajouter' || (op === 'fichier_ouvrir' && tab)) return eqPoleDeOnglet_(tab);
   if (op === 'personne_ajouter') return eqPoleNom_(clean_(data.pole));
-  if (op === 'detail_benevole' || op === 'benevole_contrat_relancer' || op === 'benevole_pole_definitif') return 'Bénévoles';
+  if (op === 'detail_benevole' || op === 'benevole_contrat_relancer' || op === 'benevole_pole_definitif' || op === 'benevole_marquer') return 'Bénévoles';
   if ((op === 'photos_list' || op === 'photo' || op === 'photo_hd') && type === 'participant') return eqPoleDeOnglet_(tab);
   if ((op === 'photos_list' || op === 'photo' || op === 'photo_hd') && type === 'benevole') return 'Bénévoles';
   if (op === 'creer_suivi' && genre === 'participant') return eqPoleDeOnglet_(tab);
@@ -415,7 +415,7 @@ function eqPermission_(sess, op, data) {
   if (op === 'texte_ecrire') return data.pole && CATEGORIES.indexOf(clean_(data.pole)) >= 0 && eqPeutPole_(sess, clean_(data.pole)) ? null : interdit('Tu ne peux modifier que les textes de ton pôle.');
   if (EQ_OPS_BPLAN.indexOf(op) >= 0) return sess.poles.indexOf('Bénévoles') >= 0 ? null : interdit('Le planning des bénévoles est réservé à la référente des bénévoles et aux organisatrices principales.');   // m2.6
   if (op === 'iban_lire') return null;   // la porte de l'IBAN est plus bas : administrateur uniquement pour une référente
-  const concernes = ['accueil_modifier', 'profil_corbeille', 'detail', 'status', 'detail_participant', 'detail_benevole', 'benevole_contrat_relancer', 'benevole_pole_definitif', 'intervention_decider', 'creer_suivi', 'photos_list', 'photo', 'photo_hd', 'send_email', 'email_reessayer', 'send_libre', 'fichier_ouvrir', 'contrat_envoyer', 'personne_ajouter', 'contrat_personne_televerser', 'contrat_personne_retirer', 'remplir_lien', 'email_ignorer'];
+  const concernes = ['accueil_modifier', 'profil_corbeille', 'detail', 'status', 'detail_participant', 'detail_benevole', 'benevole_contrat_relancer', 'benevole_pole_definitif', 'benevole_marquer', 'intervention_decider', 'creer_suivi', 'photos_list', 'photo', 'photo_hd', 'send_email', 'email_reessayer', 'send_libre', 'fichier_ouvrir', 'contrat_envoyer', 'personne_ajouter', 'contrat_personne_televerser', 'contrat_personne_retirer', 'remplir_lien', 'email_ignorer'];
   if (concernes.indexOf(op) >= 0) return eqPeutPole_(sess, eqPoleDe_(op, data)) ? null : interdit("Cette personne n'est pas dans ton pôle.");
   if (EQ_OPS_ADMIN.indexOf(op) >= 0) return null;   // l'administration a son propre mot de passe
   return interdit();   // tout ce qui n'est pas prévu pour une référente lui est refusé
@@ -516,6 +516,7 @@ function equipe_(data) {
   if (op === 'fiche_pdf') return eqFichePdf_(data.fiche, data.dossier);
   if (op === 'accueil_modifier') return eqVerrouille_(function () { return eqAccueilModifier_(clean_(data.id), data.accueil); });
   if (op === 'profil_corbeille') return eqVerrouille_(function () { return eqProfilSupprimer_(clean_(data.id), data.confirmation, { corbeille: true }); });
+  if (op === 'benevole_marquer') return eqVerrouille_(function () { return eqBenevoleMarquer_(clean_(data.id), clean_(data.marque)); });   // m2.13
   if (op === 'benevole_pole_definitif') return eqVerrouille_(function () { return eqPoleDefinitif_(clean_(data.id), data.pole); });
   if (op === 'personne_ajouter') return eqVerrouille_(function () { return eqPersonneAjouter_(data); });
   if (op === 'contrat_envoyer') return eqVerrouille_(function () { return eqContratEnvoyer_(clean_(data.id)); });
@@ -1273,6 +1274,26 @@ function eqListeBenevoles_() {
   items.sort(function (a, b) { return b._t - a._t; });
   items.forEach(function (i) { delete i._t; });
   return { ok: true, mode: String(lireReglages_().mode_envoi || 'TEST').trim().toUpperCase() === 'REEL' ? 'REEL' : 'TEST', items: items, jours: volJoursFestival_().map(function (d) { return d.slice(8, 10) + '/' + d.slice(5, 7); }) };   // les jours proposés dans le formulaire (filtre « Disponible le »)
+}
+
+// m2.13 : mettre un·e bénévole sur la liste dorée (★), la liste noire (■), ou sur aucune, depuis sa fiche.
+// Les listes sont des adresses email (réglages « liste_doree » et « liste_noire ») : l'adresse passe d'une liste à l'autre, jamais dans les deux.
+function eqBenevoleMarquer_(id, marque) {
+  if (!eqIdValide_(id)) return { ok: false, error: 'Bénévole inconnu.' };
+  if (['', 'doree', 'noire'].indexOf(marque) < 0) return { ok: false, error: 'Liste inconnue.' };
+  const o = eqLireOnglet_('Bénévoles').filter(function (x) { return String(x.submission_id) === id; })[0];
+  if (!o) return { ok: false, error: 'Bénévole introuvable.' };
+  const mail = String(o.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return { ok: false, error: "Cette personne n'a pas d'adresse email : elle ne peut pas aller sur une liste." };
+  const r = lireReglages_();
+  const lire = function (v) { return String(v || '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x && x.toLowerCase() !== mail; }); };
+  const d = lire(r.liste_doree), n = lire(r.liste_noire);
+  if (marque === 'doree') d.push(mail);
+  if (marque === 'noire') n.push(mail);
+  eqEcrireReglage_('liste_doree', d.join('\n'));
+  eqEcrireReglage_('liste_noire', n.join('\n'));
+  eqJournalReglage_(EQ_AUTEUR || 'Orga', 'Liste des bénévoles', String(o.name || id), marque === 'doree' ? 'liste dorée' : marque === 'noire' ? 'liste noire' : 'aucune liste');
+  return { ok: true, marque: marque };
 }
 
 function eqDetailBenevole_(id) {
@@ -2646,7 +2667,7 @@ function eqLicenceEcrire_(d) {
 // ---------- Éditions : une édition = son Sheet, son dossier Drive, ses réglages et ses inscriptions. Une édition archivée se lit, elle ne s'écrit plus. ----------
 const EQ_STATUTS_EDITION = ['brouillon', 'ouverte', 'fermee', 'archivee'];
 const EQ_OPS_PROGRAMME = ['planning_lire', 'lieux_lire', 'creneau_ecrire', 'creneau_supprimer', 'lieu_ecrire', 'lieu_supprimer', 'info_ecrire', 'info_supprimer', 'contact_ecrire', 'contact_supprimer', 'programme_publier'];
-const EQ_OPS_ECRITURE = ['document_ajouter', 'remplir_lien', 'email_ignorer', 'bplan_creneau_ecrire', 'bplan_creneau_supprimer', 'bplan_affecter', 'bplan_envoyer', 'contrat_signe_ajouter', 'questions_ecrire', 'creneau_ecrire', 'creneau_supprimer', 'lieu_ecrire', 'lieu_supprimer', 'info_ecrire', 'info_supprimer', 'contact_ecrire', 'contact_supprimer', 'programme_publier', 'invitations_envoyer', 'status', 'send_email', 'send_libre', 'email_reessayer', 'personne_ajouter', 'creer_suivi', 'pole_ecrire', 'reglages_ecrire', 'texte_ecrire', 'donnees_ecrire', 'contrat_envoyer', 'contrat_personne_retirer', 'contrat_personne_televerser', 'profil_supprimer', 'benevole_pole_definitif', 'intervention_decider', 'benevole_contrat_relancer', 'valeurs_validees_appliquer', 'nouvelle_edition', 'sauvegarde_restaurer'];
+const EQ_OPS_ECRITURE = ['benevole_marquer', 'document_ajouter', 'remplir_lien', 'email_ignorer', 'bplan_creneau_ecrire', 'bplan_creneau_supprimer', 'bplan_affecter', 'bplan_envoyer', 'contrat_signe_ajouter', 'questions_ecrire', 'creneau_ecrire', 'creneau_supprimer', 'lieu_ecrire', 'lieu_supprimer', 'info_ecrire', 'info_supprimer', 'contact_ecrire', 'contact_supprimer', 'programme_publier', 'invitations_envoyer', 'status', 'send_email', 'send_libre', 'email_reessayer', 'personne_ajouter', 'creer_suivi', 'pole_ecrire', 'reglages_ecrire', 'texte_ecrire', 'donnees_ecrire', 'contrat_envoyer', 'contrat_personne_retirer', 'contrat_personne_televerser', 'profil_supprimer', 'benevole_pole_definitif', 'intervention_decider', 'benevole_contrat_relancer', 'valeurs_validees_appliquer', 'nouvelle_edition', 'sauvegarde_restaurer'];
 function eqEditionsLire_() {
   return { ok: true, courante: edition_().id, defaut: editionParDefaut_().id, editions: editionsLire_().map(function (x) { return { id: x.id, nom: x.nom, statut: x.statut, creee: x.creee || '' }; }) };
 }

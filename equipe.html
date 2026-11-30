@@ -1824,6 +1824,10 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
 .gestion-col-nom { display: block; margin-bottom: 4px; }
 .gestion-grille input[type="checkbox"] { width: 22px; height: 22px; }
 .btn-petit { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+/* m2.13 : choisir la liste d'un bénévole depuis sa fiche */
+.liste-benevole { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+.liste-benevole .etiquette { font-weight: 700; }
+.liste-benevole [aria-pressed="true"] { background: var(--hc-3e4470, #3E4470); color: #FFFFFF; border-color: var(--hc-3e4470, #3E4470); }
 /* m2.12 : Mise en route en 7 tâches : une ligne par tâche (numéro ou ✓, titre, résumé, statut), une barre de progression */
 .mer-progres { margin: 4px 0 12px; }
 .mer-barre { height: 8px; border-radius: 4px; background: var(--hc-eceef6, #ECEEF6); overflow: hidden; }
@@ -2053,6 +2057,7 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
           <button type="button" class="btn btn-doux-clair" id="btn-b-tout">Tout sélectionner</button>
           <button type="button" class="btn btn-doux-clair" id="btn-b-mail" disabled>Écrire aux sélectionné·es</button>
           <button type="button" class="btn btn-doux-clair" id="btn-b-csv">Exporter la liste (CSV)</button>
+          <a class="btn btn-doux-clair" id="btn-b-inscrire" href="index.html?pole=benevoles&amp;equipe=1" target="_blank" rel="noopener">+ Inscrire un·e bénévole</a>
         </div>
         <div class="carte libre-zone mail-groupe" id="panneau-mail-b" hidden>
           <h2>Email aux bénévoles sélectionné·es</h2>
@@ -2100,8 +2105,8 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
 </div>
 
 <script>
-const VERSION_PAGE = 'm2.12';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec';
+const VERSION_PAGE = 'm2.13';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
+const SCRIPT_URL = 'https://script.google.com/macros/s/A-REMPLIR-ADRESSE-DU-SCRIPT/exec';
 const STATUTS = ['À étudier', 'Accepté', "Liste d'attente", 'Refusé'];
 const STATUTS_BENEVOLES = STATUTS.concat(['Confirmé', 'Désistement']);   // un bénévole peut aussi être confirmé, ou se désister
 // Une icône aquarelle par pôle (dossier assets/ du dépôt GitHub, noms exacts des fichiers du Drive).
@@ -3188,6 +3193,33 @@ function marqueBenevole(m) {
   return s;
 }
 
+// m2.13 : sur la fiche d'un bénévole : aucune liste, liste dorée ★ ou liste noire ■, en un appui.
+function choixListeBenevole(d, titreFiche) {
+  const b = el('div', 'liste-benevole'); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Liste de ce bénévole');
+  b.appendChild(el('span', 'etiquette', 'Liste'));
+  const st = el('span', 'meta'); st.setAttribute('role', 'status');
+  const boutons = [['', 'Aucune'], ['doree', '★ Liste dorée'], ['noire', '■ Liste noire']].map((o) => {
+    const x = el('button', 'btn btn-doux-clair btn-petit', o[1]); x.type = 'button'; x.dataset.marque = o[0];
+    x.setAttribute('aria-pressed', String((d.marque || '') === o[0]));
+    x.addEventListener('click', async () => {
+      if ((d.marque || '') === o[0]) return;
+      boutons.forEach((y) => { y.disabled = true; });
+      const rep = await appel({ op: 'benevole_marquer', token: jeton, id: d.id, marque: o[0] });
+      boutons.forEach((y) => { y.disabled = false; });
+      if (!rep || !rep.ok) { st.textContent = (rep && rep.error) || 'Impossible pour le moment.'; return; }
+      d.marque = rep.marque;
+      boutons.forEach((y) => y.setAttribute('aria-pressed', String(y.dataset.marque === d.marque)));
+      const vieille = titreFiche.querySelector('.marque-benevole'); if (vieille) vieille.remove();
+      if (d.marque) titreFiche.appendChild(marqueBenevole(d.marque));
+      st.textContent = d.marque === 'doree' ? '✓ Sur la liste dorée' : d.marque === 'noire' ? '✓ Sur la liste noire' : '✓ Sur aucune liste';
+      const it = benevoles && benevoles.items ? benevoles.items.find((i) => i.id === d.id) : null; if (it) it.marque = d.marque;   // la liste suit sans recharger
+    });
+    b.appendChild(x); return x;
+  });
+  b.appendChild(st);
+  return b;
+}
+
 function texteMarque() {
   const d = document.createElement('div');
   d.className = 'nom';
@@ -4122,7 +4154,18 @@ function merC7(z, r, f, vis) {
     const t = document.createElement('textarea'); t.rows = 6; t.value = r.infos_benevoles || ''; t.placeholder = 'Ton engagement : 4 heures par jour…\nCe qui est offert : l’entrée, le camping, un repas par jour…'; t.setAttribute('aria-label', 'Infos pour les bénévoles'); t.id = 'as-infos-benevoles';
     z.appendChild(t);
     z.appendChild(merEditeurListe('postes_benevoles'));
-    return async () => merChange(t.value, reglagesDonnees.infos_benevoles) ? merReglagesEcrire({ infos_benevoles: t.value }) : { ok: true };
+    // m2.13 : liste dorée et liste noire, ici aussi (et sur la fiche de chaque bénévole : « Liste »)
+    titre('Liste dorée et liste noire', 'Une adresse email par ligne. Une étoile ★ ou un carré noir ■ apparaît à côté du nom du bénévole. La liste noire n’est jamais invitée à nouveau. Plus simple : depuis la fiche d’un bénévole, « Liste ».');
+    const L0 = r.listes || {};
+    const ld = merChamp(z, 'Liste dorée ★', L0.doree, { nom: 'as-liste-doree', long: true, lignes: 4, placeholder: 'une adresse par ligne' });
+    const ln = merChamp(z, 'Liste noire ■', L0.noire, { nom: 'as-liste-noire', long: true, lignes: 4, placeholder: 'une adresse par ligne' });
+    return async () => {
+      const v = {}, L = reglagesDonnees.listes || {};
+      if (merChange(t.value, reglagesDonnees.infos_benevoles)) v.infos_benevoles = t.value;
+      if (merChange(ld.value, L.doree)) v.liste_doree = ld.value;
+      if (merChange(ln.value, L.noire)) v.liste_noire = ln.value;
+      return Object.keys(v).length ? merReglagesEcrire(v) : { ok: true };
+    };
   }
 function merC8(z, r, f, vis) {
   const titre = (t, aide) => merTitre(z, t, aide);
@@ -7044,6 +7087,7 @@ function dessinerDetail(d, listes, mode) {
   const titreFiche = el('h1', '', d.projet);
   if (genre === 'benevole' && d.marque) titreFiche.appendChild(marqueBenevole(d.marque));
   entete.appendChild(titreFiche);
+  if (genre === 'benevole') entete.appendChild(choixListeBenevole(d, titreFiche));
   const puces = el('div', 'puces');
   if (genre === 'benevole') (d.equipes || []).forEach((t) => puces.appendChild(puce(equipeCourte(t), 'equipe')));
   else { puces.appendChild(puceCategorieIcone(d.pole)); if (d.formule === 'Duo') puces.appendChild(puce('Duo')); if (d.origine === 'Invitée') puces.appendChild(puce('Invitée', 'invitee')); if (d.origine === 'Réinvité') puces.appendChild(puce('Réinvité', 'invitee')); }
