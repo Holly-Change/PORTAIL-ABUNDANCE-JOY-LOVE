@@ -114,6 +114,7 @@ b.ui { font-weight: 800; color: var(--p-violet-t); background: var(--p-violet); 
 /* ---------- Recettes ---------- */
 .recette { background: var(--carte); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 22px; padding: 22px 26px; box-shadow: var(--ombre); margin: 20px 0; scroll-margin-top: 16px; }
 .recette header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.capture { margin: 6px 0 14px; } .capture img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(47, 53, 84, .12); box-shadow: 0 8px 22px rgba(47, 53, 84, .10); }   /* m2.8 : captures d’écran, refaites à chaque version */
 .recette header img { width: 64px; height: 64px; object-fit: contain; flex: 0 0 auto; }
 .recette h3 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
 .qui { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -282,13 +283,17 @@ footer strong { color: var(--navy); }
     <a class="tuile" href="#r-relire-email"><img src="assets/EMAIL-OPEN.png" alt="" loading="lazy" onerror="this.remove()">Relire un email déjà envoyé</a>
     <a class="tuile" href="#r-email-groupe"><img src="assets/SEND.png" alt="" loading="lazy" onerror="this.remove()">Écrire à plusieurs bénévoles d’un coup</a>
     <a class="tuile" href="#r-medias"><img src="assets/PHOTOS.png" alt="" loading="lazy" onerror="this.remove()">Donner les photos à la personne des réseaux sociaux</a>
-    <a class="tuile" href="#r-contrat-signe"><img src="assets/CONTRACT.png" alt="" loading="lazy" onerror="this.remove()">Ajouter un contrat signé reçu par email</a>
+    <a class="tuile" href="#r-contrat-signe"><img src="assets/CONTRACT.png" alt="" loading="lazy" onerror="this.remove()">Ajouter un document reçu par email</a>
     <a class="tuile" href="#r-corbeille"><img src="assets/ALERT.png" alt="" loading="lazy" onerror="this.remove()">Mettre quelqu’un à la corbeille</a>
     <a class="tuile" href="#r-invite"><img src="assets/PERSON.png" alt="" loading="lazy" onerror="this.remove()">Changer l’accueil ou l’invité après le dossier</a>
     <a class="tuile" href="#r-inscriptions"><img src="assets/PARTICIPANTS.png" alt="" loading="lazy" onerror="this.remove()">Suivre les inscriptions</a>
     <a class="tuile" href="#r-bplanning"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Faire et envoyer le planning des bénévoles</a>
     <a class="tuile" href="#r-chantier"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Ajouter des journées chantier</a>
     <a class="tuile" href="#r-remplir"><img src="assets/FILE.png" alt="" loading="lazy" onerror="this.remove()">Remplir le dossier à la place de quelqu’un</a>
+    <a class="tuile" href="#r-pole-formulaires"><img src="assets/DOC.png" alt="" loading="lazy" onerror="this.remove()">Voir et changer les formulaires et les emails d’un pôle</a>
+    <a class="tuile" href="#r-importer"><img src="assets/COPY.png" alt="" loading="lazy" onerror="this.remove()">Préparer ce Portail à partir d’un autre festival</a>
+    <a class="tuile" href="#r-cloturer"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Clôturer l’édition</a>
+    <a class="tuile" href="#r-effacer"><img src="assets/ALERT.png" alt="" loading="lazy" onerror="this.remove()">Effacer les données personnelles</a>
     <a class="tuile" href="#r-document"><img src="assets/FILE.png" alt="" loading="lazy" onerror="this.remove()">Ouvrir un document</a>
     <a class="tuile" href="#r-mise-en-route"><img src="assets/HOME.png" alt="" loading="lazy" onerror="this.remove()">Préparer le Portail (Mise en route)</a>
     <a class="tuile" href="#r-habillage"><img src="assets/PHOTOS.png" alt="" loading="lazy" onerror="this.remove()">Couleurs, logo et nom du festival</a>
@@ -454,6 +459,7 @@ footer strong { color: var(--navy); }
 
   <article class="recette" id="r-confirmer" data-bloc>
     <header><img src="assets/PARTICIPANTS.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Valider le dossier final et confirmer la participation</h3></div></header>
+    <figure class="capture"><img src="assets/manuel/fiche-suivi.webp" alt="Le Suivi du dossier : listes déroulantes et avertissement avec « Aller au champ »" loading="lazy" width="1000" onerror="this.parentNode.remove();this.remove()"></figure>
     <p class="qui"><span class="puce violet">Organisatrice principale</span><span class="puce violet">Référente, dans ses pôles</span></p>
     <ol class="etapes">
       <li>Dans le menu, presse <b class="ui">Inscriptions</b>, étape <b class="ui">À confirmer</b>. Presse <b class="ui">Confirmer</b> sur sa ligne (deux appuis), ou ouvre sa fiche.</li>
@@ -518,14 +524,14 @@ footer strong { color: var(--navy); }
   </article>
 
   <article class="recette" id="r-contrat-signe" data-bloc>
-    <header><img src="assets/CONTRACT.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Ajouter un contrat signé reçu par email ou sur papier</h3></div></header>
+    <header><img src="assets/CONTRACT.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Ajouter un document reçu par email ou sur papier (contrat, assurance, preuve de paiement, hygiène)</h3></div></header>
     <p class="qui"><span class="puce violet">Référente du pôle</span></p>
     <ol class="etapes">
       <li>Ouvre la fiche de la personne (son dossier final doit être reçu).</li>
-      <li>À la ligne <b class="ui">Contrat signé</b>, presse <b class="ui">Ajouter le contrat signé</b>.</li>
-      <li>Choisis le PDF, ou une photo ou un scan du contrat papier (10 Mo au maximum).</li>
+      <li>À la ligne du document, presse <b class="ui">Ajouter le contrat signé</b>, <b class="ui">Ajouter l’attestation d’assurance</b>, <b class="ui">Ajouter la preuve de paiement</b> ou <b class="ui">Ajouter le justificatif d’hygiène</b>.</li>
+      <li>Choisis le PDF, ou une photo ou un scan du papier (10 Mo au maximum pour le contrat, 5 Mo pour les autres).</li>
     </ol>
-    <div class="resultat"><strong>Tu dois voir</strong><p>« ✓ Contrat signé rangé dans le dossier Administratif ». Le contrat compte comme s’il venait du formulaire, et le bouton devient « Remplacer le contrat signé ».</p></div>
+    <div class="resultat"><strong>Tu dois voir</strong><p>« ✓ Rangé dans le dossier Administratif ». Le document compte comme s’il venait du formulaire, et le bouton devient « Remplacer… ».</p></div>
     <div class="sipas"><strong>Si ça ne marche pas</strong><p>Un fichier Word est refusé : enregistre-le en PDF d’abord. Sans dossier final reçu, il n’y a pas encore de dossier où le ranger.</p></div>
   </article>
 
@@ -554,6 +560,7 @@ footer strong { color: var(--navy); }
 
   <article class="recette" id="r-inscriptions" data-bloc>
     <header><img src="assets/PARTICIPANTS.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Suivre les inscriptions, de la candidature à la confirmation</h3></div></header>
+    <figure class="capture"><img src="assets/manuel/inscriptions.webp" alt="La page Inscriptions : une ligne par personne, la couleur dit l’étape" loading="lazy" width="1000" onerror="this.parentNode.remove();this.remove()"></figure>
     <p class="qui"><span class="puce violet">Référente, dans ses pôles</span> <span class="puce">Organisatrice principale : tous les pôles</span></p>
     <ol class="etapes">
       <li>Dans le menu, presse <b class="ui">Inscriptions</b> : candidatures et participants sont ensemble, une ligne par personne.</li>
@@ -568,6 +575,7 @@ footer strong { color: var(--navy); }
 
   <article class="recette" id="r-bplanning" data-bloc>
     <header><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Faire le planning des bénévoles et l’envoyer</h3></div></header>
+    <figure class="capture"><img src="assets/manuel/planning-benevoles.webp" alt="Le planning des bénévoles : une colonne par équipe" loading="lazy" width="1000" onerror="this.parentNode.remove();this.remove()"></figure>
     <p class="qui"><span class="puce violet">Organisatrice principale</span> <span class="puce violet">Référente du pôle Bénévoles</span></p>
     <ol class="etapes">
       <li>Dans le menu, presse <b class="ui">Planning bénévoles</b>, puis choisis un jour.</li>
@@ -594,16 +602,74 @@ footer strong { color: var(--navy); }
 
   <article class="recette" id="r-remplir" data-bloc>
     <header><img src="assets/FILE.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Remplir le dossier final à la place de quelqu’un</h3></div></header>
+    <figure class="capture"><img src="assets/manuel/email-a-envoyer.webp" alt="L’email « dossier reçu » attend : Envoyer l’email ou Ne pas l’envoyer" loading="lazy" width="1000" onerror="this.parentNode.remove();this.remove()"></figure>
     <p class="qui"><span class="puce violet">Référente, dans ses pôles</span> <span class="puce">Organisatrice principale : tous les pôles</span></p>
     <ol class="etapes">
       <li>Ouvre la fiche de la personne (sa candidature doit être « Accepté »).</li>
-      <li>Dans <b class="ui">Suivi du dossier</b>, presse <b class="ui">Remplir le dossier à sa place</b>.</li>
+      <li>Dans <b class="ui">Suivi du dossier</b>, presse <b class="ui">✏️ Remplir le dossier de</b> (son prénom) à sa place.</li>
       <li>Le dossier s’ouvre dans un nouvel onglet, à son nom, avec un bandeau qui dit que c’est toi qui remplis.</li>
       <li>Remplis avec ce qu’elle t’a donné (email, téléphone, papier), puis envoie le dossier.</li>
       <li>Reviens sur sa fiche : relis, puis <b class="ui">Envoyer l’email</b> « dossier reçu », ou <b class="ui">Ne pas l’envoyer</b>.</li>
     </ol>
     <div class="resultat"><strong>Tu dois voir</strong><p>Le dossier « Reçu » dans sa fiche, et dans les Notes : « Dossier final rempli par … (à la place de la personne) ». L’onglet « Modifications dossier » garde aussi la trace.</p></div>
-    <div class="sipas"><strong>À savoir</strong><p>Le lien sert 6 heures. Il marche même si le dossier final est fermé au public. Une fois le dossier reçu, le bouton devient <b class="ui">Ouvrir son dossier (accueil et invité)</b>. La personne ne reçoit rien tant que tu n’envoies pas l’email.</p></div>
+    <div class="sipas"><strong>À savoir</strong><p>Le lien sert 6 heures. Il marche même si le dossier final est fermé au public. Une fois le dossier reçu, le bouton devient <b class="ui">✏️ Changer l’arrivée et l’invité de</b> (et son prénom). La personne ne reçoit rien tant que tu n’envoies pas l’email.</p></div>
+  </article>
+
+  <article class="recette" id="r-pole-formulaires" data-bloc>
+    <header><img src="assets/DOC.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Voir et changer les formulaires et les emails d’un pôle</h3></div></header>
+    <figure class="capture"><img src="assets/manuel/formulaire-pole.webp" alt="L’aperçu de la candidature d’un pôle, avec le bandeau orange" loading="lazy" width="1000" onerror="this.parentNode.remove();this.remove()"></figure>
+    <p class="qui"><span class="puce violet">Référente, dans ses pôles</span> <span class="puce">Organisatrice principale : tous les pôles</span></p>
+    <ol class="etapes">
+      <li>Dans le menu, presse <b class="ui">Réglages</b>, puis le pôle.</li>
+      <li><b class="ui">Formulaire 1 : candidature</b> : les questions à gauche, l’aperçu à droite. Change une question : l’aperçu la montre tout de suite. Presse <b class="ui">Enregistrer</b> quand c’est bien.</li>
+      <li><b class="ui">Formulaire 2 : dossier final</b> : la liste de ce qu’il faut préparer, et l’aperçu du dossier final.</li>
+      <li><b class="ui">Emails</b> : en haut, <b class="ui">Comme la personne les reçoit</b>. Touche un email pour le voir, puis <b class="ui">M’envoyer un test</b> pour le recevoir dans ta boîte.</li>
+      <li><b class="ui">Vérifier</b> : ce qui est prêt (✓) et ce qui manque (!). Presse <b class="ui">Aller au champ</b> pour y aller.</li>
+    </ol>
+    <div class="resultat"><strong>Tu dois voir</strong><p>Dans l’aperçu, un bandeau orange : « Rien n’est enregistré ni envoyé ». Les boutons du bandeau passent d’une page à l’autre sans rien remplir.</p></div>
+    <div class="sipas"><strong>À savoir</strong><p>L’aperçu prend un prénom d’exemple (Léa). Le test d’email part seulement à l’adresse que tu écris, avec [TEST] dans l’objet. Un email qui ne peut pas partir dit ce qui manque.</p></div>
+  </article>
+
+  <article class="recette" id="r-importer" data-bloc>
+    <header><img src="assets/COPY.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Préparer ce Portail à partir d’un autre festival (importer)</h3></div></header>
+    <p class="qui"><span class="puce">Administrateur</span></p>
+    <ol class="etapes">
+      <li>Dans <b class="ui">Réglages</b>, <b class="ui">Administration</b>, bloc <b class="ui">Importer un festival</b>.</li>
+      <li>Choisis d’où : <b class="ui">Les exemples</b>, <b class="ui">Un autre Portail</b> (colle l’adresse de son Google Sheet) ou <b class="ui">Un fichier de réglages exporté</b>.</li>
+      <li>Choisis pour les dates : avancer d’un an, les garder, ou avancer de deux ans.</li>
+      <li>Presse <b class="ui">Voir ce qui sera copié</b>. Lis la liste, vérifie les dates, et range à la main les pôles qui n’ont pas le même nom.</li>
+      <li>Écris <b class="ui">IMPORTER</b>, puis presse <b class="ui">Faire la sauvegarde et importer</b>.</li>
+    </ol>
+    <div class="resultat"><strong>Tu dois voir</strong><p>« Import fait », avec le nom de la sauvegarde faite juste avant. Ensuite, relis la Mise en route et l’onglet <b class="ui">Vérifier</b> de chaque pôle.</p></div>
+    <div class="sipas"><strong>À savoir</strong>
+      <p>Copié : réglages, pôles, textes des emails, questions. Jamais : les personnes, les dossiers, les emails envoyés, les fichiers du Drive, les contrats, l’adresse de test, les listes d’emails.</p>
+      <p>Les exemples remplissent seulement ce qui est vide. Pour revenir en arrière : <b class="ui">Annuler le dernier import</b>, écris <b class="ui">ANNULER</b>. Les inscriptions arrivées depuis ne bougent pas.</p>
+      <p>« Ce Sheet ne s’ouvre pas » : il doit être sur le même compte Google, ou partagé avec lui. Le Portail ne change jamais un partage.</p>
+    </div>
+  </article>
+
+  <article class="recette" id="r-cloturer" data-bloc>
+    <header><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Clôturer l’édition à la fin du festival</h3></div></header>
+    <p class="qui"><span class="puce">Administrateur</span></p>
+    <ol class="etapes">
+      <li>Dans <b class="ui">Inscriptions</b>, presse <b class="ui">Exporter la liste (CSV)</b> si tu veux garder la liste.</li>
+      <li>Dans <b class="ui">Administration</b>, bloc <b class="ui">Clôturer l’édition</b>, écris <b class="ui">CLÔTURER</b>.</li>
+      <li>Presse <b class="ui">Faire la sauvegarde et clôturer</b>.</li>
+    </ol>
+    <div class="resultat"><strong>Tu dois voir</strong><p>« Édition clôturée », avec le nom de la sauvegarde. Les candidatures, le dossier final et les bénévoles sont fermés. Rien n’est effacé.</p></div>
+  </article>
+
+  <article class="recette" id="r-effacer" data-bloc>
+    <header><img src="assets/ALERT.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Effacer les données personnelles</h3></div></header>
+    <p class="qui"><span class="puce">Administrateur</span></p>
+    <ol class="etapes">
+      <li>Seulement quand tu le décides (par exemple quelques mois après le festival, comme le dit le contrat). Rien ne s’efface tout seul.</li>
+      <li>Dans <b class="ui">Administration</b>, bloc <b class="ui">Effacer les données personnelles</b>, presse <b class="ui">Voir ce qui sera effacé</b>.</li>
+      <li>Écris <b class="ui">EFFACER</b>, puis presse <b class="ui">Effacer les données personnelles</b>.</li>
+      <li>Dans le Drive, supprime toi-même les dossiers des personnes.</li>
+    </ol>
+    <div class="resultat"><strong>Tu dois voir</strong><p>Le nombre de lignes effacées et de sauvegardes mises à la corbeille. Les réglages, les pôles, les textes et les questions restent.</p></div>
+    <div class="sipas"><strong>Attention</strong><p>Ce n’est pas réversible : les sauvegardes partent aussi, puisqu’elles contiennent les mêmes données.</p></div>
   </article>
 
   <article class="recette" id="r-document" data-bloc>
@@ -614,7 +680,7 @@ footer strong { color: var(--navy); }
       <li>Presse le bouton du document : <b class="ui">Ouvrir le document</b>, <b class="ui">Ouvrir le contrat</b> ou <b class="ui">Ouvrir la preuve de paiement</b>.</li>
     </ol>
     <div class="resultat"><strong>Tu dois voir</strong><p>Le document dans un nouvel onglet. Le Portail va le chercher pour toi : aucun compte Google n’est demandé.</p></div>
-    <div class="sipas"><strong>Si ça ne marche pas</strong><p>Au-delà de 8 Mo, le Portail refuse de l’ouvrir. Le message qui s’affiche à côté du bouton contient alors un lien <b class="ui">Ouvrir dans le Drive</b> qui ouvre ce fichier précis. Tu peux aussi parcourir le Drive du festival (il faut y avoir accès avec ton compte Google).</p><p>Si ton navigateur bloque la nouvelle fenêtre, autorise les fenêtres pour ce site.</p></div>
+    <div class="sipas"><strong>Si ça ne marche pas</strong><p>Au-delà de 8 Mo, le Portail refuse de l’ouvrir. Le message qui s’affiche à côté du bouton contient alors un lien <b class="ui">Ouvrir dans le Drive</b> qui ouvre ce fichier précis. Tu peux aussi parcourir <a href="https://drive.google.com/drive/folders/13yah5xutm8t4j99_OpoOUjt-hGXIte3P" target="_blank" rel="noopener noreferrer">le Drive du festival</a> (il faut y avoir accès avec ton compte Google).</p><p>Si ton navigateur bloque la nouvelle fenêtre, autorise les fenêtres pour ce site.</p></div>
   </article>
 
   <p class="groupe-titre">Réglages de l’équipe</p>
@@ -781,14 +847,14 @@ footer strong { color: var(--navy); }
     <p class="qui"><span class="puce violet">Organisatrice principale</span><span class="puce violet">Référente, dans ses pôles</span></p>
     <ol class="etapes">
       <li>Dans le menu, presse <b class="ui">Réglages</b>, puis ouvre le pôle.</li>
-      <li>Presse l’onglet <b class="ui">À fournir</b>.</li>
+      <li>Presse l’onglet <b class="ui">Formulaire 2 : dossier final</b>.</li>
       <li>Dans <b class="ui">Ce que la personne doit préparer</b>, décoche les lignes qui ne s’appliquent pas à ce pôle.</li>
       <li>Sous <b class="ui">Tes propres lignes</b>, presse <b class="ui">Ajouter une ligne</b> et écris ce que tu veux demander en plus.</li>
       <li>Presse <b class="ui">Enregistrer la liste</b>.</li>
     </ol>
     <div class="resultat"><strong>Tu dois voir</strong><p>« Liste enregistrée ». La liste est écrite dans l’email d’acceptation du pôle, sous « Prépare ces documents et ces informations ».</p></div>
     <div class="sipas"><strong>À savoir</strong>
-      <p>Cette liste change le texte de l’email, pas les champs du formulaire du dossier final. Le formulaire demande toujours ce que le pôle exige : le contrat signé, la preuve de paiement pour les pôles payants, l’assurance (ou son explication), et le justificatif d’hygiène pour les food trucks.</p>
+      <p>À droite, l’aperçu montre le dossier final de ce pôle. Cette liste change le texte de l’email, pas les champs du formulaire du dossier final. Le formulaire demande toujours ce que le pôle exige : le contrat signé, la preuve de paiement pour les pôles payants, l’assurance (ou son explication), et le justificatif d’hygiène pour les food trucks.</p>
       <p>« Garde au moins une ligne dans la liste » : une liste vide n’est pas acceptée.</p>
     </div>
   </article>

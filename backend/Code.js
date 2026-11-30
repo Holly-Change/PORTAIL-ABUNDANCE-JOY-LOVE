@@ -1,4 +1,3 @@
-// Deployed by GitHub deploy tool (test 30-11-2026)
 /**
 
  * PORTAIL FESTIVAL : modèle pour un nouveau client
@@ -33,13 +32,13 @@
 
 // ===================== À REMPLIR POUR CHAQUE CLIENT =====================
 // Les 4 lignes suivantes sont les SEULES à changer dans le code pour un nouveau client. Tout le reste se règle dans le Portail.
-const FESTIVAL = 'The Abundance of Joy & Love';                 // nom par défaut (remplacé par « Nom de l'édition » dans le Portail)
+const FESTIVAL = 'Mon Festival 2027';                 // nom par défaut (remplacé par « Nom de l'édition » dans le Portail)
 
-const ACCESS_CODE = '811bc40ed80cfc124b3c430f65d42345';                // vérifié par le script seulement (il n'est plus écrit dans index.html)
+const ACCESS_CODE = 'CODE-A-CHANGER';                // vérifié par le script seulement (il n'est plus écrit dans index.html)
 
-const ROOT_FOLDER_ID = '1qD1SZ5QfVASa7VuhNL-vD_E8x8meYGSj';         // l'identifiant du dossier Drive principal du client
+const ROOT_FOLDER_ID = 'ID-DU-DOSSIER-DRIVE';         // l'identifiant du dossier Drive principal du client
 
-const SHEET_ID = '1NacdSyz-wTfKwwwnPgM8AF8MMUspsKY-A2CSJ2GIywo';                      // l'identifiant du Sheet de la 1re édition (les éditions suivantes sont dans la liste des éditions)
+const SHEET_ID = 'ID-DU-SHEET';                      // l'identifiant du Sheet de la 1re édition (les éditions suivantes sont dans la liste des éditions)
 // ========================================================================
 
 // ---- Éditions : chaque édition a son Sheet et son dossier Drive. Le script, les comptes, le mot de passe administrateur et les options sont ceux du CLIENT.
@@ -118,7 +117,7 @@ function clesDeEdition_(props, prefixes) {
   });
 }
 
-const VERSION = 'm2.7';
+const VERSION = 'm2.8';
 
 const CATEGORIES = ['Artiste', 'Atelier', 'Bien-être', 'Artisan', "Services", 'Restauration', 'Autre'];
 
@@ -454,7 +453,7 @@ function doPost(e) {
       if (essais >= 60) return json_({ ok: false, error: 'Trop d\'essais. Réessaie dans quelques minutes ou utilise ton lien personnel.' });
       cache.put('essais_code', String(essais + 1), 600);
       if (!codePartageActif_()) return json_({ ok: false, error: "Le code partagé n'est plus accepté. Utilise le lien personnel reçu par email." });
-      return clean_(data.access_code).toUpperCase() === ACCESS_CODE.toUpperCase() ? json_({ ok: true }) : json_({ ok: false, error: 'Ce code ne correspond pas. Vérifie le message que tu as reçu.' });
+      return clean_(data.access_code).toUpperCase() === ACCESS_CODE ? json_({ ok: true }) : json_({ ok: false, error: 'Ce code ne correspond pas. Vérifie le message que tu as reçu.' });
     }
     if (data.kind === 'dossier_lookup') { stage = 'lookup'; return json_(rechercherDossier_(data)); }
     if (data.kind === 'planning_benevole') { stage = 'planning_benevole'; return json_(planningBenevolePublic_(data.token)); }   // m2.6 : page personnelle du bénévole
@@ -473,7 +472,7 @@ function doPost(e) {
       data.category = dossierLie.pole;
     } else {
       if (data.kind === 'participant' && !codePartageActif_()) throw new Error("Le code partagé n'est plus accepté. Utilise le lien personnel reçu par email.");
-      if (data.kind !== 'volunteer' && clean_(data.access_code).toUpperCase() !== ACCESS_CODE.toUpperCase()) throw new Error("Code d'accès incorrect.");   // v3.77 : la candidature bénévole est publique (limitée par limiterDemandes_), sans code
+      if (data.kind !== 'volunteer' && clean_(data.access_code).toUpperCase() !== ACCESS_CODE) throw new Error("Code d'accès incorrect.");   // v3.77 : la candidature bénévole est publique (limitée par limiterDemandes_), sans code
     }
 
     if (data.kind === 'volunteer' || (data.kind === 'participant' && !dossierLie)) limiterDemandes_(data.kind, data);

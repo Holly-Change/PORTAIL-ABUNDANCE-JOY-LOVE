@@ -1,24 +1,30 @@
 # Deploy tool: Apps Script backend for ABUNDANCE Portail LIVE
-# - "pull": copies the live script code into backend/ (automatic when backend/ is empty)
-# - "deploy": pushes backend/ and updates the SAME live deployment (URL unchanged)
+# Runs on GitHub, not in a chat. Triggers:
+#   - any change in backend/ pushed to main  -> deploy
+#   - Actions tab > Deploy backend > Run workflow (mode: deploy or pull)
+# The 4 client lines (FESTIVAL, ACCESS_CODE, ROOT_FOLDER_ID, SHEET_ID) are NEVER stored here:
+# they are read from the live script at deploy time and put back in.
+# The live web app URL never changes (same DEPLOYMENT_ID).
 name: Deploy backend
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "pull = snapshot live code, deploy = publish backend/"
+        description: "deploy = publish backend/, pull = copy live code into backend/ (client lines hidden)"
         required: true
         default: deploy
         type: choice
-        options: [pull, deploy]
+        options: [deploy, pull]
   push:
     branches: [main]
-    paths: ["backend/**", ".github/workflows/deploy-backend.yml"]
+    paths: ["backend/**"]
 permissions:
   contents: write
 concurrency: deploy-backend
 env:
   DEPLOYMENT_ID: AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ
+  SCRIPT_ID: 1_LmWeHwzNK8alnUt6_Ff0QVc2vcmORAjZoVoKV9J-Wt5bZLu1jWoD1iP
+  CLIENT_LINES: "^const (FESTIVAL|ACCESS_CODE|ROOT_FOLDER_ID|SHEET_ID) "
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -30,23 +36,40 @@ jobs:
       - name: Google login (secret CLASPRC_JSON)
         env: { CLASPRC: "${{ secrets.CLASPRC_JSON }}" }
         run: printf '%s' "$CLASPRC" > ~/.clasprc.json
-      - name: Which mode
-        id: m
+      - name: Read live script (backup + client lines)
         run: |
-          if [ "${{ inputs.mode }}" = "pull" ] || [ ! -f backend/appsscript.json ]; then echo "mode=pull" >> $GITHUB_OUTPUT; else echo "mode=deploy" >> $GITHUB_OUTPUT; fi
-      - name: Snapshot live code
-        if: steps.m.outputs.mode == 'pull'
-        run: |
+          mkdir -p /tmp/live && cd /tmp/live
+          echo "{\"scriptId\":\"$SCRIPT_ID\"}" > .clasp.json
           clasp pull
-          git config user.name "deploy-bot"; git config user.email "deploy-bot@users.noreply.github.com"
-          git add backend && git commit -m "Snapshot live backend" || echo "nothing new"
-          git push
-      - name: Publish backend (same URL)
-        if: steps.m.outputs.mode == 'deploy'
+          grep -E "$CLIENT_LINES" Code.js > /tmp/client-lines.txt
+          test "$(wc -l < /tmp/client-lines.txt)" = "4" || { echo "Client lines not found in live script: stop"; exit 1; }
+          echo "Live script read, 4 client lines found (not shown)."
+      - name: Pull mode (copy live code, hide client lines)
+        if: inputs.mode == 'pull'
         run: |
+          cp /tmp/live/*.js /tmp/live/appsscript.json backend/
+          sed -i -E "s#^const FESTIVAL = .*#const FESTIVAL = 'Mon Festival 2027';#; s#^const ACCESS_CODE = .*#const ACCESS_CODE = 'CODE-A-CHANGER';#; s#^const ROOT_FOLDER_ID = .*#const ROOT_FOLDER_ID = 'ID-DU-DOSSIER-DRIVE';#; s#^const SHEET_ID = .*#const SHEET_ID = 'ID-DU-SHEET';#" backend/Code.js
+          git config user.name "deploy-bot"; git config user.email "deploy-bot@users.noreply.github.com"
+          git add backend && git commit -m "Copy of live backend (client lines hidden)" || echo "nothing new"
+          git push
+      - name: Deploy mode (put client lines back, publish, same URL)
+        if: inputs.mode != 'pull'
+        run: |
+          [ -f backend/appsscript.json ] || cp /tmp/live/appsscript.json backend/
+          python3 - <<'EOF'
+          import re
+          lines = open('/tmp/client-lines.txt').read().splitlines()
+          live = {re.match(r'const (\w+) ', l).group(1): l for l in lines}
+          p = 'backend/Code.js'
+          out = []
+          for l in open(p).read().split('\n'):
+              m = re.match(r'const (FESTIVAL|ACCESS_CODE|ROOT_FOLDER_ID|SHEET_ID) ', l)
+              out.append(live[m.group(1)] if m else l)
+          open(p, 'w').write('\n'.join(out))
+          EOF
           clasp push -f
           clasp deploy -i "$DEPLOYMENT_ID" -d "deploy ${GITHUB_SHA::7}"
-          clasp deployments | tee deploy-result.txt
+          clasp deployments | grep "$DEPLOYMENT_ID" | tee deploy-result.txt
       - name: Save result
         if: always()
         uses: actions/upload-artifact@v4

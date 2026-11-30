@@ -650,9 +650,10 @@ function ajouterSuivi_(p, envoyerAccuse) {
 
 function controleConfirmation_(ligne) {
   const payant = String(lirePole_(ligne['Pôle']).payant || '').toUpperCase() === 'OUI';
-  if (ligne['Sélection'] !== 'Accepté') return 'La sélection doit être « Accepté ».';
-  if (ligne['Dossier final'] !== 'Validé') return 'Le dossier final doit être « Validé ».';
-  if (payant && ligne['Paiement'] !== 'Vérifié') return 'Le paiement doit être « Vérifié ».';
+  // m2.8 : chaque refus dit OÙ agir et quoi choisir ; le Portail ajoute « Aller au champ ».
+  if (ligne['Sélection'] !== 'Accepté') return 'Dans Suivi du dossier, mets « Sélection » sur « Accepté ».';
+  if (ligne['Dossier final'] !== 'Validé') return 'Dans Suivi du dossier, mets « Dossier final » sur « Validé » (après avoir lu le dossier).';
+  if (payant && ligne['Paiement'] !== 'Vérifié') return 'Dans Suivi du dossier, mets « Paiement » sur « Vérifié » (après avoir vu la preuve de paiement).';
   return '';
 }
 
@@ -745,16 +746,22 @@ const LIENS_FACULTATIFS = { lien_faq: 'Lien de la FAQ', lien_infos_pratiques: 'L
 // Statuts du Journal : À envoyer, Envoyé, Erreur, En attente (limite Google), Ignoré, Annulé
 // =====================================================================
 // Liste « à préparer » de l'email d'acceptation : celle de la référente (Réglages > Pôles) ou, à défaut, une liste de départ adaptée au pôle.
+// m2.8 : la liste suit exactement ce que le dossier final demande à ce pôle (index.html : afficherDocuments, IBAN, hygiène, accueil, invité).
 function listeAPreparerDefaut_(pole, payant) {
-  const l = ['• Ton contrat signé (PDF ou photo)'];
-  if (pole === 'Atelier') l.push('• Ton IBAN (le paiement se fait uniquement par virement bancaire)');
-  if (payant) l.push("• Ta preuve de paiement HelloAsso (PDF ou capture d'écran)");
-  if (pole !== 'Artiste') l.push("• Ton attestation d'assurance responsabilité civile (PDF ou photo)");
+  const l = [contratObligatoire_() || pole === 'Atelier' ? '• Ton contrat signé (PDF ou photo)' : '• Ton contrat signé, si tu en as un (PDF ou photo)'];
+  if (payant) l.push("• Ta preuve de paiement (PDF ou capture d'écran)");
+  if (pole !== 'Artiste') l.push("• Ton attestation d'assurance responsabilité civile (PDF ou photo), ou une phrase qui explique pourquoi tu n'en as pas");
+  if (pole === 'Restauration') l.push("• Ton justificatif d'hygiène alimentaire (PDF ou photo), ou une phrase qui explique pourquoi tu en es exempté·e");
+  if (IBAN_POLES.indexOf(pole) >= 0) l.push('• Ton IBAN, si tu es payé·e par le festival (virement bancaire)');
   l.push("• Ta photo principale, et jusqu'à 6 photos en plus");
   l.push('• Ton titre, ta phrase courte, ton texte de présentation et ta bio');
   l.push('• Tes liens : site, réseaux, vidéo');
-  if (pole === 'Atelier') l.push('• Les dates d’arrivée et de départ de ton invité et ses coordonnées (nom, prénom, téléphone), si tu viens avec un invité');
-  if (['Artiste', 'Atelier', 'Bien-être', 'Artisan'].indexOf(pole) >= 0) l.push('• Tes besoins techniques (son, surface, électricité selon ton pôle)');
+  let accueil = false, invite = false;
+  try { accueil = poleAccueil_(pole); invite = inviteRegles_(pole).possible; } catch (err) { accueil = INVITE_POLES_DEFAUT.indexOf(pole) >= 0; }
+  if (accueil) l.push('• Ton accueil : date et heure d’arrivée, transport, date et heure de départ, repas');
+  if (invite) l.push('• Ton invité, si tu viens avec quelqu’un : nom, prénom, téléphone, dates d’arrivée et de départ');
+  if (accueil) l.push('• Tes besoins techniques : durée, nombre de personnes, son, et ta fiche technique en PDF si tu en as une');
+  else l.push('• Ton espace : largeur et profondeur souhaitées, électricité dont tu as besoin');
   return l.join('\n');
 }
 function texteAPreparer_(pole, info, payant) {
@@ -857,8 +864,11 @@ function verifierAccueil_(category, a) {
     lignes.push('Invité : à donner plus tard' + (regles.texte ? ' (avant le ' + regles.texte + ')' : ''));
   } else if (s('invite') === 'Oui') {
     if (!s('guest_last') || !s('guest_first')) return err('Indique le nom et le prénom de ton invité.');
+    // m2.8 : au moins une lettre (un tiret ou un point seul est refusé ; un nom d'une seule lettre, comme 王, passe) et au moins 6 chiffres au téléphone.
+    if (!/\p{L}/u.test(s('guest_last')) || !/\p{L}/u.test(s('guest_first'))) return err('Indique le vrai nom et le vrai prénom de ton invité (pas un tiret ou un point).');
     if (s('guest_email') && !/^\S+@\S+\.\S+$/.test(s('guest_email'))) return err('L’adresse email de ton invité ne semble pas valide.');
     if (!s('guest_phone')) return err('Indique le téléphone de ton invité.');
+    if (s('guest_phone').replace(/\D/g, '').length < 6) return err('Le téléphone de ton invité ne semble pas valide (au moins 6 chiffres).');
     lignes.push('Invité : ' + s('guest_first') + ' ' + s('guest_last') + (s('guest_email') ? ', ' + s('guest_email') : '') + ', ' + s('guest_phone'));
     // Les dates précises de l'invité sont toujours demandées. Une page restée ouverte avec l'ancien « en même temps que moi » reste comprise.
     const sameA = !dateOk(s('guest_arrival_date')) && s('guest_same_arrival') === 'Oui', sameD = !dateOk(s('guest_departure_date')) && s('guest_same_departure') === 'Oui';

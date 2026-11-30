@@ -612,6 +612,11 @@ li .ico-btn img { width: 24px; height: 24px; }
 .marque-benevole { margin-left: 8px; font-size: 1.05em; }
 .marque-doree { color: var(--hc-d9a21b, #d9a21b); }
 .marque-noire { color: #111; }
+.admin-import, .admin-cloture { margin-top: 26px; padding: 16px; border: 2px solid #C9CDE3; border-radius: 14px; background: #FAFBFE; }   /* m2.8 */
+.admin-import h3, .admin-cloture h3 { margin-top: 0; }
+.imp-annuler { margin-top: 18px; padding-top: 14px; border-top: 1px solid #E3E5F2; }
+.admin-effacer { margin-top: 26px; padding: 16px; border: 2px solid #C62828; border-radius: 14px; background: #FFF6F5; }
+.admin-effacer h3 { color: #8A1C14; margin-top: 0; }
 .admin-nouvelle-edition { margin-top: 26px; padding: 16px; border: 2px solid #C62828; border-radius: 14px; background: #FFF6F5; }
 .admin-nouvelle-edition h3 { color: #8A1C14; margin-top: 0; }
 .ne-liste { margin: 6px 0 12px 18px; }
@@ -1000,8 +1005,8 @@ h1, h2, h3, .titre-page h1 { font-family: var(--police-titres); font-weight: 600
 .carte-decompte strong { font-size: 1.5rem; line-height: 1.1; } .decompte-petit { font-size: .82rem; opacity: .95; }
 .menu .bas .btn-doux { color: var(--cd-encre); background: rgba(255, 255, 255, .85); border-color: transparent; }
 .menu .bas .btn-doux:hover { background: #FFFFFF; }
-.version { color: #8A8DA3; } .compte-qui { color: var(--cd-encre); }
-.propulse { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: .78rem; color: #8A8DA3; }
+.version { color: #5A5C7A; } .compte-qui { color: var(--cd-encre); }
+.propulse { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: .78rem; color: #5A5C7A; }   /* m2.8 : lisible (contraste AA) */
 .propulse img { width: 18px; height: auto; }
 /* connexion : le logo de l'événement au-dessus */
 .connexion { background: #FFFFFF; border-radius: 12px 40px 12px 12px; padding: 28px 26px 22px; box-shadow: var(--cd-ombre); text-align: center; }
@@ -1036,6 +1041,39 @@ p.alerte:not(:empty) { background: #FFF1EF; border-radius: 12px; padding: 10px 1
 .remplir-sa-place { margin-top: 16px; padding-top: 14px; border-top: 1px solid #ECEEF6; }
 .remplir-sa-place[hidden] { display: none; }
 #mail-ignorer { margin-left: 8px; }
+
+/* m2.8 : bandeau « Nouvelle version » (page restée ouverte avec une ancienne version) */
+#bandeau-maj { position: fixed; top: 0; left: 0; right: 0; z-index: 3000; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; padding: 10px 14px; background: #3E4470; color: #FFFFFF; font-weight: 600; box-shadow: 0 6px 18px rgba(47, 53, 84, .25); }
+#bandeau-maj[hidden] { display: none; }
+#bandeau-maj button { background: #FFFFFF; color: #2F3554; border: 0; border-radius: 12px; padding: 8px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* m2.8 : Réglages du pôle : constructeur à gauche, aperçu à droite (en dessous sur un petit écran) */
+.pole-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 18px; align-items: start; }
+@media (max-width: 1100px) { .pole-deux { grid-template-columns: 1fr; } }
+.apercu-bloc { position: sticky; top: 12px; }
+.apercu-cadre { width: 100%; height: 70vh; min-height: 520px; border: 1.5px solid #C9CDE3; border-radius: 18px; background: #FFFFFF; }
+.apercu-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.emails-recus-choix { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.emails-recus-choix button[aria-pressed="true"] { background: var(--hc-636edc, #636EDC); color: #FFFFFF; border-color: transparent; }
+.mail-recu { border: 1.5px solid #E3E5F2; border-radius: 14px; padding: 12px; background: #FAFBFE; }
+.mail-objet { font-weight: 700; margin: 0 0 8px; }
+.mail-texte { white-space: pre-wrap; font: inherit; margin: 0; }
+.emails-recus-test { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.emails-recus-test input { flex: 1 1 220px; min-height: 44px; }
+.emails-recus-test .meta { flex-basis: 100%; margin: 0; }
+.verif-liste { list-style: none; margin: 12px 0; padding: 0; }
+.verif-liste li { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid #ECEEF6; }
+.verif-liste li:first-child { border-top: 0; }
+.verif-etat { flex: 0 0 120px; font-weight: 700; }
+.verif-liste li.ok .verif-etat { color: #1C6B5A; }
+.verif-liste li.ko .verif-etat { color: #A1370F; }
+.verif-texte { flex: 1 1 240px; }
+.verif-texte p { margin: 2px 0 0; }
+
+/* m2.8 : lisibilité. Les boutons pleins en bleu plus profond (texte blanc lisible, contraste AA). Initiales des personnes sur un gris plus foncé. */
+.btn:not(.btn-doux):not(.btn-doux-clair):not(.btn-danger) { background-color: var(--hc-4a54c2, #4A54C2); }
+.insc-photo { background-color: #5A5C7A; }
+.insc-piste.non-concerne { color: #5A5C7A; }
 </style>
 <script src="habillage.js"></script>
 <script>try { Habillage.depuisMemoire('portail'); } catch (e) { /* habillage facultatif */ }</script>
@@ -1044,6 +1082,7 @@ p.alerte:not(:empty) { background: #FFF1EF; border-radius: 12px; padding: 10px 1
 <body>
 
 <div id="splash" hidden aria-hidden="true"><img src="assets/LOTUS%20PORTAL%20LOGO.png" alt=""><p>Portail Festival</p><p class="splash-sous" data-habillage="nom_app"></p></div>
+<div id="bandeau-maj" role="status" hidden><span>Une nouvelle version du Portail est prête.</span><button type="button" id="bandeau-maj-bouton">Mettre à jour</button></div>
 <section id="ecran-connexion">
   <form class="connexion" id="form-connexion" action="#" method="post">
     <div class="logo-evenement-anneau" id="logo-connexion-anneau" hidden><img class="logo-evenement" id="logo-connexion" data-habillage="logo" alt="Logo du festival" hidden></div>
@@ -1268,7 +1307,7 @@ p.alerte:not(:empty) { background: #FFF1EF; border-radius: 12px; padding: 10px 1
 </div>
 
 <script>
-const VERSION_PAGE = 'm2.7';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
+const VERSION_PAGE = 'm2.8';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec';
 const STATUTS = ['À étudier', 'Accepté', "Liste d'attente", 'Refusé'];
 const STATUTS_BENEVOLES = STATUTS.concat(['Confirmé', 'Désistement']);   // un bénévole peut aussi être confirmé, ou se désister
@@ -1588,9 +1627,9 @@ async function chargerInscriptions(force) {
 function cibleAlerte(txt) {
   const t = String(txt || '');
   if (!t) return null;
-  if (/dossier final doit/i.test(t)) return { ou: '« Dossier final », dans le Suivi du dossier', sel: '#st-Dossier-final' };
-  if (/paiement doit/i.test(t)) return { ou: '« Paiement », dans le Suivi du dossier', sel: '#st-Paiement' };
-  if (/sélection doit/i.test(t)) return { ou: 'la Sélection, en haut du Suivi', sel: '.statuts-boutons' };
+  if (/« Dossier final »|dossier final doit/i.test(t)) return { ou: '« Dossier final », dans le Suivi du dossier', sel: '#st-Dossier-final' };
+  if (/« Paiement » sur|paiement doit/i.test(t)) return { ou: '« Paiement », dans le Suivi du dossier', sel: '#st-Paiement' };
+  if (/« Sélection » sur|sélection doit/i.test(t)) return { ou: 'la Sélection, en haut du Suivi', sel: '.statuts-boutons' };
   if (/Contrat à ajouter/i.test(t)) return { ou: 'la carte « Contrat à envoyer (le nôtre) »', sel: '.carte-contrat' };
   if (/contrat sign/i.test(t)) return { ou: 'la ligne « Contrat signé », sous le Suivi', sel: '.doc-contrat' };
   if (/preuve de paiement/i.test(t)) return { ou: '« Paiement », dans le Suivi du dossier', sel: '#st-Paiement' };
@@ -3142,7 +3181,7 @@ async function construireQuestions(z, p) {
   const etat = el('p', 'aide-statut', r.liste ? 'Questions réglées pour ce festival.' : 'Questions du modèle (rien de réglé pour l’instant).'); bloc.appendChild(etat);
   const zone = el('div', 'q-liste'); bloc.appendChild(zone);
   const modif = el('p', 'q-modif', 'Modifications pas encore enregistrées'); modif.hidden = true;
-  const touche = () => { modif.hidden = false; };
+  const touche = () => { modif.hidden = false; clearTimeout(touche.t); touche.t = setTimeout(() => apercuEnvoyerQuestions(p.nom, qPourEnvoi(liste)), 400); };   // m2.8 : l'aperçu suit sans enregistrer
   function dessiner() {
     zone.innerHTML = '';
     const visibles = liste.filter((q) => !q.cache);
@@ -3233,10 +3272,12 @@ async function construireQuestions(z, p) {
 
 function construirePole(z, p, r) {
   const barre = el('div', 'onglets onglets-pole'); barre.setAttribute('role', 'tablist');
-  const parties = { infos: el('div', 'onglet-contenu'), questions: el('div', 'onglet-contenu'), fournir: el('div', 'onglet-contenu'), emails: el('div', 'onglet-contenu') };
-  const noms = [['infos', 'Infos'], ['questions', 'Questions'], ['fournir', 'À fournir'], ['emails', 'Emails']];
-  let questionsFaites = false;
-  const choisir = (k) => { REGLAGES_SOUS_ONGLETS[p.nom] = k; if (k === 'questions' && !questionsFaites) { questionsFaites = true; construireQuestions(parties.questions, p); } noms.forEach((n) => { parties[n[0]].hidden = n[0] !== k; barre.querySelector('[data-sous="' + n[0] + '"]').setAttribute('aria-selected', String(n[0] === k)); }); };
+  // m2.8 : Formulaire 1 (questions + aperçu en direct), Formulaire 2 (à fournir + aperçu du dossier), Emails (+ comme reçus, test), Vérifier.
+  const parties = { infos: el('div', 'onglet-contenu'), questions: el('div', 'onglet-contenu'), fournir: el('div', 'onglet-contenu'), emails: el('div', 'onglet-contenu'), verifier: el('div', 'onglet-contenu') };
+  const noms = [['infos', 'Infos'], ['questions', 'Formulaire 1 : candidature'], ['fournir', 'Formulaire 2 : dossier final'], ['emails', 'Emails'], ['verifier', 'Vérifier']];
+  let questionsFaites = false, verifierFait = false;
+  const choisir = (k) => { REGLAGES_SOUS_ONGLETS[p.nom] = k; if (k === 'questions' && !questionsFaites) { questionsFaites = true; const g = el('div', 'pole-deux'); const gq = el('div', ''); g.appendChild(gq); g.appendChild(blocApercu(p, '1')); parties.questions.appendChild(g); construireQuestions(gq, p); }
+    if (k === 'verifier') { verifierFait = true; construireVerifier(parties.verifier, p, choisir); } noms.forEach((n) => { parties[n[0]].hidden = n[0] !== k; barre.querySelector('[data-sous="' + n[0] + '"]').setAttribute('aria-selected', String(n[0] === k)); }); };
   noms.forEach((n) => { const b = el('button', '', n[1]); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.sous = n[0]; b.addEventListener('click', () => choisir(n[0])); barre.appendChild(b); });
   z.appendChild(barre); noms.forEach((n) => z.appendChild(parties[n[0]]));
   // --- Infos
@@ -3317,7 +3358,7 @@ function construirePole(z, p, r) {
     const valeur = lignes.join('\n') === standard.join('\n') ? '' : lignes.join('\n');   // la liste de départ reste la liste de départ
     return gardeReglages(await appelReglages({ op: 'pole_ecrire', nom: p.nom, champs: { a_preparer: valeur } }));
   }, 'Liste enregistrée'));
-  ck.appendChild(bF); ck.appendChild(sF); fo.appendChild(ck);
+  ck.appendChild(bF); ck.appendChild(sF); { const g = el('div', 'pole-deux'); g.appendChild(ck); g.appendChild(blocApercu(p, 'dossier')); fo.appendChild(g); }
   // --- Emails : les 6 emails de ce pôle
   const em = parties.emails; const bl = el('section', 'carte reglage-bloc'); bl.dataset.emailsPole = p.nom;
   bl.appendChild(el('h2', '', 'Les emails du pôle ' + nomPole(p.nom))); bl.appendChild(lienAide('r-email-perso'));
@@ -3328,8 +3369,108 @@ function construirePole(z, p, r) {
     estPerso: () => { const pp = (reglagesDonnees.poles || []).find((x) => x.nom === p.nom); const tt = pp && (pp.textes || []).find((x) => x.cle === t.cle); return !!(tt && tt.personnalise); },
     enregistrer: async (o, c) => gardeReglages(await appelReglages({ op: 'texte_ecrire', pole: p.nom, cle: t.cle, objet: o, corps: c })),
     remettre: async () => gardeReglages(await appelReglages({ op: 'texte_ecrire', pole: p.nom, cle: t.cle, remettre: true })) })));
+  em.appendChild(blocEmailsRecus(p));   // m2.8 : comme la personne les reçoit, et un test vers soi
   em.appendChild(bl);
   choisir(REGLAGES_SOUS_ONGLETS[p.nom] || 'infos');
+}
+
+/* ---------- m2.8 : aperçu des formulaires, emails comme reçus, et « Vérifier », dans les Réglages du pôle ---------- */
+function urlApercu(p, mode) { const u = new URL('index.html', location.href); u.search = '?apercu=' + mode + '&apole=' + encodeURIComponent(p.nom); return u.toString(); }
+function apercuEnvoyerQuestions(pole, liste) {
+  document.querySelectorAll('iframe.apercu-cadre[data-mode="1"]').forEach((f) => { if (f.dataset.pole === pole && f.contentWindow) f.contentWindow.postMessage({ type: 'apercu-questions', pole: pole, liste: liste }, location.origin); });
+}
+function blocApercu(p, mode) {
+  const s = el('section', 'carte reglage-bloc apercu-bloc'); s.dataset.apercu = mode;
+  s.appendChild(el('h2', '', mode === '1' ? 'Aperçu : la candidature' : 'Aperçu : le dossier final'));
+  s.appendChild(el('p', 'aide-statut', mode === '1' ? 'Comme la personne la voit. Tes changements de questions s’y montrent tout de suite, même avant d’enregistrer.' : 'Comme la personne le voit, avec ce que tu as coché à gauche une fois enregistré.'));
+  const f = document.createElement('iframe'); f.className = 'apercu-cadre'; f.dataset.mode = mode; f.dataset.pole = p.nom; f.title = 'Aperçu du formulaire du pôle ' + nomPole(p.nom); f.loading = 'lazy'; f.src = urlApercu(p, mode);
+  const barre = el('div', 'apercu-actions');
+  const rel = el('button', 'btn btn-doux-clair', 'Recharger l’aperçu'); rel.type = 'button'; rel.addEventListener('click', () => { f.src = urlApercu(p, mode); });
+  const ouv = el('a', 'btn btn-doux-clair', 'Ouvrir en grand'); ouv.href = urlApercu(p, mode); ouv.target = '_blank'; ouv.rel = 'noopener';
+  barre.appendChild(rel); barre.appendChild(ouv); s.appendChild(barre); s.appendChild(f);
+  return s;
+}
+const EMAILS_POLE_RECUS = [['recue', 'Candidature reçue', 'part tout seul quand la personne envoie sa candidature'], ['acceptee', 'Candidature acceptée', 'prêt quand tu acceptes'], ['attente', 'Liste d’attente', 'prêt quand tu mets en liste d’attente'], ['refusee', 'Candidature refusée', 'prêt quand tu refuses'], ['final_recu', 'Dossier final reçu', 'prêt quand le dossier arrive : tu l’envoies après l’avoir relu'], ['confirmee', 'Participation confirmée', 'prêt quand tu confirmes']];
+function blocEmailsRecus(p) {
+  const s = el('section', 'carte reglage-bloc emails-recus'); s.dataset.emailsRecus = p.nom;
+  s.appendChild(el('h2', '', 'Comme la personne les reçoit'));
+  s.appendChild(el('p', 'compte', 'Avec un prénom d’exemple (Léa). Choisis un email. Rien n’est envoyé, sauf le test vers ta propre adresse.'));
+  const choix = el('div', 'emails-recus-choix'); choix.setAttribute('role', 'group'); choix.setAttribute('aria-label', 'Email à voir');
+  const vue = el('div', 'emails-recus-vue'); vue.setAttribute('aria-live', 'polite');
+  const test = el('div', 'emails-recus-test');
+  const ad = document.createElement('input'); ad.type = 'email'; ad.id = 'test-moi-' + slug(p.nom); ad.placeholder = 'ton adresse email'; ad.value = (compte && compte.email) || (reglagesDonnees && reglagesDonnees.emails && reglagesDonnees.emails.email_test) || '';
+  const lab = el('label', '', 'M’envoyer ce test à'); lab.htmlFor = ad.id;
+  const bt = el('button', 'btn', 'M’envoyer un test'); bt.type = 'button'; bt.disabled = true;
+  const st = el('p', 'meta'); st.setAttribute('role', 'status');
+  test.appendChild(lab); test.appendChild(ad); test.appendChild(bt); test.appendChild(st);
+  let cle = '';
+  const montrer = async (k, bouton) => {
+    cle = k; choix.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
+    vue.textContent = ''; vue.appendChild(roue('Préparation de l’email…')); bt.disabled = true; st.textContent = '';
+    const r = await appelReglages({ op: 'email_exemple', pole: p.nom, cle: k });
+    vue.textContent = '';
+    if (!r) return;
+    if (!r.ok) { vue.appendChild(el('p', 'message ko', r.error || 'Email illisible.')); return; }
+    if (!r.complet) { const m = el('p', 'message ko', 'Cet email ne peut pas partir : il manque ' + r.manque + '.'); vue.appendChild(m); return; }
+    const mail = el('div', 'mail-recu'); mail.appendChild(el('p', 'mail-objet', 'Objet : ' + r.objet));
+    if (r.corps_html) { const fr = document.createElement('iframe'); fr.className = 'apercu-email'; fr.title = 'Email « ' + r.libelle + ' »'; fr.srcdoc = '<base target="_blank">' + r.corps_html; mail.appendChild(fr); }
+    else mail.appendChild(el('pre', 'mail-texte', r.corps));
+    vue.appendChild(mail); bt.disabled = false;
+  };
+  EMAILS_POLE_RECUS.forEach((e) => { const b = el('button', 'btn btn-doux-clair', e[1]); b.type = 'button'; b.title = e[2]; b.dataset.emailRecu = e[0]; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => montrer(e[0], b)); choix.appendChild(b); });
+  bt.addEventListener('click', async () => {
+    if (!cle) return;
+    bt.disabled = true; st.textContent = 'Envoi du test…';
+    const r = await appelReglages({ op: 'email_test_moi', pole: p.nom, cle: cle, vers: ad.value.trim() });
+    bt.disabled = false;
+    st.textContent = r && r.ok ? '✓ Test envoyé à ' + r.vers + '. Regarde ta boîte (et les indésirables).' : ((r && r.error) || 'Envoi impossible.');
+  });
+  s.appendChild(choix); s.appendChild(vue); s.appendChild(test);
+  return s;
+}
+async function construireVerifier(z, p, choisir) {
+  z.textContent = '';
+  const s = el('section', 'carte reglage-bloc'); s.dataset.verifier = p.nom; z.appendChild(s);
+  s.appendChild(el('h2', '', 'Ce pôle est-il prêt ?'));
+  const att = el('p', 'compte'); att.appendChild(roue('Vérification…')); s.appendChild(att);
+  const r = await appelReglages({ op: 'pole_verifier', pole: p.nom });
+  att.remove();
+  if (!r) return;
+  if (!r.ok) { s.appendChild(el('p', 'message ko', r.error || 'Vérification impossible.')); return; }
+  s.appendChild(el('p', r.nb_manquants ? 'message ko' : 'message ok', r.nb_manquants ? r.nb_manquants + ' chose' + (r.nb_manquants > 1 ? 's' : '') + ' à régler avant d’ouvrir ce pôle.' : '✓ Tout est prêt pour ce pôle.'));
+  const ul = el('ul', 'verif-liste');
+  r.controles.forEach((c) => {
+    const li = el('li', c.ok ? 'ok' : 'ko');
+    li.appendChild(el('span', 'verif-etat', c.ok ? '✓ Prêt' : (/facultatif/.test(c.libelle) ? '○ Facultatif' : '! À régler')));
+    const t = el('div', 'verif-texte'); t.appendChild(el('strong', '', c.libelle)); if (!c.ok && c.ou) t.appendChild(el('p', 'aide-statut', c.ou)); li.appendChild(t);
+    if (!c.ok) {
+      const go = el('button', 'btn btn-doux-clair', 'Aller au champ'); go.type = 'button'; go.dataset.allerVerif = c.champ || c.onglet;
+      go.addEventListener('click', () => allerAuReglage(p, c, choisir));
+      li.appendChild(go);
+    }
+    ul.appendChild(li);
+  });
+  s.appendChild(ul);
+  const re = el('button', 'btn btn-doux-clair', 'Vérifier à nouveau'); re.type = 'button'; re.addEventListener('click', () => construireVerifier(z, p, choisir)); s.appendChild(re);
+}
+// Emmène au bon réglage : onglet du pôle, ou Réglages « Général », puis centre le champ et le fait briller.
+function allerAuReglage(p, c, choisir) {
+  let cible = null;
+  if (c.onglet === 'general') {
+    const b = document.querySelector('.reglages-entree[data-panneau="general"]'); if (b) b.click();
+    cible = document.querySelector('[name="' + c.champ + '"], #' + c.champ + ', [data-champ="' + c.champ + '"]');
+  } else {
+    choisir(c.onglet);
+    const nomSur = String(p.nom).replace(/["\\]/g, '\\$&');
+    const zone = document.querySelector('[data-pole="' + nomSur + '"]');
+    if (c.onglet === 'emails') { const d = document.querySelector('[data-emails-pole="' + nomSur + '"] details[data-texte="' + c.champ + '"]'); if (d) { d.open = true; cible = d; } }
+    else if (zone) cible = c.champ ? zone.querySelector('[data-champ="' + c.champ + '"]') : zone.closest('.onglet-contenu').querySelector('.ligne-ouv, .interrupteur');
+  }
+  if (!cible) return false;
+  if (cible.scrollIntoView) cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (cible.focus) cible.focus();
+  cible.classList.add('flash-champ'); setTimeout(() => cible.classList.remove('flash-champ'), 3000);
+  return true;
 }
 
 function construireBenevoles(z, r) {
@@ -3663,7 +3804,10 @@ function dessinerAdmin() {
   adm.appendChild(pw.boite); adm.appendChild(voir); adm.appendChild(bPw); adm.appendChild(sPw);
   dessinerComptes(adm);
   dessinerSauvegardes(adm);
+  dessinerImport(adm);   // m2.8
   dessinerNouvelleEdition(adm);
+  dessinerCloture(adm);   // m2.8
+  dessinerEffacerDonnees(adm);   // m2.8
 }
 
 // Comptes : une organisatrice principale voit tout, une référente seulement ses pôles. Le code de départ n'est montré qu'une fois.
@@ -3851,6 +3995,137 @@ function dessinerSauvegardes(adm) {
   appelAdmin({ op: 'sauvegardes_lire' }).then((r) => { if (r && r.ok) dessiner(r); else if (r) { st.className = 'message ko'; st.textContent = r.error || 'Impossible de lire les sauvegardes.'; } });
 }
 
+
+// m2.8 : IMPORTER UN FESTIVAL. Source, aperçu (avec la correspondance des pôles), phrase, et une sauvegarde avant tout. Puis « Annuler l'import ».
+function dessinerImport(adm) {
+  const b = el('div', 'admin-import'); b.id = 'admin-import';
+  b.appendChild(el('h3', '', 'Importer un festival'));
+  b.appendChild(el('p', 'compte', 'Pour préparer ce Portail à partir des exemples, d’un autre festival ou d’une année d’avant. Sont copiés : les réglages, les pôles, les textes des emails et les questions. Jamais : les personnes, les dossiers, les emails envoyés, les fichiers du Drive, les contrats. Une sauvegarde est faite avant.'));
+  const choix = document.createElement('select'); choix.id = 'imp-source';
+  [['', 'Choisis d’où importer'], ['exemples', 'Les exemples (remplit seulement ce qui est vide)'], ['portail', 'Un autre Portail, même d’une version plus ancienne (adresse de son Google Sheet)'], ['fichier', 'Un fichier de réglages exporté']].forEach((o) => { const x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; choix.appendChild(x); });
+  const lc = el('label', '', 'D’où importer ?'); lc.htmlFor = choix.id;
+  const bc = el('div', 'champ-reglage'); bc.appendChild(lc); bc.appendChild(choix); b.appendChild(bc);
+  const adr = champReglage('Adresse du Google Sheet de l’autre festival', '', { nom: 'imp-adresse', placeholder: 'https://docs.google.com/spreadsheets/d/…' }); adr.boite.hidden = true; b.appendChild(adr.boite);
+  const fich = document.createElement('input'); fich.type = 'file'; fich.accept = 'application/json,.json'; fich.id = 'imp-fichier';
+  const bf = el('div', 'champ-reglage'); const lf = el('label', '', 'Fichier de réglages (.json)'); lf.htmlFor = fich.id; bf.appendChild(lf); bf.appendChild(fich); bf.hidden = true; b.appendChild(bf);
+  const ans = document.createElement('select'); ans.id = 'imp-annees';
+  [['1', 'Avancer les dates d’un an'], ['0', 'Garder les dates'], ['2', 'Avancer de deux ans']].forEach((o) => { const x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; ans.appendChild(x); });
+  const ba = el('div', 'champ-reglage'); const la = el('label', '', 'Les dates'); la.htmlFor = ans.id; ba.appendChild(la); ba.appendChild(ans); ba.hidden = true; b.appendChild(ba);
+  let contenuFichier = null;
+  fich.addEventListener('change', () => { const f = fich.files[0]; contenuFichier = null; if (!f) return; const r = new FileReader(); r.onload = () => { contenuFichier = String(r.result || ''); }; r.readAsText(f); });
+  choix.addEventListener('change', () => { adr.boite.hidden = choix.value !== 'portail'; bf.hidden = choix.value !== 'fichier'; ba.hidden = !choix.value || choix.value === 'exemples'; zone.textContent = ''; });
+  const voir = el('button', 'btn btn-doux-clair', 'Voir ce qui sera copié'); voir.type = 'button'; voir.id = 'imp-apercu';
+  const zone = el('div', 'imp-zone'); const st = el('div', '', ''); st.setAttribute('role', 'status');
+  b.appendChild(voir); b.appendChild(zone); b.appendChild(st);
+  const corresp = {};
+  const corps = () => ({ source: choix.value, adresse: adr.saisie.value, fichier: contenuFichier, decalage_annees: Number(ans.value), correspondance: corresp });
+  const apercu = async () => {
+    if (!choix.value) { st.className = 'message ko'; st.textContent = 'Choisis d’où importer.'; return; }
+    const rep = await enregistrer(st, voir, () => appelAdmin(Object.assign({ op: 'import_apercu' }, corps())), 'Voilà ce qui sera copié');
+    if (!rep || !rep.ok) return;
+    zone.textContent = '';
+    const ul = el('ul', 'ne-liste');
+    ul.appendChild(el('li', '', rep.exemples ? 'Les exemples remplissent seulement ce qui est vide : rien d’écrit par toi n’est remplacé.' : 'Source : ' + (rep.source || '')));
+    ul.appendChild(el('li', '', rep.reglages.length + ' réglage' + (rep.reglages.length > 1 ? 's' : '') + ' changé' + (rep.reglages.length > 1 ? 's' : '') + (rep.reglages.length ? ' (' + rep.reglages.slice(0, 12).join(', ') + (rep.reglages.length > 12 ? '…' : '') + ')' : '')));
+    ul.appendChild(el('li', '', rep.poles.length + ' pôle' + (rep.poles.length > 1 ? 's' : '') + ' : ' + (rep.poles.map(nomPole).join(', ') || 'aucun')));
+    if (!rep.exemples) ul.appendChild(el('li', '', rep.nb_textes + ' textes d’emails communs, ' + rep.nb_textes_pole + ' textes de pôle, ' + rep.nb_questions + ' listes de questions'));
+    if (rep.ignores.length) ul.appendChild(el('li', '', 'Pas copiés (propres à ce Portail ou personnels) : ' + rep.ignores.join(', ')));
+    zone.appendChild(ul);
+    if (rep.dates.length) {
+      zone.appendChild(el('h4', '', 'Les dates, à vérifier'));
+      const ud = el('ul', 'ne-liste'); rep.dates.forEach((d) => ud.appendChild(el('li', '', d.cle + ' : ' + d.avant + ' → ' + d.apres))); zone.appendChild(ud);
+      zone.appendChild(el('p', 'aide-statut', 'Les textes des emails peuvent aussi contenir des dates : relis-les après l’import.'));
+    }
+    // Correspondance des pôles : chaque pôle de la source va dans un pôle de ce Portail, ou n'est pas copié.
+    const noms = Object.keys(rep.correspondance || {}).filter((n) => rep.correspondance[n] !== n);
+    if (noms.length) {
+      zone.appendChild(el('h4', '', 'Les pôles qui n’ont pas le même nom'));
+      noms.forEach((n) => {
+        const s = document.createElement('select'); s.dataset.impPole = n;
+        [['', 'Ne pas copier']].concat(rep.categories.map((c) => [c, nomPole(c)])).forEach((o) => { const x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; s.appendChild(x); });
+        s.value = rep.correspondance[n] || '';
+        s.addEventListener('change', () => { corresp[n] = s.value; apercu(); });
+        const bx = el('div', 'champ-reglage'); bx.appendChild(el('label', '', '« ' + n + ' » va dans')); bx.appendChild(s); zone.appendChild(bx);
+      });
+    }
+    const conf = champReglage('Pour confirmer, écris exactement : ' + rep.phrase, '', { nom: 'imp-confirmation' });
+    const go = el('button', 'btn btn-danger', 'Faire la sauvegarde et importer'); go.type = 'button'; go.id = 'imp-valider'; go.disabled = true;
+    conf.saisie.addEventListener('input', () => { go.disabled = conf.saisie.value.trim() !== rep.phrase; });
+    go.addEventListener('click', async () => {
+      const fin = await enregistrer(st, go, () => appelAdmin(Object.assign({ op: 'import_appliquer', confirmation: conf.saisie.value }, corps())), 'Import fait');
+      if (fin && fin.ok) {
+        zone.textContent = '';
+        zone.appendChild(el('p', 'message ok', 'Import fait. Sauvegarde : ' + fin.sauvegarde + '. ' + fin.reglages + ' réglages, ' + fin.poles + ' pôles, ' + fin.textes + ' textes, ' + fin.questions + ' listes de questions. Relis la Mise en route et l’onglet « Vérifier » de chaque pôle.'));
+        reglagesDonnees = null; annulerBloc.hidden = false;
+      }
+    });
+    zone.appendChild(conf.boite); zone.appendChild(go);
+  };
+  voir.addEventListener('click', apercu);
+  // Annuler le dernier import : les réglages reviennent comme avant (les inscriptions arrivées depuis ne bougent pas).
+  const annulerBloc = el('div', 'imp-annuler');
+  annulerBloc.appendChild(el('h4', '', 'Annuler le dernier import'));
+  annulerBloc.appendChild(el('p', 'compte', 'Remet les réglages, les pôles, les textes et les questions comme juste avant l’import. Les inscriptions arrivées depuis ne bougent pas.'));
+  const confA = champReglage('Pour confirmer, écris exactement : ANNULER', '', { nom: 'imp-annuler-confirmation' });
+  const goA = el('button', 'btn btn-doux', 'Annuler l’import'); goA.type = 'button'; goA.id = 'imp-annuler'; goA.disabled = true;
+  confA.saisie.addEventListener('input', () => { goA.disabled = confA.saisie.value.trim() !== 'ANNULER'; });
+  const stA = el('div', '', ''); stA.setAttribute('role', 'status');
+  goA.addEventListener('click', async () => { const r = await enregistrer(stA, goA, () => appelAdmin({ op: 'import_annuler', confirmation: confA.saisie.value }), 'Import annulé : les réglages sont comme avant'); if (r && r.ok) reglagesDonnees = null; });
+  annulerBloc.appendChild(confA.boite); annulerBloc.appendChild(goA); annulerBloc.appendChild(stA);
+  b.appendChild(annulerBloc);
+  // Exporter les réglages : un fichier à garder, ou à importer dans un autre Portail.
+  const ex = el('button', 'btn btn-doux-clair', 'Exporter les réglages (fichier)'); ex.type = 'button'; ex.id = 'reglages-exporter';
+  const stE = el('div', '', ''); stE.setAttribute('role', 'status');
+  ex.addEventListener('click', async () => {
+    const r = await enregistrer(stE, ex, () => appelAdmin({ op: 'reglages_exporter' }), 'Fichier prêt');
+    if (!r || !r.ok) return;
+    const blob = new Blob([JSON.stringify(r.reglages, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reglages-portail-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  b.appendChild(el('h4', '', 'Exporter les réglages')); b.appendChild(el('p', 'compte', 'Un fichier avec les réglages, les pôles, les textes et les questions, sans aucune personne. À garder, ou à importer dans un autre Portail.'));
+  b.appendChild(ex); b.appendChild(stE);
+  adm.appendChild(b);
+}
+// m2.8 : CLÔTURER L'ÉDITION : sauvegarde, puis les trois formulaires fermés. Rien n'est effacé.
+function dessinerCloture(adm) {
+  const b = el('div', 'admin-cloture'); b.id = 'admin-cloture';
+  b.appendChild(el('h3', '', 'Clôturer l’édition'));
+  b.appendChild(el('p', 'compte', 'À la fin du festival : une sauvegarde est faite, puis les candidatures, le dossier final et les bénévoles sont fermés. Rien n’est effacé : tout reste lisible dans le Portail. Pour exporter, utilise « Exporter la liste (CSV) » dans Inscriptions.'));
+  const conf = champReglage('Pour confirmer, écris exactement : CLÔTURER', '', { nom: 'cloture-confirmation' });
+  const go = el('button', 'btn btn-danger', 'Faire la sauvegarde et clôturer'); go.type = 'button'; go.id = 'cloture-valider'; go.disabled = true;
+  conf.saisie.addEventListener('input', () => { go.disabled = conf.saisie.value.trim().toUpperCase() !== 'CLÔTURER'; });
+  const st = el('div', '', ''); st.setAttribute('role', 'status');
+  go.addEventListener('click', async () => { const r = await enregistrer(st, go, () => appelAdmin({ op: 'edition_cloturer', confirmation: conf.saisie.value }), 'Édition clôturée'); if (r && r.ok) { reglagesDonnees = null; st.textContent = '✓ Édition clôturée. Sauvegarde : ' + r.sauvegarde + '.'; } });
+  b.appendChild(conf.boite); b.appendChild(go); b.appendChild(st);
+  adm.appendChild(b);
+}
+// m2.8 : EFFACER LES DONNÉES PERSONNELLES : seulement sur demande, jamais tout seul.
+function dessinerEffacerDonnees(adm) {
+  const b = el('div', 'admin-effacer'); b.id = 'admin-effacer';
+  b.appendChild(el('h3', '', 'Effacer les données personnelles'));
+  b.appendChild(el('p', 'compte', 'Seulement quand tu le décides (par exemple quelques mois après le festival, comme le dit ton contrat). Les inscriptions sont vidées ET les sauvegardes partent à la corbeille, car elles en contiennent aussi. Les réglages, les pôles, les textes et les questions restent. Les dossiers des personnes dans le Drive ne sont pas touchés : supprime-les toi-même dans le Drive.'));
+  const voir = el('button', 'btn btn-doux-clair', 'Voir ce qui sera effacé'); voir.type = 'button'; voir.id = 'effacer-apercu';
+  const zone = el('div', ''); const st = el('div', '', ''); st.setAttribute('role', 'status');
+  b.appendChild(voir); b.appendChild(zone); b.appendChild(st);
+  voir.addEventListener('click', async () => {
+    const rep = await enregistrer(st, voir, () => appelAdmin({ op: 'donnees_effacer_apercu' }), 'Voilà ce qui serait effacé');
+    if (!rep || !rep.ok) return;
+    zone.textContent = '';
+    const ul = el('ul', 'ne-liste'); rep.lignes.forEach((l) => ul.appendChild(el('li', '', l.onglet + ' : ' + l.lignes + ' ligne' + (l.lignes > 1 ? 's' : ''))));
+    ul.appendChild(el('li', '', rep.sauvegardes + ' sauvegarde' + (rep.sauvegardes > 1 ? 's' : '') + ' à la corbeille'));
+    zone.appendChild(el('p', '', rep.total + ' lignes de personnes au total :')); zone.appendChild(ul);
+    zone.appendChild(el('p', 'message ko', 'Ce n’est pas réversible : pas de sauvegarde avant, puisque les sauvegardes sont effacées aussi.'));
+    const conf = champReglage('Pour confirmer, écris exactement : ' + rep.phrase, '', { nom: 'effacer-confirmation' });
+    const go = el('button', 'btn btn-danger', 'Effacer les données personnelles'); go.type = 'button'; go.id = 'effacer-valider'; go.disabled = true;
+    conf.saisie.addEventListener('input', () => { go.disabled = conf.saisie.value.trim().toUpperCase() !== rep.phrase; });
+    go.addEventListener('click', async () => {
+      const fin = await enregistrer(st, go, () => appelAdmin({ op: 'donnees_effacer', confirmation: conf.saisie.value }), 'Données effacées');
+      if (fin && fin.ok) { zone.textContent = ''; zone.appendChild(el('p', 'message ok', fin.lignes + ' lignes effacées, ' + fin.sauvegardes + ' sauvegardes à la corbeille. Pense aux dossiers des personnes dans le Drive.')); items = []; participants = null; benevoles = null; }
+    });
+    zone.appendChild(conf.boite); zone.appendChild(go);
+  });
+  adm.appendChild(b);
+}
 
 // Nouvelle édition : on voit d'abord ce qui sera vidé, on tape la phrase, une copie de sauvegarde est faite avant tout.
 function dessinerNouvelleEdition(adm) {
@@ -5389,7 +5664,7 @@ function dessinerDetail(d, listes, mode) {
     alerte.textContent = statuts.alerte || '';
     const cible = cibleAlerte(statuts.alerte);   // m2.7 : l'avertissement dit où agir, et y emmène
     if (cible) {
-      alerte.appendChild(el('span', 'alerte-ou', 'À changer dans ' + cible.ou + '.'));
+      if (!/Dans Suivi du dossier/.test(statuts.alerte)) alerte.appendChild(el('span', 'alerte-ou', 'À changer dans ' + cible.ou + '.'));   // m2.8 : le message du script dit déjà où
       const go = el('button', 'btn btn-doux-clair alerte-aller', 'Aller au champ'); go.type = 'button'; go.id = 'alerte-aller';
       go.addEventListener('click', () => allerAuChamp(cible.sel));
       alerte.appendChild(go);
@@ -5413,10 +5688,11 @@ function dessinerDetail(d, listes, mode) {
     remplir.hidden = false;
     const recu = ['Reçu', 'Validé'].indexOf(String(statuts['Dossier final'] || '')) >= 0;
     const accepte = statuts['Sélection'] === 'Accepté';
-    const b = el('button', 'btn btn-doux-clair', recu ? 'Ouvrir son dossier (accueil et invité)' : 'Remplir le dossier à sa place'); b.type = 'button'; b.id = 'btn-remplir';
+    const qui = String(d.prenom || '').trim() || 'cette personne';   // m2.8 : le prénom, jamais « mon » ni « son » côté équipe
+    const b = el('button', 'btn btn-doux-clair', recu ? '✏️ Changer l’arrivée et l’invité de ' + qui : '✏️ Remplir le dossier de ' + qui + ' à sa place'); b.type = 'button'; b.id = 'btn-remplir';
     b.disabled = !accepte;
     const note = el('p', 'aide-statut', !accepte ? 'Possible quand la candidature est « Accepté ».'
-      : (recu ? 'Son dossier est reçu : tu vois ce qu’elle a envoyé et tu peux changer son accueil et son invité.' : 'Pour quelqu’un qui t’a tout donné par email ou au téléphone. Le dossier s’ouvre dans un nouvel onglet, à son nom. La personne ne reçoit rien : l’email « dossier reçu » t’attendra ici.'));
+      : (recu ? 'Le dossier est déjà reçu. Ce bouton l’ouvre dans un nouvel onglet : tu vois tout ce qui a été envoyé, et tu peux changer les dates d’arrivée et de départ, et l’invité.' : 'Pour quelqu’un qui t’a tout donné par email ou au téléphone. Le dossier s’ouvre dans un nouvel onglet, à son nom. La personne ne reçoit rien : l’email « dossier reçu » t’attendra ici.'));
     const etat = el('p', 'meta'); etat.setAttribute('role', 'status');
     b.addEventListener('click', async () => {
       const fen = window.open('', '_blank');   // ouvert tout de suite (sinon le navigateur bloque la fenêtre), rempli quand le lien arrive
@@ -5442,22 +5718,29 @@ function dessinerDetail(d, listes, mode) {
       if (doc[3]) ligneDoc.appendChild(el('span', 'meta', ' ' + doc[3]));
       else if (doc[0] === 'Preuve de paiement' && doc[1]) ligneDoc.appendChild(el('span', 'meta', 'Reçue : le bouton pour l’ouvrir est à côté de « Paiement », plus haut.'));
       else if (!lienDoc) ligneDoc.appendChild(el('span', 'meta', 'Aucun document déposé.'));
-      // m2.5 : l'équipe ajoute elle-même un contrat signé reçu par email ou sur papier (PDF, ou photo / scan)
-      if (doc[0] === 'Contrat signé') {
-        const fC = document.createElement('input'); fC.type = 'file'; fC.accept = 'application/pdf,.pdf,image/jpeg,image/png,image/webp'; fC.hidden = true; fC.id = 'contrat-signe-fichier';
-        const bC = el('button', 'btn btn-doux-clair', doc[1] ? 'Remplacer le contrat signé' : 'Ajouter le contrat signé'); bC.type = 'button'; bC.id = 'contrat-signe-ajouter';
-        const mC = el('span', 'meta'); mC.setAttribute('role', 'status'); mC.id = 'contrat-signe-etat';
+      // m2.5 / m2.8 : l'équipe ajoute elle-même un document reçu par email ou sur papier (PDF, ou photo / scan) : contrat, preuve, assurance, hygiène.
+      {
+        const DOCS = { 'Contrat signé': ['contrat', 'contrat signé', 10, 'contrat-signe', 'Administratif'], 'Preuve de paiement': ['preuve', 'preuve de paiement', 5, 'doc-preuve', 'Administratif'], 'Assurance responsabilité civile': ['assurance', 'attestation d’assurance', 5, 'doc-assurance', 'Administratif'] };
+        const cfg = DOCS[doc[0]] || ['hygiene', 'justificatif d’hygiène', 5, 'doc-hygiene', 'Administratif'];
+        const contrat = cfg[0] === 'contrat';
+        const fC = document.createElement('input'); fC.type = 'file'; fC.accept = 'application/pdf,.pdf,image/jpeg,image/png,image/webp'; fC.hidden = true; fC.id = contrat ? 'contrat-signe-fichier' : cfg[3] + '-fichier';
+        const LIB = { contrat: ['Ajouter le contrat signé', 'Remplacer le contrat signé'], preuve: ['Ajouter la preuve de paiement', 'Remplacer la preuve de paiement'], assurance: ['Ajouter l’attestation d’assurance', 'Remplacer l’attestation d’assurance'], hygiene: ['Ajouter le justificatif d’hygiène', 'Remplacer le justificatif d’hygiène'] }[cfg[0]];
+        const bC = el('button', 'btn btn-doux-clair', doc[1] ? LIB[1] : LIB[0]); bC.type = 'button'; bC.id = contrat ? 'contrat-signe-ajouter' : cfg[3] + '-ajouter';
+        const mC = el('span', 'meta'); mC.setAttribute('role', 'status'); mC.id = contrat ? 'contrat-signe-etat' : cfg[3] + '-etat';
         bC.addEventListener('click', () => fC.click());
         fC.addEventListener('change', () => {
           const f = fC.files && fC.files[0]; if (!f) return;
-          if (f.size > 10 * 1024 * 1024) { mC.textContent = 'Le fichier dépasse 10 Mo.'; return; }
+          if (f.size > cfg[2] * 1024 * 1024) { mC.textContent = 'Le fichier dépasse ' + cfg[2] + ' Mo.'; return; }
           const lecteur = new FileReader();
           lecteur.onload = async () => {
-            bC.disabled = true; mC.textContent = 'Envoi du contrat...';
-            let r = null; try { r = await appel({ op: 'contrat_signe_ajouter', token: jeton, id: d.id, tab: d.tab, contenu: lecteur.result }, 60000); } catch (e) { r = null; }
+            bC.disabled = true; mC.textContent = 'Envoi du document...';
+            let r = null; try { r = await appel(contrat ? { op: 'contrat_signe_ajouter', token: jeton, id: d.id, tab: d.tab, contenu: lecteur.result } : { op: 'document_ajouter', token: jeton, id: d.id, tab: d.tab, doc: cfg[0], contenu: lecteur.result }, 60000); } catch (e) { r = null; }
             bC.disabled = false; fC.value = '';
-            if (r && r.ok) { d.contrat = r.contrat; mC.textContent = '✓ Contrat signé rangé dans le dossier Administratif.'; bC.textContent = 'Remplacer le contrat signé'; }
-            else mC.textContent = (r && r.error) || "Le contrat n'a pas pu être ajouté. Réessaie.";
+            if (r && r.ok) {
+              const lien = contrat ? r.contrat : r.lien;
+              if (contrat) d.contrat = lien; else if (cfg[0] === 'preuve') d.preuve = lien; else if (cfg[0] === 'assurance') d.assurance = lien; else d.hygiene = lien;
+              mC.textContent = '✓ Rangé dans le dossier ' + cfg[4] + '.'; bC.textContent = LIB[1];
+            } else mC.textContent = (r && r.error) || "Le document n'a pas pu être ajouté. Réessaie.";
           };
           lecteur.readAsDataURL(f);
         });
@@ -5835,6 +6118,28 @@ if (jeton) { charger(); } else { montrerConnexion(''); }
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './equipe.html' }).catch(() => { /* sans effet sur le portail */ }); });
   }
 })();
+
+// m2.8 : une page restée ouverte (surtout l'application installée) peut être plus ancienne que le script.
+// Écran de connexion : elle se recharge toute seule, une seule fois (rien à perdre). Connecté : bandeau « Mettre à jour » (rien n'est rechargé pendant qu'on écrit).
+let derniereVerifVersion = 0;
+async function verifierVersionPage(force) {
+  if (!force && Date.now() - derniereVerifVersion < 60000) return;
+  derniereVerifVersion = Date.now();
+  let r = null;
+  try { r = await appel({ op: 'version' }, 8000); } catch (err) { return; }
+  if (!r || !r.ok || !/^m\d/.test(String(r.version || '')) || r.version === VERSION_PAGE) return;
+  let deja = false; try { deja = sessionStorage.getItem('equipe_rechargee') === r.version; } catch (err) { deja = false; }
+  if (!$('ecran-connexion').hidden && !deja) {
+    try { sessionStorage.setItem('equipe_rechargee', r.version); } catch (err) { /* navigateur sans stockage */ }
+    location.reload();
+    return;
+  }
+  $('bandeau-maj').hidden = false;
+}
+$('bandeau-maj-bouton').addEventListener('click', () => location.reload());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierVersionPage(false); });
+window.addEventListener('focus', () => verifierVersionPage(false));
+if (!/A-REMPLIR/.test(SCRIPT_URL)) verifierVersionPage(true);
 </script>
 </body>
 </html>
