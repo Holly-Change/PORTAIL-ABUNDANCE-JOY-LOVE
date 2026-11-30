@@ -1,0 +1,48 @@
+# Deploy tool: Apps Script backend for ABUNDANCE Portail LIVE
+# - "pull": copies the live script code into backend/ (first run, snapshot)
+# - "deploy": pushes backend/ and updates the SAME live deployment (URL unchanged)
+name: Deploy backend
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pull = snapshot live code, deploy = publish backend/"
+        required: true
+        default: deploy
+        type: choice
+        options: [pull, deploy]
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+permissions:
+  contents: write
+concurrency: deploy-backend
+env:
+  DEPLOYMENT_ID: AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i -g @google/clasp@2.4.2
+      - name: Google login (secret CLASPRC_JSON)
+        run: echo '${{ secrets.CLASPRC_JSON }}' > ~/.clasprc.json
+      - name: Snapshot live code
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'pull'
+        run: |
+          clasp pull
+          git config user.name "deploy-bot"; git config user.email "deploy-bot@users.noreply.github.com"
+          git add backend && git commit -m "Snapshot live backend" || echo "nothing new"
+          git push
+      - name: Publish backend (same URL)
+        if: github.event_name == 'push' || inputs.mode == 'deploy'
+        run: |
+          clasp push -f
+          clasp deploy -i "$DEPLOYMENT_ID" -d "deploy ${GITHUB_SHA::7}"
+          clasp deployments | tee deploy-result.txt
+      - name: Save result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: deploy-record, path: deploy-result.txt, if-no-files-found: ignore }
