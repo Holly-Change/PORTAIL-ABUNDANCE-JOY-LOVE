@@ -1824,6 +1824,17 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
 .gestion-col-nom { display: block; margin-bottom: 4px; }
 .gestion-grille input[type="checkbox"] { width: 22px; height: 22px; }
 .btn-petit { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+/* m2.14 : listes dorée et noire, une ligne par personne */
+.liste-personnes { margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--hc-f6f4fd, #F6F4FD); }
+.liste-personnes h4 { margin: 0 0 8px; }
+.liste-personnes-lignes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+/* m2.14 : le lien d'invitation (même allure que « Ajouter une personne ») */
+.invitation-zone { margin-top: 16px; }
+.invitation-lien { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.invitation-lien input { flex: 1 1 280px; min-width: 0; font: inherit; padding: 11px 12px; border-radius: 12px; border: 1.5px solid rgba(11, 42, 71, 0.15); background: #FFFFFF; }
+.invitation-reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.mer-invitation { padding: 16px 16px 16px 28px; border: 1px solid var(--ligne); border-radius: 16px; background: #FFFFFF; }
+a.btn-ajouter { display: inline-flex; align-items: center; text-decoration: none; }
 /* m2.13 : choisir la liste d'un bénévole depuis sa fiche */
 .liste-benevole { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
 .liste-benevole .etiquette { font-weight: 700; }
@@ -1995,6 +2006,7 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
         </div>
         <div id="ajout-personne" class="carte-ajout" hidden></div>
       </div>
+      <div class="bloc carte-ajouter" id="carte-invitation" hidden></div>
       <div class="bloc">
         <div class="entete"><h2>Dernières candidatures</h2><button class="lien-bouton" type="button" id="voir-toutes">Voir toutes les inscriptions</button></div>
         <div id="recentes"></div>
@@ -2043,6 +2055,13 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
           <div class="rond" data-ico="BENEVOLES.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div>
           <div><h1>Bénévoles</h1><p>Une équipe au coeur du festival</p></div>
         </div>
+        <div class="bloc carte-ajouter" id="carte-inscrire-benevole">
+        <div class="ajouter-entete">
+          <span class="ajouter-rond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span>
+          <div class="ajouter-texte"><h2>Inscrire un·e bénévole</h2><p>Pour quelqu’un qui ne remplit pas le formulaire lui-même. Le formulaire des bénévoles s’ouvre : écris bien son email, c’est elle qui reçoit la confirmation.</p></div>
+          <a class="btn btn-ajouter" id="btn-b-inscrire" href="index.html?pole=benevoles&amp;equipe=1" target="_blank" rel="noopener">+ Inscrire un·e bénévole</a>
+          </div>
+        </div>
         <div class="barre-liste"><input class="recherche" id="recherche-b" type="search" placeholder="Chercher un nom, un email" aria-label="Chercher un bénévole"><button type="button" class="btn-filtres" id="btn-filtres-b" aria-expanded="false" aria-controls="panneau-filtres-b">Filtres<span class="nb-filtres" id="nb-filtres-b"></span></button></div>
         <div class="barre-sous"><p class="compte" id="compte-b"></p><div class="pastilles-filtres" id="pastilles-b"></div></div>
         <div class="panneau-filtres" id="panneau-filtres-b" hidden>
@@ -2057,7 +2076,7 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
           <button type="button" class="btn btn-doux-clair" id="btn-b-tout">Tout sélectionner</button>
           <button type="button" class="btn btn-doux-clair" id="btn-b-mail" disabled>Écrire aux sélectionné·es</button>
           <button type="button" class="btn btn-doux-clair" id="btn-b-csv">Exporter la liste (CSV)</button>
-          <a class="btn btn-doux-clair" id="btn-b-inscrire" href="index.html?pole=benevoles&amp;equipe=1" target="_blank" rel="noopener">+ Inscrire un·e bénévole</a>
+
         </div>
         <div class="carte libre-zone mail-groupe" id="panneau-mail-b" hidden>
           <h2>Email aux bénévoles sélectionné·es</h2>
@@ -2105,8 +2124,8 @@ fieldset.gestion-pole .ligne-case { min-height: 44px; display: inline-flex; alig
 </div>
 
 <script>
-const VERSION_PAGE = 'm2.13';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIGSgntY624pde3JlM7c3uBg8qRL8xPLPpH_PtgQTJdPMxufc6Vo2g3ZL4Nvx29L48VQ/exec';
+const VERSION_PAGE = 'm2.14';   // version de CETTE page : comparée à celle du serveur pour repérer une page restée en mémoire
+const SCRIPT_URL = 'https://script.google.com/macros/s/A-REMPLIR-ADRESSE-DU-SCRIPT/exec';
 const STATUTS = ['À étudier', 'Accepté', "Liste d'attente", 'Refusé'];
 const STATUTS_BENEVOLES = STATUTS.concat(['Confirmé', 'Désistement']);   // un bénévole peut aussi être confirmé, ou se désister
 // Une icône aquarelle par pôle (dossier assets/ du dépôt GitHub, noms exacts des fichiers du Drive).
@@ -4155,10 +4174,11 @@ function merC7(z, r, f, vis) {
     z.appendChild(t);
     z.appendChild(merEditeurListe('postes_benevoles'));
     // m2.13 : liste dorée et liste noire, ici aussi (et sur la fiche de chaque bénévole : « Liste »)
-    titre('Liste dorée et liste noire', 'Une adresse email par ligne. Une étoile ★ ou un carré noir ■ apparaît à côté du nom du bénévole. La liste noire n’est jamais invitée à nouveau. Plus simple : depuis la fiche d’un bénévole, « Liste ».');
+    titre('Liste dorée et liste noire', 'Une personne par ligne : son nom et son email. Une étoile ★ ou un carré noir ■ apparaît à côté de son nom. La liste noire n’est jamais invitée à nouveau. Plus simple : depuis la fiche d’un bénévole, « Liste ».');
     const L0 = r.listes || {};
-    const ld = merChamp(z, 'Liste dorée ★', L0.doree, { nom: 'as-liste-doree', long: true, lignes: 4, placeholder: 'une adresse par ligne' });
-    const ln = merChamp(z, 'Liste noire ■', L0.noire, { nom: 'as-liste-noire', long: true, lignes: 4, placeholder: 'une adresse par ligne' });
+    const eld = editeurPersonnesListe('Liste dorée ★', L0.doree, 'as-liste-doree'), eln = editeurPersonnesListe('Liste noire ■', L0.noire, 'as-liste-noire');
+    z.appendChild(eld.boite); z.appendChild(eln.boite);
+    const ld = { get value() { return eld.valeur(); } }, ln = { get value() { return eln.valeur(); } };
     return async () => {
       const v = {}, L = reglagesDonnees.listes || {};
       if (merChange(t.value, reglagesDonnees.infos_benevoles)) v.infos_benevoles = t.value;
@@ -4274,6 +4294,9 @@ function merContenu(id, z, st, majStatut) {
   if (id === 'emails') return merEmails(z, vis);
   if (id === 'benevoles') return merC7(z, r, f, vis);
   if (id === 'ouvrir') {
+    merTitre(z, 'Le lien d’invitation', 'Facultatif : pour les personnes que tu invites toi-même, sans candidature.');
+    const ci = el('div', 'carte-ajouter mer-invitation mer-sans-auto'); z.appendChild(ci); carteLienInvitation(ci);
+    merTitre(z, 'L’email d’essai et les vrais envois');
     const a = merC10(z, r, f, vis);
     merTitre(z, 'Les accès au Portail');
     merC9(z, r, f, vis);
@@ -4557,6 +4580,38 @@ function ligneFormulaire(r, f) {
   return ligneOuverture({ cle: f[0], libelle: f[1], ouvert: r.ouvertures[f[0]] && !raisonG, raison: raisonG, raisonDe: (rep) => ((rep.ouvertures_raisons || {})[f[0]] || ''), message: r.messages[f[0]], defaut: r.messages_defaut[f[0]],
     changer: async (neuf) => gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: { [f[2]]: neuf ? 'OUI' : 'NON' } })),
     enregistrerMessage: async (txt) => gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: { [f[3]]: txt } })) });
+}
+
+// m2.14 : liste dorée ou noire : une ligne par personne (nom, email, Retirer). Garde le format « Prénom Nom : email ».
+function lirePersonnesListe(texte) {
+  return String(texte || '').split('\n').map((l) => l.trim()).filter(Boolean).map((x) => {
+    const m = /^(.*?)\s*[:<(,]?\s*([^\s:<>(),]+@[^\s:<>(),]+\.[^\s:<>(),]+)\s*[>)]?$/.exec(x);
+    return m ? { nom: m[1].replace(/[:<(,]\s*$/, '').trim(), email: m[2] } : { nom: x, email: '' };
+  });
+}
+function editeurPersonnesListe(titre, texte, id) {
+  const gens = lirePersonnesListe(texte);
+  const b = el('div', 'liste-personnes'); b.id = id;
+  b.appendChild(el('h4', '', titre));
+  const z = el('div', 'liste-personnes-lignes'); b.appendChild(z);
+  const signaler = () => b.dispatchEvent(new Event('change', { bubbles: true }));
+  const dessiner = () => {
+    z.textContent = '';
+    if (!gens.length) z.appendChild(el('p', 'aide-statut', 'Personne pour l’instant.'));
+    gens.forEach((g, k) => {
+      const l = el('div', 'gestion-personne');
+      const n = document.createElement('input'); n.type = 'text'; n.value = g.nom; n.placeholder = 'Prénom et nom'; n.setAttribute('aria-label', titre + ', nom de la personne ' + (k + 1));
+      const m = document.createElement('input'); m.type = 'email'; m.value = g.email; m.placeholder = 'email (facultatif)'; m.setAttribute('aria-label', titre + ', email de la personne ' + (k + 1));
+      n.addEventListener('input', () => { g.nom = n.value; }); m.addEventListener('input', () => { g.email = m.value; });
+      n.addEventListener('change', (e) => { e.stopPropagation(); signaler(); }); m.addEventListener('change', (e) => { e.stopPropagation(); signaler(); });
+      const x = el('button', 'btn btn-doux-clair', 'Retirer'); x.type = 'button'; x.addEventListener('click', () => { gens.splice(k, 1); dessiner(); signaler(); });
+      l.appendChild(n); l.appendChild(m); l.appendChild(x); z.appendChild(l);
+    });
+  };
+  const a = el('button', 'btn btn-doux-clair', '+ Ajouter une personne'); a.type = 'button';
+  a.addEventListener('click', () => { gens.push({ nom: '', email: '' }); dessiner(); const ns = z.querySelectorAll('input[type="text"]'); if (ns.length) ns[ns.length - 1].focus(); });
+  b.appendChild(a); dessiner();
+  return { boite: b, valeur: () => gens.filter((g) => g.nom.trim() || g.email.trim()).map((g) => (g.nom.trim() && g.email.trim() ? g.nom.trim() + ' : ' + g.email.trim() : (g.email.trim() || g.nom.trim()))).join('\n') };
 }
 
 function champsEnregistrables(bloc, liste, apres) {
@@ -5064,8 +5119,14 @@ function construireBenevoles(z, r) {
   const ib = blocReglages('Infos pour les bénévoles', "Ce qui s'affiche en haut du formulaire bénévoles : l'engagement demandé, ce qui est offert, les dates de présence. Une idée par ligne. Vide : rien ne s'affiche.");
   const bIb = champsEnregistrables(ib, [['infos_benevoles', 'Infos (une idée par ligne)', r.infos_benevoles || '', 'ex. Ton engagement : 5 heures par jour au maximum.', 6]]);
   bIb.id = 'reg-enregistrer-infos-benevoles'; z.appendChild(ib);
-  const li = blocReglages('Liste dorée et liste noire', "Une adresse email par ligne. Quand l'email d'un bénévole est dans une liste, une étoile (liste dorée) ou un carré noir (liste noire) apparaît à côté de son nom.");
-  const bLi = champsEnregistrables(li, [['liste_doree', 'Liste dorée (★)', r.listes.doree, 'une adresse par ligne', 6], ['liste_noire', 'Liste noire (■)', r.listes.noire, 'une adresse par ligne', 6], ['emails_de_test', 'Adresses de test (réutilisables sans avertissement ni limite)', r.listes.test, 'une adresse par ligne', 4]]);
+  const li = blocReglages('Liste dorée et liste noire', "Une personne par ligne : son nom et son email. Une étoile (liste dorée) ou un carré noir (liste noire) apparaît à côté de son nom. On la reconnaît par son email, ou par son nom s'il n'y a pas d'email. Plus simple : sur la fiche d'un bénévole, « Liste ».");
+  const eLd = editeurPersonnesListe('Liste dorée (★)', r.listes.doree, 'reg-liste-doree'), eLn = editeurPersonnesListe('Liste noire (■)', r.listes.noire, 'reg-liste-noire');
+  li.appendChild(eLd.boite); li.appendChild(eLn.boite);
+  const sLi = el('div', ''); sLi.setAttribute('role', 'status');
+  const bL2 = el('button', 'btn', 'Enregistrer les listes'); bL2.type = 'button'; bL2.id = 'reg-enregistrer-listes-noms';
+  bL2.addEventListener('click', () => enregistrer(sLi, bL2, async () => gardeReglages(await appelReglages({ op: 'reglages_ecrire', valeurs: { liste_doree: eLd.valeur(), liste_noire: eLn.valeur() } })), 'Listes enregistrées'));
+  li.appendChild(bL2); li.appendChild(sLi);
+  const bLi = champsEnregistrables(li, [['emails_de_test', 'Adresses de test (réutilisables sans avertissement ni limite)', r.listes.test, 'une adresse par ligne', 4]]);
   bLi.id = 'reg-enregistrer-listes'; z.appendChild(li);
   const tx = blocReglages('Emails des bénévoles', 'Les 4 emails envoyés aux bénévoles. Ils ne dépendent d\'aucun pôle.');
   r.textes.filter((t) => /^benevole_/.test(t.cle)).forEach((t) => tx.appendChild(detailTexte({
@@ -6081,8 +6142,60 @@ function icone(nom) {
 }
 
 /* ---------- Accueil ---------- */
+// m2.14 : LIEN D'INVITATION. Un seul lien pour tous les pôles : la personne choisit son pôle (choisi d'avance), accepte ses conditions
+// et remplit directement son dossier final ; elle arrive « Acceptée », dossier reçu, badge « Invitée ». Organisatrices principales seulement.
+function carteLienInvitation(z) {
+  z.textContent = '';
+  const tete = el('div', 'ajouter-entete');
+  const rond = el('span', 'ajouter-rond'); rond.setAttribute('aria-hidden', 'true'); rond.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'; tete.appendChild(rond);
+  const tx = el('div', 'ajouter-texte'); tx.appendChild(el('h2', '', 'Lien d’invitation'));
+  tx.appendChild(el('p', '', 'Pour les personnes que tu invites toi-même. Un seul lien pour tous les pôles : elles choisissent leur pôle, acceptent ses conditions et remplissent directement leur dossier final. Elles arrivent déjà acceptées.'));
+  tete.appendChild(tx); z.appendChild(tete);
+  const zone = el('div', 'invitation-zone'); z.appendChild(zone);
+  const st = el('p', 'meta'); st.setAttribute('role', 'status');
+  const regler = async (champs) => { const r = await appel(Object.assign({ op: 'invitation_regler', token: jeton }, champs)); if (r && r.ok) dessiner(r); else st.textContent = (r && r.error) || 'Impossible pour le moment.'; return r; };
+  const dessiner = (r) => {
+    zone.textContent = '';
+    if (!r.code) {
+      const b = el('button', 'btn btn-ajouter', 'Créer le lien d’invitation'); b.type = 'button'; b.id = 'invitation-creer';
+      b.addEventListener('click', async () => { b.disabled = true; await regler({ nouveau: true }); });
+      zone.appendChild(b); zone.appendChild(st); return;
+    }
+    const u = new URL('index.html', location.href); u.search = '?invite=' + r.code + '&choix=' + encodeURIComponent(r.pole_defaut);
+    const lien = u.toString();
+    const ligne = el('div', 'invitation-lien');
+    const champ = document.createElement('input'); champ.type = 'text'; champ.readOnly = true; champ.value = lien; champ.id = 'invitation-url'; champ.setAttribute('aria-label', 'Le lien d’invitation');
+    const cp = el('button', 'btn btn-ajouter', 'Copier le lien'); cp.type = 'button'; cp.id = 'invitation-copier';
+    cp.addEventListener('click', async () => { try { await copierTexte(lien); st.textContent = '✓ Lien copié : colle-le dans ton email ou ton message WhatsApp.'; } catch (e) { champ.select(); st.textContent = 'Sélectionne le lien et copie-le.'; } });
+    ligne.appendChild(champ); ligne.appendChild(cp); zone.appendChild(ligne);
+    const reg = el('div', 'invitation-reglages');
+    const poles = ORDRE_POLES.filter((p) => p !== 'Bénévoles');
+    const bp = el('div', 'champ-reglage'); const lp = el('label', '', 'Pôle choisi d’avance (la personne peut le changer)');
+    const sp = document.createElement('select'); sp.id = 'invitation-pole'; lp.htmlFor = sp.id;
+    poles.forEach((p) => { const o = document.createElement('option'); o.value = p; o.textContent = nomPole(p); sp.appendChild(o); }); sp.value = r.pole_defaut;
+    sp.addEventListener('change', () => regler({ pole_defaut: sp.value }));
+    bp.appendChild(lp); bp.appendChild(sp); reg.appendChild(bp);
+    const bf = el('div', 'champ-reglage'); const lf = el('label', '', 'Le lien marche jusqu’au (facultatif)');
+    const df = document.createElement('input'); df.type = 'date'; df.id = 'invitation-fin'; df.value = r.fin || ''; lf.htmlFor = df.id;
+    df.addEventListener('change', () => regler({ fin: df.value }));
+    bf.appendChild(lf); bf.appendChild(df); reg.appendChild(bf);
+    zone.appendChild(reg);
+    zone.appendChild(el('p', 'aide-statut', 'Le lien marche même si les candidatures sont fermées. Chaque dossier arrive dans le pôle choisi, avec le badge « Invitée », et la personne qui suit le pôle reçoit un email.'));
+    const plus = document.createElement('details'); plus.className = 'reglage-detail';
+    const sm = document.createElement('summary'); sm.textContent = 'Le lien a circulé trop loin ?'; plus.appendChild(sm);
+    plus.appendChild(el('p', 'aide-statut', 'Un nouveau lien remplace celui-ci : l’ancien n’ouvre plus le formulaire. Les dossiers déjà envoyés restent. Envoie ensuite le nouveau lien aux bonnes personnes.'));
+    const nv = el('button', 'btn btn-doux-clair', 'Faire un nouveau lien'); nv.type = 'button'; nv.id = 'invitation-nouveau'; let arme = false;
+    nv.addEventListener('click', async () => { if (!arme) { arme = true; nv.textContent = 'Confirmer : l’ancien lien ne marchera plus'; return; } nv.disabled = true; await regler({ nouveau: true }); st.textContent = '✓ Nouveau lien prêt.'; });
+    plus.appendChild(nv); zone.appendChild(plus); zone.appendChild(st);
+  };
+  zone.appendChild(el('p', 'meta', 'Chargement du lien…'));
+  appel({ op: 'invitation_lire', token: jeton }).then((r) => { if (r && r.ok) dessiner(r); else { zone.textContent = ''; zone.appendChild(el('p', 'meta', (r && r.error) || 'Lien indisponible pour le moment.')); } });
+}
+
 function dessinerAccueil() {
   const carteAjout = $('carte-ajouter'); if (carteAjout) carteAjout.hidden = !polesAjoutables().length;   // personne à qui ajouter : la carte disparaît
+  const carteInv = $('carte-invitation');   // m2.14 : le lien d'invitation, pour les organisatrices principales
+  if (carteInv) { carteInv.hidden = !(compte && compte.role === 'maitre'); if (!carteInv.hidden && !carteInv.firstChild) carteLienInvitation(carteInv); }
   const zone = $('totaux');
   zone.innerHTML = '';
   const cartes = [

@@ -117,7 +117,7 @@ function clesDeEdition_(props, prefixes) {
   });
 }
 
-const VERSION = 'm2.13';
+const VERSION = 'm2.14';
 
 const CATEGORIES = ['Artiste', 'Atelier', 'Bien-être', 'Artisan', "Services", 'Restauration', 'Autre'];
 
@@ -464,8 +464,18 @@ function doPost(e) {
     if (data.kind === 'dossier_fichier_retirer') { stage = 'envoi-temporaire'; return json_(envoiTemporaireRetirer_(data)); }
 
     // Dossier final : le lien personnel suffit (et fixe la candidature et le pôle). Sans lien, le code partagé, tant qu'il est accepté.
-    let dossierLie = null;
-    if (data.kind === 'participant' && clean_(data.dossier_token)) {
+    let dossierLie = null, parInvitation = false;
+    if (data.kind === 'participant' && clean_(data.invitation)) {
+      // m2.14 : lien d'invitation (un seul pour tous les pôles) : la personne est déjà acceptée, elle remplit directement son dossier final.
+      // Marche même quand les candidatures et le dossier final sont fermés. « Nouveau lien » dans le Portail rend l'ancien inutilisable.
+      if (!invitationLienValide_(clean_(data.invitation))) throw new Error("Ce lien n'est plus valable. Demande le nouveau lien au festival.");
+      parInvitation = true;
+      const deja = suiviParEmailPole_(clean_(data.email), clean_(data.category));   // même email dans le même pôle = la même personne
+      if (deja) {
+        if (String(deja['Dossier final'] || '') === 'Reçu') throw new Error('Ton dossier est déjà reçu. Pour le changer, utilise le lien reçu par email, ou écris au festival.');
+        data.submission_id = String(deja.id);
+      }
+    } else if (data.kind === 'participant' && clean_(data.dossier_token)) {
       dossierLie = dossierPourJeton_(clean_(data.dossier_token));
       if (!dossierLie) throw new Error("Ce lien n'est plus valide. Demande un nouveau lien à ta référente.");
       data.submission_id = dossierLie.id;
@@ -476,7 +486,7 @@ function doPost(e) {
     }
 
     if (data.kind === 'volunteer' || (data.kind === 'participant' && !dossierLie)) limiterDemandes_(data.kind, data);
-    if (!(dossierLie && data.par && remplirTicketLire_(clean_(data.par), dossierLie.id))) verifierOuverture_(data.kind);   // m2.7 : l'équipe qui remplit à sa place passe même si le formulaire est fermé
+    if (!parInvitation && !(dossierLie && data.par && remplirTicketLire_(clean_(data.par), dossierLie.id))) verifierOuverture_(data.kind);   // m2.7 : l'équipe qui remplit à sa place passe même si le formulaire est fermé
 
     if (!lock.tryLock(120000)) throw new Error('Un autre envoi est en cours. Réessaie dans un instant.');
 
@@ -853,7 +863,8 @@ function doPost(e) {
     if (avecMedias) createFicheMedia_(mediaFolder, row, { featured: featured.id, gallery: galleryFiles.map(file => file.id), portraits: portraits.map(file => file.id) });
 
     stage = 'suivi';
-    try { ajouterSuiviParticipant_({ id: data.submission_id, categorie: data.category, projet: name, prenom: data.first_name, nom: data.last_name, email: data.email, dossier: folder.getUrl(), lie: !!dossierLie }, true); } catch (errSuivi) { Logger.log('Suivi du dossier final : ' + errSuivi.message); }
+    try { ajouterSuiviParticipant_({ id: data.submission_id, categorie: data.category, projet: name, prenom: data.first_name, nom: data.last_name, email: data.email, dossier: folder.getUrl(), lie: !!dossierLie || (parInvitation && !!trouverSuivi_(data.submission_id)), invitation: parInvitation }, true);
+      if (parInvitation) { try { prevenirDossierInvite_(category, name, clean_(data.email), documentUrl || folder.getUrl()); } catch (errPrev) { Logger.log('Prévenir la référente : ' + errPrev.message); } } } catch (errSuivi) { Logger.log('Suivi du dossier final : ' + errSuivi.message); }
     if (dossierLie && data.par) { const tk = remplirTicketLire_(clean_(data.par), dossierLie.id); if (tk) remplirTracer_(dossierLie.id, tk.par); }   // m2.7
     if (dossierLie) { try { marquerJetonUtilise_(dossierLie.rang); } catch (errJeton) { Logger.log('Jeton : ' + errJeton.message); } }
     if (documentUrl) { try { brouillonSupprimer_(data.submission_id); } catch (errBr) { Logger.log('Brouillon : ' + errBr.message); } try { envoisSupprimer_(data.submission_id); } catch (errEn) { Logger.log('Envois temporaires : ' + errEn.message); } }   // le dossier est envoyé : le brouillon n'a plus lieu d'être

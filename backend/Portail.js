@@ -731,14 +731,14 @@ function surSuiviModifie(e) {
 }
 
 // Où se trouve chaque champ manquant (pour des messages d'erreur lisibles)
-const EMPLACEMENT_CHAMP = {
+const EMPLACEMENT_CHAMP = {   // m2.14 : le nom de la tâche de la Mise en route, plus « Réglages, … »
   prenom: 'la fiche (Prénom)', email: 'la fiche (Email)', projet: 'la fiche (Projet)', pole: 'la fiche (Pôle)',
-  montant: 'Réglages, le pôle, onglet Infos : Montant', lien_hello_asso: 'Réglages, le pôle, onglet Infos : Lien de paiement', infos_virement: 'Réglages, le pôle, onglet Infos : Infos pour le virement',
-  conditions_pole: 'Réglages, le pôle, onglet Infos : Conditions de participation', contact_referent: 'Réglages, le pôle, onglet Infos : Nom et Email de la référente',
-  edition: 'Réglages, Administration : Nom de l’édition', lien_final: 'Réglages, Général, Dates et liens : Lien du formulaire du dossier final',
-  date_limite: 'Réglages, Général, Dates et liens : Date limite du dossier final', date_reponses: 'Réglages, Général, Dates et liens : Date des réponses',
-  lien_faq: 'Réglages, Général, Dates et liens : Lien de la FAQ', lien_infos_pratiques: 'Réglages, Général, Dates et liens : Lien des infos pratiques',
-  lien_whatsapp: 'Réglages, le pôle, onglet Infos : Lien du groupe WhatsApp', a_preparer: 'Réglages, le pôle, onglet À fournir'
+  montant: 'Mise en route, « Tarif et conditions de chaque pôle » : Montant', lien_hello_asso: 'Mise en route, « Tarif et conditions de chaque pôle » : Lien de paiement', infos_virement: 'Mise en route, « Tarif et conditions de chaque pôle » : Infos pour le virement',
+  conditions_pole: 'Mise en route, « Tarif et conditions de chaque pôle » : Conditions de participation', contact_referent: 'Mise en route, « Tes pôles et qui les suit » : Qui s’occupe de quoi',
+  edition: 'Mise en route, « Ton festival » : Nom de l’édition', lien_final: 'Mise en route, « Les emails » : Lien du formulaire du dossier final',
+  date_limite: 'Mise en route, « Les emails » : Date limite du dossier final', date_reponses: 'Mise en route, « Les emails » : Date des réponses',
+  lien_faq: 'Mise en route, « Ton festival » : Lien de la FAQ', lien_infos_pratiques: 'Mise en route, « Ton festival » : Lien des infos pratiques',
+  lien_whatsapp: 'Mise en route, « Ton festival » : Lien du groupe WhatsApp', a_preparer: 'Mise en route, « Les formulaires », 2. Dossier final'
 };
 // Liens facultatifs : s'ils manquent, la ligne disparaît de l'email et le Portail le signale par une simple note (jamais un blocage).
 const LIENS_FACULTATIFS = { lien_faq: 'Lien de la FAQ', lien_infos_pratiques: 'Lien des infos pratiques', lien_whatsapp: 'Lien du groupe WhatsApp' };
@@ -959,6 +959,41 @@ function remplirTracer_(id, par) {
     f.appendRow([quand, String(id), ligne ? String(ligne['Pôle'] || '') : '', ligne ? String(ligne['Projet'] || '') : '', 'Dossier final', '', 'Rempli par l\'équipe', String(par)]);
   } catch (err) { Logger.log('Trace « rempli par » : ' + err.message); }
 }
+// ---- m2.14 : LIEN D'INVITATION ----
+// Un seul lien pour tous les pôles : …/index.html?invite=CODE. Le code est dans Réglages (invitation_code) ; vide = pas de lien.
+// « Nouveau lien » change le code : l'ancien lien n'ouvre plus le formulaire. Date de fin facultative (invitation_fin, AAAA-MM-JJ, incluse).
+function invitationLienValide_(code) {
+  const r = lireReglages_();
+  const bon = String(r.invitation_code || '').trim();
+  if (!bon || !code || String(code).trim() !== bon) return false;
+  const fin = String(r.invitation_fin || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fin) && Utilities.formatDate(new Date(), 'Europe/Paris', 'yyyy-MM-dd') > fin) return false;
+  return true;
+}
+// La ligne de Suivi d'une personne de ce pôle qui a cet email (candidature ou dossier déjà là), ou null.
+function suiviParEmailPole_(email, pole) {
+  const mail = String(email || '').trim().toLowerCase();
+  if (!mail || !pole) return null;
+  const feuille = feuilleSuivi_();
+  if (feuille.getLastRow() < 2) return null;
+  const n = feuille.getLastRow() - 1, cE = SUIVI_HEADERS.indexOf('Email'), cP = SUIVI_HEADERS.indexOf('Pôle');
+  const v = feuille.getRange(2, 1, n, SUIVI_HEADERS.length).getValues();
+  for (let i = 0; i < v.length; i++) if (String(v[i][cE]).trim().toLowerCase() === mail && String(v[i][cP]) === pole) return lireLigneSuivi_(feuille, i + 2);
+  return null;
+}
+// Prévient la ou les personnes qui suivent le pôle : « Nouveau dossier : Artiste invité ». En mode TEST, à l'adresse de test.
+function prevenirDossierInvite_(pole, projet, email, lien) {
+  const r = lireReglages_(), p = lirePole_(pole);
+  const a = String(p.email_referent || '').split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (!a.length) return;
+  const reel = String(r.mode_envoi || 'TEST').trim().toUpperCase() === 'REEL';
+  const nom = String(p.nom_affiche || pole);
+  const objet = 'Nouveau dossier : ' + nom + ' invité';
+  const corps = 'Bonjour,\n\nUn dossier final vient d’arriver par le lien d’invitation.\n\nPôle : ' + nom + '\nProjet : ' + projet + '\nEmail : ' + email + (lien ? '\nFiche : ' + lien : '') +
+    '\n\nLa personne est déjà « Acceptée », avec le dossier final reçu. L’email « Dossier reçu » est prêt dans le Portail : relis le dossier, puis envoie-le.\n\nLe Portail';
+  envoyerMail_({ to: reel ? a.join(',') : String(r.email_test || Session.getEffectiveUser().getEmail()), subject: (reel ? '' : '[TEST pour ' + a.join(', ') + '] ') + objet, body: corps, name: String(r.edition || edition_().nom) });
+}
+
 function codePartageActif_() {
   return String(lireReglages_().code_partage_actif || 'OUI').trim().toUpperCase() !== 'NON';
 }
@@ -1106,10 +1141,10 @@ function personnesInvitables_(sourceId) {
     const mail = String(i.email || '').trim().toLowerCase();
     if (!mail) { exclus.sans_email++; return; }
     if (!accord[String(i.id)]) { exclus.sans_accord++; return; }
-    if (listes.noire.indexOf(mail) >= 0) { exclus.liste_noire++; return; }
+    if (eqDansListe_(listes.noire, mail, (i.prenom || '') + ' ' + (i.nom || ''))) { exclus.liste_noire++; return; }   // m2.14 : par l'email, ou par le nom
     if (dejaInvites[mail]) { exclus.deja_invites++; return; }
     if (dejaCandidats[mail]) { exclus.deja_candidats++; return; }
-    items.push({ id: String(i.id), prenom: i.prenom, nom: i.nom, email: i.email, telephone: i.telephone || '', pole: i.pole, projet: i.projet, doree: listes.doree.indexOf(mail) >= 0 });
+    items.push({ id: String(i.id), prenom: i.prenom, nom: i.nom, email: i.email, telephone: i.telephone || '', pole: i.pole, projet: i.projet, doree: eqDansListe_(listes.doree, mail, (i.prenom || '') + ' ' + (i.nom || '')) });
   });
   return { items: items, exclus: exclus };
 }
@@ -1146,7 +1181,7 @@ function invitationsEnvoyer_(sourceId, ids) {
   const modele = lireTextes_()['invitation_nouvelle_edition'];
   if (!modele) return { ok: false, error: 'Modèle introuvable : invitation_nouvelle_edition.' };
   const base = String(reglages.lien_formulaire_final || '').trim();
-  if (!base) return { ok: false, error: 'Réglages, Général, Dates et liens : le lien du formulaire est vide.' };
+  if (!base) return { ok: false, error: 'Le lien du formulaire est vide : Mise en route, « Tester et ouvrir ».' };
   const f = feuilleInvitations_(), edNom = String(reglages.edition || edition_().nom), envoyes = [], erreurs = [];
   choisies.forEach(function (i) {
     const jeton = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40);
@@ -1370,7 +1405,7 @@ function construireEmail_(cle, ligne) {
   const manquants = objet.manquants.concat(corps.manquants.filter(function (m) { return objet.manquants.indexOf(m) < 0; }));
   const optionnels = objet.optionnels.concat(corps.optionnels.filter(function (m) { return objet.optionnels.indexOf(m) < 0; }));
   if (manquants.length) {
-    return { manquants: manquants.slice(), erreur: 'À compléter : ' + manquants.map(function (m) { return EMPLACEMENT_CHAMP[m] || m; }).join(' ; ') + ' (pôle : ' + ligne['Pôle'] + '). Remplis-le dans les Réglages du Portail.' + (offre && offre.nom === 'Food truck desserts et glaces' ? ' Pour les desserts et glaces, ce sont le deuxième montant et le deuxième lien du pôle.' : '') };
+    return { manquants: manquants.slice(), erreur: 'À compléter : ' + manquants.map(function (m) { return EMPLACEMENT_CHAMP[m] || m; }).join(' ; ') + ' (pôle : ' + ligne['Pôle'] + '). Remplis-le dans la Mise en route du Portail.' + (offre && offre.nom === 'Food truck desserts et glaces' ? ' Pour les desserts et glaces, ce sont le deuxième montant et le deuxième lien du pôle.' : '') };
   }
   if (!ligne['Email']) return { erreur: 'Adresse email du participant absente.' };
   const reel = String(reglages.mode_envoi || 'TEST').trim().toUpperCase() === 'REEL';
@@ -2252,12 +2287,20 @@ function ajouterSuiviParticipant_(p, preparerEmailRecu) {
   const id = String(p.id || '');
   const existant = id ? trouverSuivi_(id) : null;
   if (!id) return;
-  if (existant) { if (p.lie) marquerDossierFinalRecu_(existant, p.dossier, preparerEmailRecu); return; }   // déjà là : renvoi après une coupure, ou dossier relié à sa candidature : on ne double rien
+  if (existant) {
+    if (p.invitation) {   // m2.14 : une candidature déjà là, puis le lien d'invitation : la personne devient acceptée et « Invitée »
+      const f = feuilleSuivi_(), num = existant._row || 0;
+      if (num) { f.getRange(num, SUIVI_HEADERS.indexOf('Sélection') + 1).setValue('Accepté'); f.getRange(num, SUIVI_HEADERS.indexOf('Origine') + 1).setValue('Invitée'); }
+    }
+    if (p.lie) marquerDossierFinalRecu_(existant, p.dossier, preparerEmailRecu);
+    return;
+  }   // déjà là : renvoi après une coupure, ou dossier relié à sa candidature : on ne double rien
   const feuille = feuilleSuivi_();
   const pole = lirePole_(p.categorie);
   const payant = String(pole.payant || '').toUpperCase() === 'OUI';
   const valeurs = { 'id': id, 'Pôle': p.categorie, 'Projet': p.projet, 'Formule': 'Individuel', 'Prénom': p.prenom, 'Nom': p.nom, 'Email': p.email,
-    'Notes': 'Dossier final : ' + (p.dossier || ''), 'Sélection': 'Accepté', 'Dossier final': 'Reçu', 'Paiement': payant ? 'À vérifier' : 'Non concerné', 'Confirmation': 'En attente' };
+    'Notes': (p.invitation ? 'Lien d’invitation. ' : '') + 'Dossier final : ' + (p.dossier || ''), 'Sélection': 'Accepté', 'Dossier final': 'Reçu', 'Paiement': payant ? 'À vérifier' : 'Non concerné', 'Confirmation': 'En attente',
+    'Origine': p.invitation ? 'Invitée' : '' };   // m2.14 : arrivée par le lien d'invitation : badge « Invitée » dans le Portail
   const ligne = SUIVI_HEADERS.map(function (nom) { return nom === COL_ENVOYER ? false : (valeurs[nom] === undefined ? '' : valeurs[nom]); });
   const numero = premiereLigneLibreSuivi_(feuille);
   feuille.getRange(numero, 1, 1, ligne.length).setValues([ligne]);
