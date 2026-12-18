@@ -1,8 +1,7 @@
 {
-  "id": "./equipe.html",
-  "name": "Portail Festival",
-  "short_name": "Portail",
-  "description": "Le portail des équipes du festival : candidatures, dossiers et emails.",
+  "name": "Portail démo Abundance",
+  "short_name": "Démo Portail",
+  "description": "Démo du Portail Festival : candidatures, dossiers et emails (données d’exemple).",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./equipe.html",
@@ -34,5 +33,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/PORTAIL-ABUNDANCE-JOY-LOVE/equipe.html"
 }

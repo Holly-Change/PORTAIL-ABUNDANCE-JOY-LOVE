@@ -5,8 +5,11 @@
    - toucher à une requête vers un autre site (le script Google, les polices) : les données du portail et les réponses de l'API ne passent jamais par ici ;
    - garder une réponse d'erreur, ni une réponse qui interdit le stockage.
    La page est toujours demandée au réseau d'abord : on ne voit une copie gardée que sans réseau, donc jamais une vieille page avec un script à jour. */
-const VERSION = 'm2.14';
-const CACHE = 'portail-festival-' + VERSION;
+const VERSION = 'm2.63';
+// m2.31 : plusieurs Portails sur le même site : chaque cache porte le dossier du Portail, et on ne nettoie que les siens
+const DOSSIER = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : '/';
+const PREFIXE = 'portail-festival:' + DOSSIER + ':';
+const CACHE = PREFIXE + VERSION;
 const PAGE = './equipe.html';
 const ENVELOPPE = [PAGE, './habillage.js', './questions-modele.js', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png'];
 
@@ -16,7 +19,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((c) => (c.indexOf('portail-festival-') === 0 || c.indexOf('portail-mantra-') === 0) && c !== CACHE).map((c) => caches.delete(c))))
+      .then((cles) => Promise.all(cles.filter((c) => c.indexOf(PREFIXE) === 0 && c !== CACHE).map((c) => caches.delete(c))))
       .then(() => self.clients.claim())
   );
 });
@@ -35,13 +38,20 @@ self.addEventListener('fetch', (event) => {
       fetch(requete).then((reponse) => {
         if (gardable(reponse)) { const copie = reponse.clone(); caches.open(CACHE).then((c) => c.put(PAGE, copie)); }
         return reponse;
-      }).catch(() => caches.match(PAGE))
+      }).catch(() => caches.open(CACHE).then((c) => c.match(PAGE)))
     );
     return;
   }
-  if (url.pathname.indexOf('/assets/') < 0 && !/manifest\.webmanifest$/.test(url.pathname)) return;   // le reste ne nous regarde pas
+  if (/manifest\.webmanifest$/.test(url.pathname)) {                        // m2.35 : le manifeste TOUJOURS au réseau d'abord (une vieille copie gardait l'ancienne identité de l'application installée)
+    event.respondWith(fetch(requete).then((reponse) => {
+      if (gardable(reponse)) { const copie = reponse.clone(); caches.open(CACHE).then((c) => c.put(requete, copie)); }
+      return reponse;
+    }).catch(() => caches.match(requete)));
+    return;
+  }
+  if (url.pathname.indexOf('/assets/') < 0) return;   // le reste ne nous regarde pas
   event.respondWith(                                                          // images et icônes : la copie tout de suite, mise à jour en arrière-plan
-    caches.match(requete).then((gardee) => {
+    caches.open(CACHE).then((c) => c.match(requete)).then((gardee) => {   // m2.35 : seulement le cache de CE Portail
       const reseau = fetch(requete).then((reponse) => {
         if (gardable(reponse)) { const copie = reponse.clone(); caches.open(CACHE).then((c) => c.put(requete, copie)); }
         return reponse;

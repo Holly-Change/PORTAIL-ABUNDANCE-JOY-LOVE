@@ -205,7 +205,7 @@ footer strong { color: var(--navy); }
   .app { display: block; } .carte, .recette, .etape .corps, details, .tableau { box-shadow: none; break-inside: avoid; background: #fff; }
 }
 </style>
-<script src="habillage.js"></script>
+<script src="habillage.js?v=m2.63"></script>
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -274,7 +274,6 @@ footer strong { color: var(--navy); }
   <p class="intro">Choisis ce que tu veux faire : chaque tuile ouvre la recette, étape par étape.</p>
   <div class="tuiles">
     <a class="tuile" href="#r-ajouter"><img src="assets/PERSON.png" alt="" loading="lazy" onerror="this.remove()">Ajouter une personne déjà acceptée</a>
-    <a class="tuile" href="#r-invitation"><img src="assets/PERSON.png" alt="" loading="lazy" onerror="this.remove()">Lien d’invitation</a>
     <a class="tuile" href="#r-repondre"><img src="assets/ACCEPTED.png" alt="" loading="lazy" onerror="this.remove()">Accepter ou refuser une candidature</a>
     <a class="tuile" href="#r-acceptation"><img src="assets/EMAIL-OPEN.png" alt="" loading="lazy" onerror="this.remove()">Envoyer l’email d’acceptation</a>
     <a class="tuile" href="#r-contrat"><img src="assets/CONTRACT.png" alt="" loading="lazy" onerror="this.remove()">Ajouter ou envoyer un contrat</a>
@@ -287,6 +286,7 @@ footer strong { color: var(--navy); }
     <a class="tuile" href="#r-contrat-signe"><img src="assets/CONTRACT.png" alt="" loading="lazy" onerror="this.remove()">Ajouter un document reçu par email</a>
     <a class="tuile" href="#r-corbeille"><img src="assets/ALERT.png" alt="" loading="lazy" onerror="this.remove()">Mettre quelqu’un à la corbeille</a>
     <a class="tuile" href="#r-invite"><img src="assets/PERSON.png" alt="" loading="lazy" onerror="this.remove()">Changer l’accueil ou l’invité après le dossier</a>
+    <a class="tuile" href="#r-modifier-dossier"><img src="assets/DOC.png" alt="" loading="lazy" onerror="this.remove()">Modifier un dossier reçu ou refaire le PDF</a>
     <a class="tuile" href="#r-inscriptions"><img src="assets/PARTICIPANTS.png" alt="" loading="lazy" onerror="this.remove()">Suivre les inscriptions</a>
     <a class="tuile" href="#r-bplanning"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Faire et envoyer le planning des bénévoles</a>
     <a class="tuile" href="#r-chantier"><img src="assets/CALENDAR.png" alt="" loading="lazy" onerror="this.remove()">Ajouter des journées chantier</a>
@@ -380,38 +380,22 @@ footer strong { color: var(--navy); }
   <p class="groupe-titre">La nouveauté</p>
   <article class="recette grande" id="r-ajouter" data-bloc>
     <header><img src="assets/PERSON.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Ajouter une personne déjà acceptée</h3></div></header>
-    <p class="accroche">Pour les personnes qui n’ont pas besoin de candidater : tu crées leur fiche directement acceptée, puis tu leur envoies l’email « Ta place est confirmée ».</p>
+    <p class="accroche">Pour les personnes qui n’ont pas besoin de candidater : en une seule fois, tu crées leur fiche directement acceptée, tu joins leur contrat et l’email « Ta place est confirmée » part.</p>
     <p class="qui"><span class="puce violet">Organisatrice principale</span><span class="puce violet">Référente, dans ses pôles</span></p>
     <ol class="etapes">
       <li>Dans le menu, presse <b class="ui">Accueil</b>.</li>
       <li>Presse <b class="ui">+ Ajouter une personne</b>, sous les chiffres. Un formulaire s’ouvre.</li>
       <li>Choisis le <b class="ui">Pôle</b>. Selon le pôle, une question apparaît : <b class="ui">Solo ou duo ?</b> (Artisanat, Bien-être, Services) ou <b class="ui">Catégorie du food truck</b>.</li>
-      <li>Remplis <b class="ui">Prénom</b> et <b class="ui">Nom</b>, puis <b class="ui">Email</b> et <b class="ui">Email, encore une fois</b>. Tu peux ajouter une note pour l’équipe. Rien d’autre n’est demandé.</li>
-      <li>Presse <b class="ui">Ajouter et ouvrir sa fiche</b>. Une barre qui avance et une phrase te disent ce qui se passe (création de la fiche, du dossier dans le Drive, de l’email) : compte quelques secondes. La fiche s’ouvre ensuite, avec la sélection déjà sur Accepté et l’étiquette <span class="puce ok">Invitée</span>.</li>
-      <li>Ajoute son contrat sur la fiche (voir <a href="#r-contrat">Ajouter, ouvrir ou envoyer un contrat</a>). Tant qu’il manque, un avertissement orange le rappelle au-dessus de l’email.</li>
-      <li>Relis l’email « Ta place est confirmée ! », puis presse <b class="ui">Envoyer l’email</b>.</li>
+      <li>Remplis <b class="ui">Prénom</b> et <b class="ui">Nom</b>, puis <b class="ui">Email</b> et <b class="ui">Email, encore une fois</b>. Tu peux ajouter une note pour l’équipe.</li>
+      <li>Dans la carte <b class="ui">Son contrat (obligatoire)</b>, presse <b class="ui">📄 Choisir le PDF du contrat</b> et choisis le contrat préparé pour cette personne. Son nom s’affiche : il part avec l’email.</li>
+      <li>Relis <b class="ui">L’email qui part</b>. Tu peux changer l’objet et ajouter un mot personnel dans le texte. <b class="ui">{lien_personnel}</b> est remplacé par son lien personnel à l’envoi.</li>
+      <li>Presse <b class="ui">Ajouter et envoyer</b>. Une barre qui avance te dit ce qui se passe : compte quelques secondes. La fiche s’ouvre ensuite, avec en haut ce qui vient de se passer (et un avertissement si quelque chose manque).</li>
     </ol>
-    <div class="resultat"><strong>Tu dois voir</strong><p>La personne dans la liste des candidatures, avec une étiquette verte <span class="puce ok">Invitée</span>, et son email prêt à envoyer. Rien n’est envoyé tant que tu ne presses pas <b class="ui">Envoyer l’email</b>.</p></div>
+    <div class="resultat"><strong>Tu dois voir</strong><p>La personne dans la liste des candidatures, et sa fiche : sélection sur Accepté, étiquette verte <span class="puce ok">Invitée</span>, contrat joint, et en haut « Personne ajoutée, contrat joint, email « Ta place est confirmée » envoyé ». En mode TEST, l’email part à l’adresse de test.</p></div>
     <div class="sipas"><strong>Si ça ne marche pas</strong>
       <p>« Les deux adresses email ne sont pas identiques » : retape l’adresse, les deux fois pareil.</p>
       <p>« Cette adresse est déjà dans le Portail » : le formulaire te montre qui l’utilise. Si ce n’est pas la même personne, presse <b class="ui">Ajouter quand même</b>.</p>
       <p>Avertissement « le dossier final est fermé » : la personne est bien ajoutée, mais l’email enverrait un lien qui dit « fermé ». Ouvre d’abord le dossier final (voir <a href="#r-ouvrir">Ouvrir ou fermer les inscriptions</a>).</p>
-    </div>
-  </article>
-  <article class="recette" id="r-invitation" data-bloc>
-    <header><img src="assets/PERSON.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Envoyer un lien d’invitation</h3></div></header>
-    <p class="accroche">Pour les personnes que tu invites toi-même, sans candidature, et sans écrire leur nom ni leur email. Un seul lien pour tous les pôles.</p>
-    <p class="qui"><span class="puce violet">Organisatrice principale</span></p>
-    <ol class="etapes">
-      <li>Dans le menu, presse <b class="ui">Accueil</b>. Sous « Ajouter une personne », la carte <b class="ui">Lien d’invitation</b> (aussi dans la Mise en route, tâche « Tester et ouvrir »).</li>
-      <li>Presse <b class="ui">Créer le lien</b>, puis <b class="ui">Copier le lien</b>. Envoie-le aux personnes invitées (email, WhatsApp).</li>
-      <li>Facultatif : <b class="ui">Pôle choisi d’avance</b> (Artiste au départ) et une <b class="ui">Date de fin</b>.</li>
-      <li>La personne ouvre le lien : « Bienvenue ! On est heureux de t’accueillir au festival. Il te reste à compléter ton dossier. » Elle choisit « Tu viens pour » (déjà réglé sur le pôle choisi d’avance), lit et accepte les conditions du pôle, puis remplit le dossier final. Ses réponses restent sur son appareil jusqu’à l’envoi.</li>
-    </ol>
-    <div class="resultat"><strong>Tu dois voir</strong><p>La personne dans la liste des candidatures, Acceptée, « Dossier final : Reçu », avec l’étiquette <span class="puce ok">Invitée</span>. La personne qui suit le pôle reçoit l’email « Nouveau dossier : Artiste invité » (ou le nom de l’autre pôle). Le lien marche même quand les candidatures et le dossier final sont fermés.</p></div>
-    <div class="sipas"><strong>Si ça ne marche pas</strong>
-      <p>Le lien a circulé trop loin : « Le lien a circulé trop loin ? », puis <b class="ui">Nouveau lien</b> (deux appuis). L’ancien lien n’ouvre plus le formulaire. Les dossiers déjà envoyés restent.</p>
-      <p>« Ton dossier est déjà reçu » : la même adresse email a déjà envoyé un dossier dans ce pôle. C’est la même personne : pas de doublon.</p>
     </div>
   </article>
 
@@ -573,6 +557,17 @@ footer strong { color: var(--navy); }
       <li>La date limite se règle dans Réglages, Dates et liens, « Dernier jour pour changer son invité » (une date propre aux artistes ou aux ateliers est possible). Vide : sans limite.</li>
     </ol>
     <div class="resultat"><strong>Tu dois voir</strong><p>Chaque changement est gardé dans l’onglet « Modifications dossier », et la référente est prévenue quand la personne modifie elle-même.</p></div>
+  </article>
+
+  <article class="recette" id="r-modifier-dossier" data-bloc>
+    <header><img src="assets/DOC.png" alt="" loading="lazy" onerror="this.remove()"><div><h3>Modifier un dossier reçu et refaire le PDF</h3></div></header>
+    <p class="qui"><span class="puce violet">Participants</span> <span class="puce">Référente</span></p>
+    <ol class="etapes">
+      <li>La personne peut changer elle-même ses textes, ses photos, les personnes de son groupe, son téléphone, ses besoins techniques, ses musiciens volants et son hébergement avec son lien personnel, jusqu’à la date limite.</li>
+      <li>Toi, sans date limite : ouvre sa fiche, <b class="ui">✏️ Modifier le dossier</b>, change ce qu’il faut, <b class="ui">Enregistrer</b>.</li>
+      <li>Pour refaire les PDF sans rien changer : <b class="ui">🔄 Refaire le PDF</b>.</li>
+    </ol>
+    <div class="resultat"><strong>Tu dois voir</strong><p>La fiche (Doc et PDF) et la fiche technique créée dans le formulaire sont refaites, avec les mêmes liens. Une fiche technique envoyée en PDF par l’artiste ne change pas. Chaque changement est noté dans l’onglet « Modifications dossier » avec ton nom.</p></div>
   </article>
 
   <article class="recette" id="r-inscriptions" data-bloc>
@@ -1088,7 +1083,7 @@ footer strong { color: var(--navy); }
       <ul>
         <li><b class="ui">Ouverture</b> des candidatures de bénévoles, avec le message montré quand c’est fermé.</li>
         <li><b class="ui">Adresse des réponses</b> : où arrive la réponse d’un bénévole à un email.</li>
-        <li><b class="ui">Liste dorée et liste noire</b> : une personne par ligne, avec son nom et son email (l’email est facultatif ; sans email, on la reconnaît par son nom). Presse « + Ajouter une personne » ou « Retirer ». Une étoile ou un carré noir apparaît à côté du nom du bénévole. Plus simple : sur la fiche d’un bénévole, ligne « Liste », un appui sur Aucune, liste dorée ou liste noire. Aussi dans la Mise en route, tâche « Les bénévoles ».</li>
+        <li><b class="ui">Liste dorée et liste noire</b> : une personne par ligne, avec son nom, son email et/ou son téléphone (facultatifs ; on la reconnaît par son email ou son téléphone, sinon par son nom). L’étoile de la liste dorée est dorée. La référente des bénévoles règle elle-même cet onglet (ouverture, adresse des réponses, groupe WhatsApp, infos, listes, emails des bénévoles). Elle crée aussi ses sous-référentes d’équipe (« Mes sous-référentes d’équipe ») : chacune voit, modifie et envoie le planning de ses équipes. Toutes les référentes ont le planning des bénévoles et les deux listes. L’étoile et le carré noir s’affichent sur toutes les personnes : candidatures, participants et bénévoles. Une personne sur la liste noire qui envoie un formulaire (n’importe quel pôle, ou bénévoles) est mise directement sur « Refusé » ; l’email de refus est prêt dans sa fiche, il ne part pas tout seul. Presse « + Ajouter une personne » ou « Retirer ». Une étoile ou un carré noir apparaît à côté du nom du bénévole. Plus simple : sur la fiche d’un bénévole, ligne « Liste », un appui sur Aucune, liste dorée ou liste noire. Aussi dans la Mise en route, tâche « Les bénévoles ».</li>
         <li>Inscrire un·e bénévole à sa place : onglet Bénévoles, « + Inscrire un·e bénévole ». Le formulaire des bénévoles s’ouvre ; écris bien son email, c’est elle qui reçoit la confirmation. Puis Actualiser.</li>
         <li><b class="ui">Emails des bénévoles</b> : les 4 emails envoyés aux bénévoles, indépendants des pôles.</li>
         <li><b class="ui">Mon compte</b> : changer ton code. Voir <a href="#r-changer-code">Changer mon code</a>.</li>
