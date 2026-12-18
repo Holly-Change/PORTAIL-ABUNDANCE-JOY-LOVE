@@ -117,9 +117,10 @@ function clesDeEdition_(props, prefixes) {
   });
 }
 
-const VERSION = 'm2.14';
+const VERSION = 'm2.63';
 
 const CATEGORIES = ['Artiste', 'Atelier', 'Bien-être', 'Artisan', "Services", 'Restauration', 'Autre'];
+const FT_POLES = ['Artiste'];   // m2.22 : pôles dont la fiche technique est un PDF (le sien, ou créé dans le formulaire)
 
 const TABS = {
 
@@ -232,6 +233,7 @@ const COLUMNS = [
   { key: "other_link", label: "Autre lien", group: "links", width: 220 },
 
   { key: "video_url", label: "Vidéo", group: "links", width: 220 },
+  { key: "photo_credit", label: "Crédit photo", group: "links", width: 200 },   // m2.17 : facultatif, dossier final
 
   { key: "duration", label: "Durée de la prestation", group: "artisttech", width: 170 },
 
@@ -240,6 +242,10 @@ const COLUMNS = [
   { key: "sound_connections", label: "Instruments / micros / appareils", group: "artisttech", width: 320 },
 
   { key: "technical_sheet", label: "Fiche technique PDF", group: "artisttech", width: 220 },
+  { key: "musiciens_volants", label: "Musiciens volants", group: "artisttech", width: 260 },   // m2.15 : réponse du dossier final des artistes
+  { key: "atelier_type", label: "Type d'atelier", group: "workshoptech", width: 160 },   // m2.22 : 2e type d'atelier (ex. Immersion)
+  { key: "atelier_type_reponses", label: "Réponses du type d'atelier", group: "workshoptech", width: 320 },
+  { key: "hebergement_artiste", label: "Hébergement", group: "lodging", width: 240 },   // m2.16 : réponse facultative du dossier final des artistes ; m2.18 : sa propre rubrique (pas un besoin technique), même place dans le Sheet
 
   { key: "workshop_duration", label: "Durée de l’atelier", group: "workshoptech", width: 160 },
 
@@ -266,6 +272,8 @@ const COLUMNS = [
   { key: "volunteer_fallback", label: "Si pôles complets : autre équipe ?", group: "volunteer", width: 260 },
   { key: "volunteer_gender", label: "Genre", group: "volunteer", width: 150 },
   { key: "volunteer_languages", label: "Langues", group: "volunteer", width: 220 },
+  { key: "volunteer_english_level", label: "Niveau d’anglais à l’oral", group: "volunteer", width: 200 },   // m2.24
+  { key: "volunteer_translation", label: "Traduction des ateliers (FR ↔ EN)", group: "volunteer", width: 220 },
   { key: "volunteer_first_aid", label: "Premiers secours", group: "volunteer", width: 260 },
   { key: "volunteer_deja_venu", label: "A déjà participé au festival", group: "volunteer", width: 260 },
   { key: "volunteer_deja_venu_detail", label: "Éditions et pôles déjà faits", group: "volunteer", width: 300 },
@@ -334,9 +342,29 @@ function docErrorMessage_(label) {
 
 // =====================================================================
 
+// m2.17 : installation automatique. À la première page ouverte après une nouvelle version, le script fait lui-même
+// ce que fait installerPortail (colonnes, réglages manquants, déclencheurs), une seule fois par version et par édition.
+// Seulement pour un Portail déjà installé une fois (onglet Réglages présent) : la toute première installation reste manuelle
+// (Google demande alors les autorisations). Une erreur ne bloque jamais la page : on réessaiera à la prochaine ouverture.
+function installationAutomatique_() {
+  try {
+    const props = PropertiesService.getScriptProperties(), cle = cleProp_('version_installee');
+    if (props.getProperty(cle) === VERSION) return;
+    if (!classeur_().getSheetByName(P_TABS.REGLAGES)) return;
+    const verrou = LockService.getScriptLock();
+    if (!verrou.tryLock(100)) return;   // une autre page s'en occupe déjà
+    try {
+      if (props.getProperty(cle) === VERSION) return;
+      installerPortail();
+      props.setProperty(cle, VERSION);
+    } finally { verrou.releaseLock(); }
+  } catch (err) { try { console.log('Installation automatique : ' + (err && err.message || err)); } catch (e2) { /* rien */ } }
+  finally { try { memoVider_(); reinitialiserMemosExecution_(); } catch (e3) { /* rien */ } }
+}
 function doGet(e) {
   EDITION_COURANTE = null; memoVider_();
   try { choisirEdition_((e && e.parameter && e.parameter.e) || '', 'ouverte'); } catch (err) { return json_({ ok: false, error: String(err.message || err) }); }
+  installationAutomatique_();   // m2.17 : après une mise à jour, fait une fois ce que fait installerPortail (plus besoin de cliquer sur Exécuter)
   if (e && e.parameter && e.parameter.action === 'programme') {
     if (portailEnPause_()) return json_({ ok: false, error: 'Ce Portail est en pause. Contacte l’organisation du festival.' });
     if (edition_().statut === 'brouillon') return json_({ ok: false, error: 'Cette édition n’est pas encore ouverte.' });
@@ -345,6 +373,9 @@ function doGet(e) {
   if (e && e.parameter && (e.parameter.action === 'config' || e.parameter.action === 'conditions_pdf') && portailEnPause_()) return json_({ ok: false, error: 'Ce Portail est en pause. Contacte l’organisation du festival.' });
   if (e && e.parameter && (e.parameter.action === 'config' || e.parameter.action === 'conditions_pdf') && (edition_().statut === 'archivee' || edition_().statut === 'brouillon')) return json_({ ok: false, error: edition_().statut === 'archivee' ? 'Cette édition est terminée.' : 'Cette édition n’est pas encore ouverte.' });
   if (e && e.parameter && e.parameter.action === 'config') return json_(configPublique_());
+  // m2.28 : le logo du festival en image (data:) pour fabriquer l'icône de l'application installée (téléphone et ordinateur).
+  // Le logo est déjà public (il s'affiche sur la page de connexion). Gardé 6 h en cache.
+  if (e && e.parameter && e.parameter.action === 'icone_app') return json_(iconeApp_());
   if (e && e.parameter && e.parameter.action === 'conditions_pdf') {
     try { return json_(pdfConditions_(e.parameter.pole)); } catch (err) { return json_({ ok: false, error: String(err.message || err) }); }
   }
@@ -417,7 +448,18 @@ function limiterDemandes_(kind, data) {
 // la mémoire est vidée à chaque écriture de réglages et au début de chaque requête).
 let MEMO = {};
 function memoVider_() { MEMO = {}; }
-function invaliderConfig_() { memoVider_(); CacheService.getScriptCache().remove(cleProp_('cfg_public')); }
+function invaliderConfig_() { memoVider_(); CacheService.getScriptCache().remove(cleProp_('cfg_public')); cacheInvalider_(); }
+// m2.32 : petit cache partagé (CacheService) pour aller plus vite. Réglages et textes : 5 min ; listes : 30 s.
+// Tout changement le vide : chaque écriture du Portail (eqVerrouille_), chaque formulaire reçu, chaque modification faite à la main dans le Sheet (surSuiviModifie).
+function cacheGeneration_() { try { return CacheService.getScriptCache().get(cleProp_('cache_gen')) || '0'; } catch (err) { return 'x'; } }
+function cacheInvalider_() { try { CacheService.getScriptCache().put(cleProp_('cache_gen'), String(Date.now()) + Math.random().toString(36).slice(2, 6), 21600); } catch (err) { /* sans cache : tout est relu */ } }
+function cacheLire_(cle, secondes, lire) {
+  let c = null, k = '';
+  try { c = CacheService.getScriptCache(); k = cleProp_('c_' + cle + '_' + cacheGeneration_()); const v = c.get(k); if (v) return JSON.parse(v); } catch (err) { c = null; }
+  const r = lire();
+  try { if (c) { const j = JSON.stringify(r); if (j.length < 95000) c.put(k, j, secondes); } } catch (err) { /* trop gros : pas gardé */ }
+  return r;
+}
 function classeur_() { return MEMO.classeur || (MEMO.classeur = SpreadsheetApp.openById(edition_().sheetId)); }
 // Copie profonde : celui qui reçoit le résultat peut le modifier sans abîmer la mémoire.
 function memoLire_(cle, lire) { if (MEMO[cle] === undefined) MEMO[cle] = JSON.stringify(lire()); return JSON.parse(MEMO[cle]); }
@@ -440,12 +482,13 @@ function doPost(e) {
     if (data.honeypot) throw new Error('Requête rejetée.');
     // L'édition de cet appel : le lien porte « e » ; sans lui, un ancien lien (jeton) va à l'édition 1, un formulaire public à l'édition ouverte.
     choisirEdition_(data.e, (data.kind === 'team' || data.dossier_token || data.token) ? '' : 'ouverte');
+    if (data.kind !== 'team') cacheInvalider_();   // m2.32 : un formulaire reçu change les listes
     // Une édition en brouillon n'est pas encore ouverte au public, une édition archivée est terminée : seule l'équipe peut les consulter.
     if (data.kind !== 'team' && portailEnPause_()) throw new Error('Ce Portail est en pause. Contacte l’organisation du festival.');
     if (data.kind !== 'team' && edition_().statut === 'archivee') throw new Error('Cette édition est terminée.');
     if (data.kind !== 'team' && edition_().statut === 'brouillon') throw new Error('Cette édition n’est pas encore ouverte.');
     if (!data.kind && (clean_(data.dossier_token) || data.category)) data.kind = 'participant';   // anciennes pages gardées en mémoire : le dossier final n'envoyait pas son type
-    if (data.kind === 'application') { stage = 'application'; limiterDemandes_('application', data); return json_(recevoirCandidature_(data)); }
+    if (data.kind === 'application') { stage = 'application'; limiterDemandes_('application', data); const rc = recevoirCandidature_(data); if (rc && rc.ok !== false) langueRetenir_(clean_(data.submission_id), clean_(data.langue)); return json_(rc); }   // m2.54 : langue gardée pour les emails
     if (data.kind === 'team') { stage = 'team'; return json_(equipe_(data)); }
     if (data.kind === 'invitation_lookup') { stage = 'invitation'; return json_(invitationLookup_(data)); }
     if (data.kind === 'verifier_code') {   // v3.77 : le code partagé n'est plus dans la page publique, il est vérifié ici (avec une limite d'essais)
@@ -458,8 +501,10 @@ function doPost(e) {
     if (data.kind === 'dossier_lookup') { stage = 'lookup'; return json_(rechercherDossier_(data)); }
     if (data.kind === 'planning_benevole') { stage = 'planning_benevole'; return json_(planningBenevolePublic_(data.token)); }   // m2.6 : page personnelle du bénévole
     if (data.kind === 'contrat_benevole') { stage = 'contrat_benevole'; return json_(contratBenevoleDeposer_(data)); }
+    if (data.kind === 'dossier_passerelle') { stage = 'passerelle'; return json_(dossierPasserelle_(data)); }   // m2.46
     if (data.kind === 'dossier_brouillon') { stage = 'brouillon'; return json_(brouillonDossier_(data)); }
     if (data.kind === 'dossier_modifier_accueil') { stage = 'modif-accueil'; return json_(modifierAccueilDossier_(data)); }
+    if (data.kind === 'dossier_modifier_contenu') { stage = 'modif-contenu'; return json_(modifierContenuDossier_(data)); }   // m2.34 : textes et photos
     if (data.kind === 'dossier_fichier') { stage = 'envoi-temporaire'; return json_(envoiTemporaireEcrire_(data)); }
     if (data.kind === 'dossier_fichier_retirer') { stage = 'envoi-temporaire'; return json_(envoiTemporaireRetirer_(data)); }
 
@@ -480,6 +525,7 @@ function doPost(e) {
       if (!dossierLie) throw new Error("Ce lien n'est plus valide. Demande un nouveau lien à ta référente.");
       data.submission_id = dossierLie.id;
       data.category = dossierLie.pole;
+      langueRetenir_(dossierLie.id, clean_(data.langue));   // m2.54
     } else {
       if (data.kind === 'participant' && !codePartageActif_()) throw new Error("Le code partagé n'est plus accepté. Utilise le lien personnel reçu par email.");
       if (data.kind !== 'volunteer' && clean_(data.access_code).toUpperCase() !== ACCESS_CODE) throw new Error("Code d'accès incorrect.");   // v3.77 : la candidature bénévole est publique (limitée par limiterDemandes_), sans code
@@ -617,6 +663,13 @@ function doPost(e) {
     const tech = data.technical || {};
 
     if (gallery.length > 6 || members.length > 8) throw new Error('Trop de photos ou de membres.');
+    // m2.22 : fiche technique des artistes : SOIT leur PDF, SOIT celle créée dans le formulaire (jamais les deux). Vérifié avant de créer le moindre dossier.
+    if (category === 'Artiste' && tech.ft_mode === 'pdf' && !tech.sheet) throw new Error('Ajoute ta fiche technique (PDF), ou choisis « Je n’en ai pas : je la crée ici ».');
+    if (category === 'Artiste' && tech.ft_mode === 'creer' && !(tech.ft && typeof tech.ft === 'object')) throw new Error('Remplis ta fiche technique.');
+    // m2.22 : 2e type d'atelier : ses questions sont obligatoires
+    const typeAtelier = (category === 'Atelier' && dossierLie) ? typeAtelierDe_(dossierLie) : null;
+    const reponsesType = typeAtelier ? (Array.isArray(tech.type_reponses) ? tech.type_reponses : []) : [];
+    if (typeAtelier && typeAtelier.questions.some(function (q, k) { return !clean_((reponsesType[k] || {}).r); })) throw new Error('Réponds aux questions « ' + typeAtelier.nom + ' ».');
 
     if (!['Artiste', 'Atelier', "Services"].includes(category) && members.length) throw new Error('Cette catégorie ne comporte pas de groupe.');
 
@@ -695,9 +748,13 @@ function doPost(e) {
 
     let techFile = '';
 
-    if ((category === 'Artiste' || category === 'Atelier') && tech.sheet) {
+    // m2.22 : toujours UN PDF au nom de la personne : « Fiche technique - <projet>.pdf », le sien ou celui fabriqué ici
+    const nomFt = nomFicheTechnique_(name);
+    if (category === 'Artiste' && tech.ft_mode === 'creer' && tech.ft) {
+      techFile = creerFicheTechniquePdf_(folder, nomFt, { projet: name, prenom: clean_(data.first_name), nom: clean_(data.last_name), email: clean_(data.email), telephone: clean_(data.phone), membres: members, volants: clean_(tech.volants), ft: tech.ft });
+    } else if ((category === 'Artiste' || category === 'Atelier') && tech.sheet) {
 
-      const file = saveData_(folder, tech.sheet, 'fiche-technique.pdf', 'application/pdf');
+      const file = saveData_(folder, tech.sheet, nomFt, 'application/pdf');
 
       techFile = file.link;
 
@@ -782,6 +839,7 @@ function doPost(e) {
       other_link: clean_(data.other_link),
 
       video_url: clean_(data.video_url),
+      photo_credit: clean_(data.photo_credit).slice(0, 150),
 
       seo_title: seoTitle,
 
@@ -802,6 +860,10 @@ function doPost(e) {
       sound_connections: clean_(tech.sound),
 
       technical_sheet: techFile,
+      musiciens_volants: clean_(tech.volants),
+      hebergement_artiste: clean_(tech.hebergement),
+      atelier_type: typeAtelier ? typeAtelier.nom : '',
+      atelier_type_reponses: typeAtelier ? typeAtelier.questions.map(function (q, k) { return q + ' :\n' + clean_((reponsesType[k] || {}).r).slice(0, 4000); }).join('\n\n') : '',
 
       workshop_duration: clean_(tech.workshop_duration),
 
@@ -891,6 +953,7 @@ const VOL_FALLBACK = ['Oui, avec plaisir !', 'Oui, selon les missions proposées
 const VOL_GENRES = ['Femme', 'Homme', 'Autre', 'Préfère ne pas répondre'];
 const VOL_DEJA_VENU = ['Oui, en tant que bénévole.', 'Oui, en tant que festivalier.', 'Oui, les deux.', 'Non.'];
 const VOL_LANGUES = ['Français', 'Anglais', 'Espagnol', 'Portugais', 'Autre'];
+const VOL_NIVEAUX_ANGLAIS = ['Notions', 'Bon niveau à l’oral', 'Courant ou bilingue'];   // m2.24
 const VOL_HEBERGEMENT = ['Camping (tente)', 'Van ou camion aménagé', 'Je me loge par moi-même', 'Je ne sais pas encore'];
 function volEstBenedriver_(nom) { return /DRIVER|CONDUCT|CHAUFFEUR/i.test(String(nom || '')); }
 // Journées de présence possibles des bénévoles : réglages « presence_debut » / « presence_fin », sinon premier et dernier jour du festival (40 jours au plus).
@@ -934,6 +997,14 @@ function verifierBenevoleReponses_(data, teams) {
   const of = clean_(data.other_festivals);
   if (of !== 'Oui' && of !== 'Non') return non('Indique si tu as déjà été bénévole dans d’autres festivals.');
   const ofTxt = of === 'Oui' ? 'Oui' + (clean_(data.other_festivals_detail) ? ' : ' + clean_(data.other_festivals_detail) : '') : 'Non';
+  // m2.24 : qui parle anglais dit son niveau à l'oral et s'il ou elle veut bien traduire des ateliers (français ↔ anglais)
+  let anglais = '', traduction = '';
+  const traducteur = [data.team_1, data.team_2].concat(Array.isArray(data.teams) ? data.teams : []).some(function (t) { return /TRADUC|TRANSLAT/i.test(String(t || '')); });   // m2.25 : poste Traduction choisi
+  if (langues.indexOf('Anglais') >= 0 || traducteur) {
+    anglais = clean_(data.english_level); traduction = clean_(data.translation);
+    if (VOL_NIVEAUX_ANGLAIS.indexOf(anglais) < 0) return non('Indique ton niveau d’anglais à l’oral.');
+    if (['Oui', 'Non', 'Peut-être'].indexOf(traduction) < 0) return non('Dis-nous si tu veux bien traduire des ateliers.');
+  }
   const jours = volJoursFestival_(), chantier = volJoursChantier_();
   const dates = (Array.isArray(data.dates) ? data.dates : []).map(clean_).filter(Boolean);
   if ((jours.length || chantier.length) && (!dates.length || dates.some(function (d) { return jours.indexOf(d) < 0 && chantier.indexOf(d) < 0; }))) return non('Coche au moins une journée de disponibilité.');   // sans dates réglées : la question n'est pas posée
@@ -952,7 +1023,7 @@ function verifierBenevoleReponses_(data, teams) {
     permis = lic === 'Oui' ? 'Oui, depuis le ' + dl.slice(8, 10) + '/' + dl.slice(5, 7) + '/' + dl.slice(0, 4) : 'Non';
     vehicule = veh;
   }
-  return { erreur: '', fallback: clean_(data.fallback), genre: genre, langues: langTxt, premiers_secours: psTxt, deja_venu: dejaVenu, deja_venu_detail: dejaVenu === 'Oui, en tant que bénévole.' || dejaVenu === 'Oui, les deux.' ? clean_(data.deja_venu_detail) : '', autres_festivals: ofTxt, dates: datesTxtTout, hebergement: heb, permis: permis, vehicule: vehicule };
+  return { erreur: '', fallback: clean_(data.fallback), genre: genre, langues: langTxt, premiers_secours: psTxt, deja_venu: dejaVenu, deja_venu_detail: dejaVenu === 'Oui, en tant que bénévole.' || dejaVenu === 'Oui, les deux.' ? clean_(data.deja_venu_detail) : '', autres_festivals: ofTxt, dates: datesTxtTout, hebergement: heb, permis: permis, vehicule: vehicule, anglais: anglais, traduction: traduction };
 }
 
 function saveVolunteer_(data, sheet, root, replaceExisting, existingFolderUrl) {
@@ -1005,7 +1076,7 @@ function saveVolunteer_(data, sheet, root, replaceExisting, existingFolderUrl) {
     conditions_acceptees: preuveEngagements_('Bénévoles'),
 
     volunteer_motivation: clean_(data.motivation),
-    volunteer_fallback: vol.fallback, volunteer_gender: vol.genre, volunteer_languages: vol.langues, volunteer_first_aid: vol.premiers_secours,
+    volunteer_fallback: vol.fallback, volunteer_gender: vol.genre, volunteer_languages: vol.langues, volunteer_english_level: vol.anglais, volunteer_translation: vol.traduction, volunteer_first_aid: vol.premiers_secours,
     volunteer_deja_venu: vol.deja_venu, volunteer_deja_venu_detail: vol.deja_venu_detail, volunteer_other_festivals: vol.autres_festivals,
     volunteer_dates: vol.dates, volunteer_lodging: vol.hebergement, volunteer_license: vol.permis, volunteer_vehicle: vol.vehicule,
 
@@ -1087,7 +1158,7 @@ function columnsFor_(tab) {
 
   if (tab === 'Bénévoles')
 
-    return select(contact.concat(['volunteer_team_1', 'volunteer_team_2', 'volunteer_final_team', 'volunteer_fallback', 'birth_date', 'volunteer_gender', 'volunteer_languages', 'volunteer_first_aid', 'volunteer_deja_venu', 'volunteer_deja_venu_detail', 'volunteer_other_festivals', 'volunteer_dates', 'volunteer_lodging', 'volunteer_license', 'volunteer_vehicle', 'conditions_acceptees', 'volunteer_motivation', 'timestamp'], tail));
+    return select(contact.concat(['volunteer_team_1', 'volunteer_team_2', 'volunteer_final_team', 'volunteer_fallback', 'birth_date', 'volunteer_gender', 'volunteer_languages', 'volunteer_english_level', 'volunteer_translation', 'volunteer_first_aid', 'volunteer_deja_venu', 'volunteer_deja_venu_detail', 'volunteer_other_festivals', 'volunteer_dates', 'volunteer_lodging', 'volunteer_license', 'volunteer_vehicle', 'conditions_acceptees', 'volunteer_motivation', 'timestamp'], tail));
 
 
 
@@ -1101,11 +1172,11 @@ function columnsFor_(tab) {
 
     ? [1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['member_' + i + '_name', 'member_' + i + '_bio']) : [];
 
-  const profiles = ['instagram', 'facebook', 'website', 'other_link', 'video_url'];
+  const profiles = ['instagram', 'facebook', 'website', 'other_link', 'video_url', 'photo_credit'];
 
-  const technical = tab === 'Artistes' ? ['duration', 'people_on_stage', 'sound_connections']
+  const technical = tab === 'Artistes' ? ['duration', 'people_on_stage', 'sound_connections', 'technical_sheet', 'musiciens_volants', 'hebergement_artiste']   // m2.15 : la fiche technique et les musiciens volants des artistes ont enfin leur colonne
 
-    : tab === 'Ateliers' ? ['duration', 'people_on_stage', 'sound_connections', 'technical_sheet', 'workshop_duration', 'workshop_capacity', 'workshop_audio', 'workshop_electricity', 'workshop_kw']
+    : tab === 'Ateliers' ? ['atelier_type', 'atelier_type_reponses', 'duration', 'people_on_stage', 'sound_connections', 'technical_sheet', 'workshop_duration', 'workshop_capacity', 'workshop_audio', 'workshop_electricity', 'workshop_kw']
 
     : ['Bien-être', 'Artisanat', 'Services', 'Restauration', 'Autres'].includes(tab) ? ['stand_width_m', 'stand_depth_m', 'stand_electricity', 'stand_kw'] : [];
 
@@ -1357,6 +1428,8 @@ const GROUP_COLORS = {
 
   links: '#247A79',
 
+  lodging: '#5B4BA3',   // m2.18 : hébergement
+
   artisttech: '#A34D32',
 
   workshoptech: '#A34D32',
@@ -1515,6 +1588,64 @@ function saveDocument_(folder, input, personne, document, libelle, maxMo) {
   return 'https://drive.google.com/file/d/' + file.getId() + '/view';
 }
 
+// m2.22 : le nom de la fiche technique dit toujours à qui elle est
+function nomFicheTechnique_(projet) {
+  const p = String(projet || '').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'projet';
+  return 'Fiche technique - ' + p + '.pdf';
+}
+// m2.22 : « Je n'en ai pas : je la crée ici » : le script fabrique le PDF à partir des réponses (mots simples, pas de jargon).
+const FT_COMMENT = { micro: 'Voix au micro', jack: 'Instrument avec câble (jack)', ordi: 'Ordinateur ou console (ligne)', nsp: 'Je ne sais pas' };
+function ficheTechniqueHtml_(o) {
+  const e = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  const ft = o.ft || {}, lignes = (Array.isArray(ft.lignes) ? ft.lignes : []).filter(function (l) { return l && String(l.quoi || '').trim(); }).slice(0, 30);
+  const micros = lignes.filter(function (l) { return l.comment === 'micro'; }).length;
+  const ligne = function (k, v) { return v ? '<tr><th>' + e(k) + '</th><td>' + e(v).replace(/\n/g, '<br>') + '</td></tr>' : ''; };
+  const membres = (o.membres || []).map(function (m) { return ((m.first_name || '') + ' ' + (m.last_name || '')).trim(); }).filter(Boolean);
+  let h = '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:18pt;margin:0 0 4px}h2{font-size:12pt;margin:18px 0 6px;border-bottom:1px solid #ccc}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:4px 6px;border-bottom:1px solid #eee}th{width:38%;color:#555;font-weight:normal}.p{color:#666}</style></head><body>';
+  h += '<h1>Fiche technique - ' + e(o.projet) + '</h1><p class="p">' + e(FESTIVAL) + ' · fiche créée dans le formulaire</p>';
+  h += '<h2>Contact</h2><table>' + ligne('Nom', (o.prenom + ' ' + o.nom).trim()) + ligne('Email', o.email) + ligne('Téléphone', o.telephone) + ligne('Contact technique', ft.contact) + '</table>';
+  h += '<h2>Sur scène</h2><table>' + ligne('Personnes sur scène', membres.length ? membres.length + ' : ' + membres.join(', ') : '1') + ligne('Musiciens volants', o.volants) + ligne('Position', ft.position) + ligne('Retour (enceinte tournée vers l’artiste)', ft.retour) + ligne('Temps d’installation et de balance', ft.installation) + '</table>';
+  h += '<h2>Son</h2>';
+  if (ft.rien) h += '<p>Rien à brancher.</p>';
+  else {
+    h += '<table><tr><th>Ce qui est branché</th><td><b>Comment</b></td></tr>' + lignes.map(function (l) { return '<tr><th>' + e(l.quoi) + '</th><td>' + e(FT_COMMENT[l.comment] || l.comment || '') + '</td></tr>'; }).join('') + '</table>';
+    h += '<p>Nombre de voies : <b>' + lignes.length + '</b> · dont micros : <b>' + micros + '</b></p>';
+  }
+  h += '<table>' + ligne('Micro (préférence, la régie confirme)', ft.micro) + '</table>';
+  h += '<h2>Matériel et électricité</h2><table>' + ligne('Apporté par l’artiste', ft.apporte) + ligne('Prises électriques (230 V)', ft.prises) + '</table>';
+  if (ft.remarques) h += '<h2>Remarques</h2><p>' + e(ft.remarques).replace(/\n/g, '<br>') + '</p>';
+  return h + '</body></html>';
+}
+function creerFicheTechniquePdf_(folder, nomFichier, o, idExistant) {
+  const blobHtml = Utilities.newBlob(ficheTechniqueHtml_(o), 'text/html', nomFichier.replace(/\.pdf$/, '.html'));
+  const pdf = blobHtml.getAs ? blobHtml.getAs('application/pdf') : blobHtml;
+  try { ftReponsesEcrire_(folder, o.ft); } catch (e) { console.log('Réponses de la fiche technique non gardées : ' + e.message); }   // m2.54 : pour la refaire plus tard
+  return remplacerOuCreerFichier_(folder, nomFichier, pdf, idExistant || '');
+}
+// m2.54 : les réponses de la fiche technique « créée ici » sont gardées (fichier privé dans le dossier Administratif) pour refaire le PDF
+// après une modification (musiciens volants, personnes du groupe, téléphone…). Une fiche envoyée en PDF par l'artiste n'est jamais remplacée.
+const FT_REPONSES_NOM = 'Fiche technique - réponses (ne pas supprimer).json';
+function ftReponsesEcrire_(folder, ft) {
+  if (!ft || typeof ft !== 'object') return;
+  const texte = JSON.stringify(ft).slice(0, 40000), it = folder.getFilesByName(FT_REPONSES_NOM);
+  if (it.hasNext()) it.next().setContent(texte); else folder.createFile(FT_REPONSES_NOM, texte, 'application/json');
+}
+function ftReponsesLire_(folder) {
+  const it = folder.getFilesByName(FT_REPONSES_NOM);
+  if (!it.hasNext()) return null;
+  try { const b = it.next().getBlob(), t = b.getDataAsString ? b.getDataAsString() : String(b.content || ''); const o = JSON.parse(t); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
+}
+// Refait la fiche technique PDF d'un dossier reçu avec ses réponses à jour. Même lien Drive.
+// { fait: true, url } ou { fait: false, raison: 'pdf_artiste' | 'aucune' }
+function refaireFicheTechnique_(row) {
+  if (!row || !row.drive_folder) return { fait: false, raison: 'aucune' };
+  const folder = folderFromUrl_(row.drive_folder), ft = ftReponsesLire_(folder);
+  if (!ft) return { fait: false, raison: String(row.technical_sheet || '').trim() ? 'pdf_artiste' : 'aucune' };
+  const membres = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return String(row['member_' + i + '_name'] || '').trim(); }).filter(Boolean).map(function (n) { return { first_name: n, last_name: '' }; });
+  const nom = nomFicheTechnique_(row.name);
+  const url = creerFicheTechniquePdf_(folder, nom, { projet: String(row.name || ''), prenom: String(row.first_name || ''), nom: String(row.last_name || ''), email: String(row.email || ''), telephone: String(row.phone || ''), membres: membres, volants: String(row.musiciens_volants || ''), ft: ft }, idDocDepuisUrl_(row.technical_sheet));
+  return { fait: true, url: url };
+}
 function saveData_(folder, input, filename, mime, publicImage) {
 
   const text = String(input || '');
@@ -1653,6 +1784,7 @@ function createFicheMedia_(mediaFolder, row, assets) {
     const links = [['Instagram', 'instagram'], ['Facebook', 'facebook'], ['Site web', 'website'], ['Autre lien', 'other_link'], ['Vidéo', 'video_url']].filter(p => row[p[1]]);
     if (links.length) { docSection_(body, 'LIENS'); links.forEach(p => docLinkLine_(body, p[0], row[p[1]])); }
     docSection_(body, 'PHOTOS');
+    if (row.photo_credit) docBodyText_(body, 'Crédit photo : ' + row.photo_credit);   // m2.17
     docBodyText_(body, 'Les photos recadrées sont dans le dossier « Photos » (principale, Galerie, Portraits), les originales dans « Originaux ».');
     docFeuilles_(body);
     doc.saveAndClose();
@@ -1825,7 +1957,7 @@ function docPutImage_(paragraph, id, maxWidth, maxHeight) {
 // ---------- Habillage aquarelle des documents ----------
 // Les images viennent du dossier ASSETS du Drive (noms exacts des fichiers). Si une image manque, le document reste beau sans elle.
 // Facultatif : une image large nommée « DOC BANNER.png » (environ 1030 x 240) s'affiche en bandeau tout en haut.
-const DOC_ASSETS_FOLDER_ID = '1dhgjjb7ZN1d2WTGzEm_BXABWWAGHEqVq';
+const DOC_ASSETS_FOLDER_ID = 'ID-DU-DOSSIER-ASSETS-PRIVE';   // m2.15 : 5e ligne du client (facultative) : le dossier Drive des images des fiches. Jamais dans GitHub.
 const DOC_ICONES_POLES = {
   'Artiste': 'ICON ARTISTE.png', 'Atelier': 'ICON ATELIER.png', 'Bien-être': 'ICON BIEN-ETRE.png', 'Artisan': 'ICON ARTISAN.png',
   "Services": 'ICON MOON AND START - ENTRE DEUX MONDES.png', 'Restauration': 'ICON FOOD TRUCK.png', 'Autre': 'ICON STAND.png', 'Bénévole': 'BENEVOLES.png'
@@ -1842,14 +1974,36 @@ function exporterFichePdf_(docId, folder) {
   try {
     const source = DriveApp.getFileById(docId);
     const nom = source.getName() + '.pdf';
-    const anciens = folder.getFilesByName(nom);
-    while (anciens.hasNext()) anciens.next().setTrashed(true);   // une fiche reconstruite remplace son ancien PDF
+    const anciens = [], it = folder.getFilesByName(nom);
+    while (it.hasNext()) anciens.push(it.next());
     const blob = source.getAs('application/pdf').setName(nom);
-    return folder.createFile(blob).getUrl();
+    // m2.54 : le PDF garde le même lien (on remplace son contenu) ; les doublons éventuels vont à la corbeille
+    const url = remplacerOuCreerFichier_(folder, nom, blob, anciens.length ? anciens[0].getId() : '');
+    anciens.slice(1).forEach(function (f) { try { f.setTrashed(true); } catch (e) { /* déjà retiré */ } });
+    return url;
   } catch (err) {
     console.log('PDF de la fiche non créé : ' + (err && err.message ? err.message : err));
     return '';
   }
+}
+
+// m2.54 (MJ, 17 déc) : un fichier refait (PDF de la fiche, fiche technique) GARDE SON LIEN DRIVE.
+// Le contenu est remplacé par une nouvelle version du même fichier (service avancé Drive). Si le service n'est pas disponible,
+// l'ancien fichier va à la corbeille et un nouveau est créé (comme avant), pour que rien ne bloque.
+function remplacerOuCreerFichier_(folder, nom, blob, idExistant) {
+  if (blob.setName) blob.setName(nom);
+  if (idExistant) {
+    try {
+      if (typeof Drive !== 'undefined' && Drive.Files && Drive.Files.update) {
+        Drive.Files.update({ name: nom }, idExistant, blob);
+        return DriveApp.getFileById(idExistant).getUrl();
+      }
+    } catch (e) { console.log('Remplacement du fichier impossible, nouveau fichier : ' + (e && e.message ? e.message : e)); }
+    try { DriveApp.getFileById(idExistant).setTrashed(true); } catch (e) { /* introuvable */ }
+  }
+  const f = folder.createFile(blob);
+  try { f.setName(nom); } catch (e) { /* nom déjà donné */ }
+  return f.getUrl ? f.getUrl() : '';
 }
 
 // Retrouve le PDF d'une fiche (même nom que le Doc, dans le même dossier). Vide si aucun.
@@ -2214,7 +2368,7 @@ function createVolunteerSummary_(folder, row, portraitId) {
     docSection_(body, 'INFORMATIONS DE LA CANDIDATURE');
     docInfo_(body, [
       ['Si pôles complets', row.volunteer_fallback], ['Disponibilités', row.volunteer_dates], ['Hébergement', row.volunteer_lodging],
-      ['Genre', row.volunteer_gender], ['Langues', row.volunteer_languages], ['Premiers secours', row.volunteer_first_aid],
+      ['Genre', row.volunteer_gender], ['Langues', row.volunteer_languages], ['Anglais à l’oral', row.volunteer_english_level], ['Traduction des ateliers', row.volunteer_translation], ['Premiers secours', row.volunteer_first_aid],
       ['A déjà participé au festival', [row.volunteer_deja_venu, row.volunteer_deja_venu_detail].filter(Boolean).join(' : ')],
       ['Autres festivals', row.volunteer_other_festivals], ['Permis B', row.volunteer_license], ['Véhicule personnel', row.volunteer_vehicle]
     ]);
@@ -2289,6 +2443,8 @@ function createSummary_(folder, row, assets, book, tab) {
 
 
 
+    if (row.hebergement_artiste) { docSection_(body, 'HÉBERGEMENT', '#5B4BA3'); docTiles_(body, [['Hébergement', row.hebergement_artiste]]); }   // m2.54 (comme MJ) : en haut, juste après le contact
+
     docSection_(body, 'INFORMATIONS SEO / RÉFÉRENCEMENT', DOC_COLORS.teal);
 
     docInfo_(body, [
@@ -2359,7 +2515,7 @@ function createSummary_(folder, row, assets, book, tab) {
 
 
 
-    const techKeys = ['duration', 'people_on_stage', 'sound_connections', 'workshop_duration', 'workshop_capacity',
+    const techKeys = ['duration', 'people_on_stage', 'sound_connections', 'musiciens_volants', 'workshop_duration', 'workshop_capacity',
 
       'workshop_audio', 'workshop_electricity', 'workshop_kw', 'stand_width_m', 'stand_depth_m', 'stand_electricity', 'stand_kw', 'other_needs'];
 
@@ -2369,7 +2525,7 @@ function createSummary_(folder, row, assets, book, tab) {
 
       .filter(pair => String(pair[1] == null ? '' : pair[1]).trim() !== '');
 
-    const pdf = filesIn_(folder).find(file => file.getName() === 'fiche-technique.pdf');
+    const pdf = filesIn_(folder).find(file => file.getName() === 'fiche-technique.pdf' || /^Fiche technique - .*\.pdf$/.test(file.getName()));   // m2.22 : nouveau nom
 
     if (techRows.length || pdf) {
 
@@ -2594,6 +2750,9 @@ function reconstruireUneFiche_(book, tab, row) {
     ? createVolunteerSummary_(folder, row, findVolunteerPortraitId_(folder))
     : createSummary_(folder, row, findPhotos_(folder), book, tab);
   if (tab !== 'Bénévoles') { const medias = dossierMediasDe_(folder); if (medias.getId() !== folder.getId()) createFicheMedia_(medias, row, findPhotos_(folder)); }   // m2.5
+  if (tab === 'Artistes' || tab === 'Ateliers') {   // m2.54 : la fiche technique créée dans le formulaire suit aussi (même lien)
+    try { const ftr = refaireFicheTechnique_(row); if (ftr.fait && ftr.url && ftr.url !== String(row.technical_sheet || '')) updateExisting_(book, tab, { submission_id: row.submission_id, technical_sheet: ftr.url }); } catch (e) { console.log('Fiche technique non refaite : ' + e.message); }
+  }
   if (!url) return '';
   updateExisting_(book, tab, { submission_id: row.submission_id, document_url: url });
   updateExisting_(book, 'Toutes les inscriptions', { submission_id: row.submission_id, document_url: url });
